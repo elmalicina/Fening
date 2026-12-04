@@ -15,4 +15,4 @@ Phase 1: requirements gathering with Grill With Docs. See [overview](../project/
 
 Open items:
 - GitHub branch protection (repository owner, in the browser). Collaborators are already added.
-- macOS/Linux is untested (skills link, wiki venv commands).
+- macOS is untested: the macOS teammate runs the checklist in [cross-platform status](../process/cross-platform-status.md). Linux is untested and not a team platform.

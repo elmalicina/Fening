@@ -2,7 +2,29 @@
 
 ## Team setup
 
+### Supported systems
+
+The project runs on **Windows** and **macOS** (Linux should also work). The
+setup uses only Node.js tools, so no OS-specific packages are needed. Where a
+command differs, both versions are shown below.
+
+### What to install first
+
+| Tool | Needed for | Windows | macOS |
+| --- | --- | --- | --- |
+| Git | everything | https://git-scm.com | `xcode-select --install`, or `brew install git` |
+| Node.js 20.19+ or 22.12+ (includes `npm`) | running the app | https://nodejs.org (LTS) | https://nodejs.org (LTS), or `brew install node` |
+| GitHub CLI `gh` | ticket skills only | `winget install --id GitHub.cli` | `brew install gh` |
+| Python 3 | wiki validation only (optional) | https://python.org | `brew install python` (or the python.org installer) |
+
+Check the versions with `node -v`, `git --version`, `gh --version` and
+`python --version` (macOS: `python3 --version`). Open a **new** terminal after
+installing so the commands are found.
+
 ### First-time setup (every team member, every computer)
+
+Use the VS Code terminal (PowerShell or Command Prompt on Windows, Terminal or
+zsh on macOS).
 
 ```bash
 git clone https://github.com/elmalicina/Fening.git
@@ -20,6 +42,9 @@ Then create your local environment file from the example:
 ```bash
 copy .env.example .env.local   # Windows (Command Prompt / PowerShell)
 cp .env.example .env.local     # macOS / Linux
+
+# Note: files starting with a dot are hidden in macOS Finder (Cmd+Shift+.
+# shows them). VS Code shows them in the file list on both systems.
 ```
 
 Open `.env.local` and fill in the values. Get them **privately** from a
@@ -44,9 +69,21 @@ npm run dev
 
 ### GitHub CLI (only for the ticket skills)
 
-The issue and ticket skills use the GitHub CLI. Install `gh`
-(https://cli.github.com) and run `gh auth login` once. It is not needed to run
-the app.
+The issue and ticket skills use the GitHub CLI. It is not needed to run the
+app. Issues live in `elmalicina/Fening`, so your GitHub account must be a
+collaborator on that repository.
+
+```bash
+winget install --id GitHub.cli    # Windows (then open a new terminal)
+brew install gh                   # macOS (https://brew.sh); or use the installer from https://cli.github.com
+
+gh auth login                     # once; choose GitHub.com, HTTPS, "Login with a web browser"
+gh auth status                    # should say "Logged in"
+gh repo view elmalicina/Fening    # should show the repository
+```
+
+`gh auth login` stores your login in the system keychain (Windows Credential
+Manager or macOS Keychain). Never paste a token into a file in this project.
 
 ### Team workflow
 
@@ -97,12 +134,19 @@ PyYAML package, which is installed in a local virtual environment (`.venv`,
 ignored by Git) so nothing is installed globally:
 
 ```bash
-python -m venv .venv                      # once per computer (macOS/Linux: python3)
+python -m venv .venv                      # once per computer (macOS: python3 -m venv .venv)
 .venv\Scripts\activate                    # Windows
 source .venv/bin/activate                 # macOS / Linux
 pip install -r requirements.txt           # once
-python scripts/validate.py --bundle bundle   # must say PASS
+python scripts/validate.py --bundle bundle   # must say PASS (macOS: python3 if python is not found)
 ```
+
+Notes:
+- Windows PowerShell may refuse `activate` ("running scripts is disabled").
+  Either use Command Prompt, or skip activation and call the venv's Python
+  directly: `.venv\Scripts\python.exe scripts/validate.py --bundle bundle`.
+- On macOS the same shortcut works: `.venv/bin/python scripts/validate.py --bundle bundle`.
+- After activating, `python` works on both systems. Type `deactivate` to leave.
 
 ### Troubleshooting
 
@@ -119,7 +163,8 @@ Run `npm run setup:skills` and read the `[skills]` message:
 
 > Deleting the link is safe: removing `.claude/skills` does **not** delete the
 > real files in `.agents/skills`. On Windows, use `rmdir .claude\skills` in
-> Command Prompt (do not delete the folder's contents).
+> Command Prompt (do not delete the folder's contents). On macOS, use
+> `rm .claude/skills` (no `-r`, no trailing slash).
 
 ---
 

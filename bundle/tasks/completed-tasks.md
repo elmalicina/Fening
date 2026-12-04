@@ -23,4 +23,6 @@ Phase 0 (project setup), all on 2026-12-04:
 
 8. **Collaborators:** Ajša and Merjem added to the GitHub repository (reported by the user).
 
+9. **Cross-platform review:** `README.md` now has install table, GitHub CLI and wiki steps for Windows and macOS. See [cross-platform status](../process/cross-platform-status.md). macOS not yet tested.
+
 **Phase 0 is complete.** Next: Phase 1 (requirements), only after approval.
