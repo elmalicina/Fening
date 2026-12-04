@@ -17,4 +17,6 @@ Phase 0 (project setup), all on 2026-12-04:
 4. **Supabase:** pinned client, shared `src/lib/supabase.ts`, `.env.local` corrected to `VITE_` names, `npm run check:supabase` passes. See [the decision](../decisions/supabase-client-publishable-key.md).
 5. **Matt Pocock skills:** configured in `CLAUDE.md` section 12 and `docs/agents/`. See [the decision](../decisions/agent-skills-configuration.md).
 
-Starter app builds and lints without errors.
+6. **Environment verification** (fresh clone of `main`, README steps): `npm ci` links 43 skills, lint and build pass, `check:supabase` gives a clear error without `.env.local` and OK with it, the wiki validates, only `.env.example` is tracked. Windows only.
+
+**Phase 0 is complete.** Next: Phase 1 (requirements), only after approval.

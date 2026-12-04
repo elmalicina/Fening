@@ -9,7 +9,7 @@ tags: [progress, next-steps]
 ---
 # Pending tasks
 
-Phase 0: final environment verification from a fresh clone (in progress).
+Phase 0 is complete. Next, with approval:
 
 Phase 1: requirements gathering with Grill With Docs. See [overview](../project/fening-overview.md). No feature development before the requirements are approved.
 
