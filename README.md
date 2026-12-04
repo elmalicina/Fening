@@ -70,6 +70,24 @@ is there yet, and checks that an existing link points to `.agents/skills`.
 3. Teammates pull the changes. The link already exists, so the new skill
    appears automatically (reload VS Code if needed).
 
+### Project wiki
+
+The project knowledge base (decisions, setup, progress) lives in `bundle/`.
+Start with `bundle/index.md`. Format rules are in `SPEC.md`.
+
+**Python is optional.** You only need it to *validate* the wiki after editing
+it. Running or building the app never needs Python. The wiki checker needs the
+PyYAML package, which is installed in a local virtual environment (`.venv`,
+ignored by Git) so nothing is installed globally:
+
+```bash
+python -m venv .venv                      # once per computer (macOS/Linux: python3)
+.venv\Scripts\activate                    # Windows
+source .venv/bin/activate                 # macOS / Linux
+pip install -r requirements.txt           # once
+python scripts/validate.py --bundle bundle   # must say PASS
+```
+
 ### Troubleshooting
 
 Run `npm run setup:skills` and read the `[skills]` message:

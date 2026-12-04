@@ -35,6 +35,9 @@ dist-ssr
 .env.*
 !.env.example
 
+# Python virtual environment (only used to validate the project wiki)
+.venv/
+
 # ------------------------------------------------------------------
 # Rules from the original GitHub Node.js .gitignore (remote repository).
 # Rules already listed above (logs, *.log, debug logs, node_modules, dist,

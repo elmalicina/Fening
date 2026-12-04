@@ -1,0 +1,9 @@
+# decisions
+
+Approved technical and team decisions, with the reason.
+
+- [Skills stay in .agents/skills](skills-in-agents-folder.md): one copy, linked to .claude/skills
+- [Branch and pull request workflow](branch-and-pull-request-workflow.md): one branch per task
+- [Combined .gitignore](combined-gitignore.md): what is and is not committed
+- [Noreply commit email](noreply-commit-email.md): privacy of commit authors
+- [Wiki hooks off, Python in .venv](wiki-hooks-off-python-venv.md): Python stays optional

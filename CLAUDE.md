@@ -82,6 +82,7 @@ After presenting the report, stop and wait for explicit approval.
 - Keep documentation consistent with the actual implementation.
 - Do not mark unfinished or untested features as completed.
 - Request approval before updating documentation.
+- The OKF Wiki is the `bundle/` folder; its entry point is `bundle/index.md`. Keep entries short, do not repeat CLAUDE.md or README.md, and validate after edits (see README.md, "Project wiki").
 
 ## 8. Skills Usage
 
@@ -122,7 +123,7 @@ Never move to the next task or phase without explicit user approval.
 At the beginning of every new session:
 
 1. Read and follow all instructions in CLAUDE.md.
-2. Locate and read the project's OKF Wiki.
+2. Locate and read the project's OKF Wiki. Read only `bundle/index.md` at startup; open other wiki entries only when the task needs them. Do not read the whole wiki.
 3. Review previous decisions, requirements, and development progress.
 4. Analyze the current project structure, installed technologies, dependencies, and available skills.
 5. Identify the current development phase and the last approved task.
