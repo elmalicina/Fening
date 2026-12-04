@@ -1,0 +1,166 @@
+# Fening
+
+## Team setup
+
+### First-time setup (every team member, every computer)
+
+```bash
+git clone https://github.com/elmalicina/Fening.git
+cd Fening
+npm install
+```
+
+`npm install` installs the dependencies **and** automatically sets up the
+Claude Code skills (see below). After it finishes, reload VS Code
+(`Ctrl+Shift+P` → **Developer: Reload Window**) or start a new Claude Code
+session so Claude Code picks up the skills.
+
+Then create your local environment file from the example:
+
+```bash
+copy .env.example .env.local   # Windows (Command Prompt / PowerShell)
+cp .env.example .env.local     # macOS / Linux
+```
+
+Open `.env.local` and fill in the values. Get them **privately** from a
+teammate (never through GitHub). `.env.local` is ignored by Git, so your keys
+stay on your computer.
+
+Start the development server:
+
+```bash
+npm run dev
+```
+
+### Team workflow
+
+- `main` always contains working code.
+- Create one branch per task, for example `git checkout -b feature/login`.
+- Push your branch and open a **pull request**. A teammate reviews it before
+  it is merged into `main`.
+- Run `git pull` on `main` before starting new work.
+
+### How the Claude Code skills work
+
+- The real skill files live in **`.agents/skills/`**. This folder is committed
+  to Git, together with **`skills-lock.json`** (the list of installed skills
+  and their versions).
+- Claude Code looks for skills in **`.claude/skills/`**.
+- `scripts/setup-skills.mjs` creates `.claude/skills` as a **link** to
+  `.agents/skills`, so there is only one copy of every skill:
+  - Windows: a *junction* (no Administrator rights needed)
+  - macOS / Linux: a relative *symbolic link*
+- The link is different on every computer, so it is listed in `.gitignore`
+  and is **never committed**.
+
+The script runs automatically after `npm install`. To run it by hand:
+
+```bash
+npm run setup:skills
+```
+
+It never deletes or overwrites anything. It only creates the link if nothing
+is there yet, and checks that an existing link points to `.agents/skills`.
+
+### Adding or updating skills
+
+1. Install or update the skill with the `skills` tool (it puts files in
+   `.agents/skills/` and updates `skills-lock.json`).
+2. Commit the changes in `.agents/skills/` and `skills-lock.json`.
+3. Teammates pull the changes. The link already exists, so the new skill
+   appears automatically (reload VS Code if needed).
+
+### Troubleshooting
+
+Run `npm run setup:skills` and read the `[skills]` message:
+
+| Message | Meaning | What to do |
+| --- | --- | --- |
+| `OK: .claude/skills → .agents/skills (N skills found)` | Everything works. | If Claude Code does not show the skills, reload VS Code. |
+| `.claude/skills is a real folder, not a link` | Someone created a normal folder there. | Check that it contains nothing you need, move or rename it, then run `npm run setup:skills` again. |
+| `.claude/skills is a broken link` | The link points to a folder that no longer exists (for example, the project was moved on Windows). | Delete only the `.claude/skills` link (not `.agents/skills`), then run `npm run setup:skills` again. |
+| `.claude/skills points to the wrong folder` | The link points somewhere other than this project's `.agents/skills`. | Delete only the `.claude/skills` link, then run `npm run setup:skills` again. |
+| `.agents/skills was not found` | The skills folder is missing from your copy. | Run `git pull` or re-clone the repository. |
+| `Unexpected error: ...` | The link could not be created or checked. | Make sure you have write permission in the project folder, then try again. |
+
+> Deleting the link is safe: removing `.claude/skills` does **not** delete the
+> real files in `.agents/skills`. On Windows, use `rmdir .claude\skills` in
+> Command Prompt (do not delete the folder's contents).
+
+---
+
+# React + TypeScript + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
+
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```
+
+You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+
+```

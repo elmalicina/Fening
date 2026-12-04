@@ -4,7 +4,42 @@ logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Claude Code
+# .claude/skills is a link to .agents/skills, created on each computer
+# by scripts/setup-skills.mjs. The real skills in .agents/skills ARE committed.
+/.claude/skills
+# Personal Claude Code settings (not shared with the team)
+/.claude/settings.local.json
+
+# Environment files (secrets). Only the example file is shared.
+.env
+.env.*
+!.env.example
+
+# ------------------------------------------------------------------
+# Rules from the original GitHub Node.js .gitignore (remote repository).
+# Rules already listed above (logs, *.log, debug logs, node_modules, dist,
+# .env files) are not repeated here.
+# ------------------------------------------------------------------
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
@@ -38,7 +73,6 @@ bower_components
 build/Release
 
 # Dependency directories
-node_modules/
 jspm_packages/
 
 # Snowpack dependency directory (https://snowpack.dev/)
@@ -65,11 +99,6 @@ web_modules/
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variable files
-.env
-.env.*
-!.env.example
-
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache
@@ -80,7 +109,6 @@ out
 
 # Nuxt.js build / generate output
 .nuxt
-dist
 .output
 
 # NitroJS
