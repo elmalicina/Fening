@@ -12,6 +12,7 @@ tags: [git, workflow]
 - `main` always holds working code.
 - Each task gets its own branch (for example `feature/login`), then a pull request reviewed by a teammate.
 - Run `git pull` on `main` before starting new work.
-- Not enforced yet: GitHub branch protection and collaborators must be set by the repository owner in the browser.
+- Collaborators: Ajša and Merjem have been added to the repository (confirmed by the user, 2026-12-04).
+- Not enforced yet: GitHub branch protection must be set by the repository owner in the browser.
 
 Details are in `README.md` (Team workflow).

@@ -14,6 +14,5 @@ Phase 0 is complete. Next, with approval:
 Phase 1: requirements gathering with Grill With Docs. See [overview](../project/fening-overview.md). No feature development before the requirements are approved.
 
 Open items:
-- Install the GitHub CLI (`gh`) and run `gh auth login` before using ticket skills; then create the triage labels on GitHub.
-- GitHub collaborators and branch protection (repository owner, in the browser).
+- GitHub branch protection (repository owner, in the browser). Collaborators are already added.
 - macOS/Linux is untested (skills link, wiki venv commands).

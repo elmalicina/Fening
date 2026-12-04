@@ -19,4 +19,8 @@ Phase 0 (project setup), all on 2026-12-04:
 
 6. **Environment verification** (fresh clone of `main`, README steps): `npm ci` links 43 skills, lint and build pass, `check:supabase` gives a clear error without `.env.local` and OK with it, the wiki validates, only `.env.example` is tracked. Windows only.
 
+7. **GitHub CLI and triage labels:** `gh` authenticated as `elmalicina` (scopes: repo, workflow, read:org, gist). Created `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human` on `elmalicina/Fening`; `wontfix` already existed. Names match `docs/agents/triage-labels.md`.
+
+8. **Collaborators:** Ajša and Merjem added to the GitHub repository (reported by the user).
+
 **Phase 0 is complete.** Next: Phase 1 (requirements), only after approval.
