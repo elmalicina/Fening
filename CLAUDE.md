@@ -169,3 +169,16 @@ Default five labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when terms and decisions are resolved. See `docs/agents/domain.md`.
+
+## 13. Mandatory Team Git Workflow
+
+GitHub branch protection is configured but **not enforced**, so these rules are followed by discipline. They apply to Claude and to every team member.
+
+- Never push directly to `main`.
+- Create a separate branch for each development task (for example `feature/login`).
+- Submit changes only through pull requests.
+- Every pull request needs at least one teammate's approval before merging.
+- Never force push (no `--force`, no `--force-with-lease`).
+- Never merge a pull request without explicit user approval. Claude never merges.
+
+These rules add to section 5 (Git actions still need approval). See `bundle/decisions/branch-and-pull-request-workflow.md`.

@@ -14,5 +14,5 @@ Phase 0 is complete. Next, with approval:
 Phase 1: requirements gathering with Grill With Docs. See [overview](../project/fening-overview.md). No feature development before the requirements are approved.
 
 Open items:
-- GitHub branch protection (repository owner, in the browser). Collaborators are already added.
+- GitHub branch protection is configured but not enforced; the team follows the mandatory workflow in `CLAUDE.md` section 13. Collaborators are already added.
 - macOS is untested: the macOS teammate runs the checklist in [cross-platform status](../process/cross-platform-status.md). Linux is untested and not a team platform.
