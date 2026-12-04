@@ -9,10 +9,12 @@ tags: [progress, phase-0]
 ---
 # Completed tasks
 
-Phase 0 (project setup):
+Phase 0 (project setup), all on 2026-12-04:
 
-1. **Skills configuration:** skills made visible to Claude Code through a link, with an automatic setup script. See [the decision](../decisions/skills-in-agents-folder.md).
-2. **GitHub connection:** repository initialised, `.gitignore` combined, first commit pushed (commit `e28074b`, no force push). See [repository](../project/repository.md).
-3. **OKF Wiki:** this wiki created with hooks off, validated, committed and pushed to `main` (2026-12-04).
+1. **Skills link:** skills visible to Claude Code through a link plus an automatic setup script. See [the decision](../decisions/skills-in-agents-folder.md).
+2. **GitHub connection:** repository initialised, `.gitignore` combined, pushed without force. See [repository](../project/repository.md).
+3. **OKF Wiki:** this wiki, hooks off, validated with a local `.venv`.
+4. **Supabase:** pinned client, shared `src/lib/supabase.ts`, `.env.local` corrected to `VITE_` names, `npm run check:supabase` passes. See [the decision](../decisions/supabase-client-publishable-key.md).
+5. **Matt Pocock skills:** configured in `CLAUDE.md` section 12 and `docs/agents/`. See [the decision](../decisions/agent-skills-configuration.md).
 
-Starter app: the Vite + React + TypeScript + Tailwind template builds and lints without errors (checked 2026-12-04).
+Starter app builds and lints without errors.

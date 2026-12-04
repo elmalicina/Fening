@@ -16,4 +16,5 @@ tags: [env, supabase, security]
 
 - Where: each teammate's own `.env.local` (ignored by Git). Template: `.env.example` (empty values).
 - How to get the values: ask a teammate privately. Never commit them or paste them in chat, issues, or this wiki.
-- Not used by code yet: the Supabase client is not set up, see [pending tasks](../tasks/pending-tasks.md).
+- Names must start with `VITE_`; Vite hides all other variables from the browser (`NEXT_PUBLIC_` names do not work).
+- Check them with `npm run check:supabase`. Client: [Supabase decision](../decisions/supabase-client-publishable-key.md).

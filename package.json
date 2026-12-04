@@ -8,10 +8,12 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "check:supabase": "node scripts/check-supabase.mjs",
     "setup:skills": "node scripts/setup-skills.mjs",
     "postinstall": "node scripts/setup-skills.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
     "@tailwindcss/vite": "^4.3.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

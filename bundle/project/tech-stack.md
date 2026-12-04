@@ -13,6 +13,8 @@ The approved stack is listed in `CLAUDE.md` (section 9). Do not add technologies
 
 Installed and working: React, TypeScript, Vite, Tailwind CSS, ESLint (versions in `package.json`).
 
-Not done yet: the Supabase client (the `@supabase/supabase-js` package is not installed), tests, and any real app code. `src/App.tsx` is still the Vite starter page.
+Supabase: `@supabase/supabase-js` and one shared client (`src/lib/supabase.ts`) are set up and the connection is verified. No tables or authentication yet.
+
+Not done yet: tests and any real app code. `src/App.tsx` is still the Vite starter page.
 
 Python is **not** part of the app. It is used only to validate this wiki, see [wiki maintenance](../process/wiki-maintenance.md).

@@ -152,3 +152,20 @@ Never proceed to another task or development phase without explicit user approva
 
 Always stop and wait for further instructions.
 
+
+
+## 12. Agent skills
+
+Configured with `setup-matt-pocock-skills` (skills never override the approval rules above).
+
+### Issue tracker
+
+Issues live in GitHub Issues (`elmalicina/Fening`), used through the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default five labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when terms and decisions are resolved. See `docs/agents/domain.md`.

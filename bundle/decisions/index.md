@@ -7,3 +7,5 @@ Approved technical and team decisions, with the reason.
 - [Combined .gitignore](combined-gitignore.md): what is and is not committed
 - [Noreply commit email](noreply-commit-email.md): privacy of commit authors
 - [Wiki hooks off, Python in .venv](wiki-hooks-off-python-venv.md): Python stays optional
+- [Supabase client, publishable key only](supabase-client-publishable-key.md): client and connection check
+- [Matt Pocock skills configuration](agent-skills-configuration.md): issue tracker, labels, domain docs

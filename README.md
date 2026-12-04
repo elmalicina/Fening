@@ -26,11 +26,27 @@ Open `.env.local` and fill in the values. Get them **privately** from a
 teammate (never through GitHub). `.env.local` is ignored by Git, so your keys
 stay on your computer.
 
+The variable names must start with `VITE_` (Vite hides all other variables
+from the browser). Check that your values work:
+
+```bash
+npm run check:supabase
+```
+
+It prints only `OK` or `FAILED` with a reason and never shows your keys.
+The shared client for the app is in `src/lib/supabase.ts`.
+
 Start the development server:
 
 ```bash
 npm run dev
 ```
+
+### GitHub CLI (only for the ticket skills)
+
+The issue and ticket skills use the GitHub CLI. Install `gh`
+(https://cli.github.com) and run `gh auth login` once. It is not needed to run
+the app.
 
 ### Team workflow
 
