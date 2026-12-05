@@ -9,3 +9,4 @@ Approved technical and team decisions, with the reason.
 - [Wiki hooks off, Python in .venv](wiki-hooks-off-python-venv.md): Python stays optional
 - [Supabase client, publishable key only](supabase-client-publishable-key.md): client and connection check
 - [Matt Pocock skills configuration](agent-skills-configuration.md): issue tracker, labels, domain docs
+- [Scraper integration and product matching](scraper-product-matching.md): separate Node tool, barcode + name matching

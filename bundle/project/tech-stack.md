@@ -3,8 +3,8 @@ type: Reference
 title: Tech stack and current state
 description: Approved technologies and what is actually installed today.
 source: ["CLAUDE.md section 9", "package.json", "vite.config.ts"]
-verified: 2026-12-04
-timestamp: 2026-12-04
+verified: 2026-12-05
+timestamp: 2026-12-05
 tags: [stack, status]
 ---
 # Tech stack and current state
@@ -15,6 +15,8 @@ Installed and working: React, TypeScript, Vite, Tailwind CSS, ESLint (versions i
 
 Supabase: `@supabase/supabase-js` and one shared client (`src/lib/supabase.ts`) are set up and the connection is verified. No tables or authentication yet.
 
-Not done yet: tests and any real app code. `src/App.tsx` is still the Vite starter page.
+Scraper (`scrapers/`, separate from the app): TypeScript run directly by Node 22.18+/23.6+, `playwright` (devDependency, Chromium for Amko and Bingo), tests with the built-in `node:test`. No other new dependencies. See [the decision](../decisions/scraper-product-matching.md).
+
+Not done yet: app tests and any real app code. `src/App.tsx` is still the Vite starter page.
 
 Python is **not** part of the app. It is used only to validate this wiki, see [wiki maintenance](../process/wiki-maintenance.md).
