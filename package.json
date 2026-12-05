@@ -10,7 +10,12 @@
     "preview": "vite preview",
     "check:supabase": "node scripts/check-supabase.mjs",
     "setup:skills": "node scripts/setup-skills.mjs",
-    "postinstall": "node scripts/setup-skills.mjs"
+    "postinstall": "node scripts/setup-skills.mjs",
+    "scrape": "node scrapers/scrape.ts",
+    "scrape:build": "node scrapers/build.ts",
+    "scrape:all": "npm run scrape && npm run scrape:build",
+    "test:scrapers": "node --test \"scrapers/test/*.test.ts\"",
+    "typecheck:scrapers": "tsc -p scrapers/tsconfig.json"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
@@ -32,6 +37,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
+    "playwright": "^1.65.2",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",
     "vite": "^8.4.0"

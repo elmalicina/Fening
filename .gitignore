@@ -38,6 +38,11 @@ dist-ssr
 # Python virtual environment (only used to validate the project wiki)
 .venv/
 
+# Scraper: everything it generates (raw store data, catalog, review queue,
+# downloaded images, test-run folders). mappings/confirmed.json IS committed.
+/scrapers/data/
+/scrapers/**/*.tmp
+
 # ------------------------------------------------------------------
 # Rules from the original GitHub Node.js .gitignore (remote repository).
 # Rules already listed above (logs, *.log, debug logs, node_modules, dist,

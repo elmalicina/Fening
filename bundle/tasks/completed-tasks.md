@@ -1,10 +1,10 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, setup)
+title: Completed tasks (Phase 0, setup, and scraper integration)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04"]
-verified: 2026-12-04
-timestamp: 2026-12-04
+source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05"]
+verified: 2026-12-05
+timestamp: 2026-12-05
 tags: [progress, phase-0]
 ---
 # Completed tasks
@@ -26,3 +26,9 @@ Phase 0 (project setup), all on 2026-12-04:
 9. **Cross-platform review:** `README.md` now has install table, GitHub CLI and wiki steps for Windows and macOS. See [cross-platform status](../process/cross-platform-status.md). macOS not yet tested.
 
 **Phase 0 is complete.** Next: Phase 1 (requirements), only after approval.
+
+## Separate approved task (2026-12-05)
+
+10. **Grocery scraper integration** (branch `feature/scraper-integration`, pull request to `main`, waiting for review): the scraper the user copied in was ported to TypeScript in `scrapers/`, with fixed paths, optional images, retries, isolated store failures and hybrid product matching. See [the decision](../decisions/scraper-product-matching.md).
+    - Tests: `npm run test:scrapers` gives 62/62. Lint, the app build and `typecheck:scrapers` pass. Categories, sizes and unit prices are the same as the old output for all 553 local products. 15 cross-store matches were checked by hand.
+    - A very small, slow live run worked for Tropic, Amko and Bingo. Windows only.

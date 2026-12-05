@@ -67,6 +67,18 @@ Start the development server:
 npm run dev
 ```
 
+### Grocery price scraper (optional)
+
+A separate Node.js tool in `scrapers/` collects prices from Tropic, Amko and
+Bingo. The app does not need it. It needs Node 22.18+ or 23.6+ and, once per
+computer, `npx playwright install chromium`. Commands, matching rules and
+limitations are in [scrapers/README.md](scrapers/README.md).
+
+```bash
+npm run test:scrapers   # offline tests
+npm run scrape:all      # scrape all stores, then build scrapers/data/catalog.json
+```
+
 ### GitHub CLI (only for the ticket skills)
 
 The issue and ticket skills use the GitHub CLI. It is not needed to run the
