@@ -176,7 +176,7 @@ Prices come from three sources: scrapers run by hand by the team, Admins, and **
 
 ## Further Notes
 
-- The scraper code currently lives on the branch `feature/scraper-integration` and is not on `main` yet.
+- The scraper is on `main` (pull request #2, merged 2026-12-05). It still writes only local JSON; connecting it to Supabase is tickets 04 and 05.
 - Konzum has no known website for prices; it relies on Admin and User prices until one is found.
 - The terms of use and robots.txt of eshop.tropic.ba, amkoshop.ba and bingotuzla.ba are not yet checked; each scraper stays disabled until they are.
 - A Store's last verification date is assumed to be the oldest item date in its breakdown; to confirm.

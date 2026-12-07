@@ -15,4 +15,4 @@ tags: [stack, dependencies, decision]
 | React Router | Moving between app screens | Real page addresses, Back button, Admin-only pages; most beginner material |
 | Tesseract.js | Reading receipt photos (OCR) | Free, runs in the browser, no server or API key |
 
-On `main` none is installed yet; Playwright is in `package.json` on the `feature/scraper-integration` branch. Rejected: Supabase Edge Functions for the scraper (cannot start a browser), cloud OCR services (accounts, keys, images sent to a third party), an i18n library (English only), Vitest (`node:test` is enough).
+Playwright is installed (devDependency, used only by the scraper). React Router and Tesseract.js are not installed yet. Rejected: Supabase Edge Functions for the scraper (cannot start a browser), cloud OCR services (accounts, keys, images sent to a third party), an i18n library (English only), Vitest (`node:test` is enough).

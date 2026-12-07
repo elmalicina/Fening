@@ -1,0 +1,4 @@
+[
+  { "store": "bingo", "id": "97691", "name": "Američka salata, kg", "price": 7.95, "regularPrice": 8.95, "onSale": true, "inStock": true, "query": "trgovina", "scrapedAt": "2026-12-05T10:00:00.000Z" },
+  { "store": "bingo", "id": "97692", "name": "Hljeb bijeli 500 g", "price": null, "query": "trgovina", "scrapedAt": "2026-12-05T10:00:00.000Z" }
+]

@@ -3,8 +3,8 @@ type: Process
 title: Cross-platform status (Windows and macOS)
 description: Review result for two Windows users and one macOS user, and the macOS tests still to do.
 source: ["README.md", "scripts/setup-skills.mjs", "package.json", "user request, 2026-12-04"]
-verified: 2026-12-04
-timestamp: 2026-12-04
+verified: 2026-12-05
+timestamp: 2026-12-05
 tags: [onboarding, windows, macos]
 ---
 # Cross-platform status
@@ -26,5 +26,6 @@ Team: two Windows users, one macOS user. Instructions for both are in `README.md
 6. `brew install gh`, `gh auth login`, `gh repo view elmalicina/Fening`.
 7. Wiki: `python3 -m venv .venv`, `pip install -r requirements.txt`, validator prints PASS.
 8. Report any README step that was wrong or unclear.
+9. Scraper (Node 22.18+/23.6+): `npx playwright install chromium`, `npm run test:scrapers` passes, `npm run scrape:build` writes `scrapers/data/catalog.json`.
 
 Update this entry (and [pending tasks](../tasks/pending-tasks.md)) when the results arrive.

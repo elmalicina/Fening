@@ -2,21 +2,24 @@
 type: Reference
 title: Pending tasks and next steps
 description: Phase 1 is complete (requirements, spec, tickets); next is milestone M1, ticket by ticket with approval.
-source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "Phase 1 requirements interview, 2026-12-07"]
+source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07"]
 verified: 2026-12-07
 timestamp: 2026-12-07
 tags: [progress, next-steps]
 ---
 # Pending tasks
 
-Phase 1 (requirements) is approved. See [MVP requirements](../project/requirements.md) for the milestones. Every task still needs approval before it starts.
-
-Work follows the 19 tickets in `.scratch/fening-mvp/issues/`, one approved ticket and one branch at a time.
+Phase 1 (requirements) is approved. See [MVP requirements](../project/requirements.md) for the milestones. Work follows the 19 tickets in `.scratch/fening-mvp/issues/`, one approved ticket and one branch at a time. Ticket 01 (scraper onto `main`) is done.
 
 Next, with approval:
 - Review and merge the documentation pull request (branch `docs/requirements`).
-- Decide the work split, then start the tickets with no blockers: 01 (scraper onto `main`), 03 (accounts and roles), 06 (OCR spike).
-- Ticket 02: check and record each scraping source's terms and `robots.txt` ([source policy](../decisions/scraper-source-policy.md)).
+- Decide the work split, then start the tickets with no open blockers: 02 (source check and scraper switches), 03 (accounts and roles), 06 (OCR spike).
+
+Scraper (see [the decision](../decisions/scraper-product-matching.md)):
+- Ticket 02: check and record each source's terms and `robots.txt` ([source policy](../decisions/scraper-source-policy.md)).
+- Until the Admin review screen exists (ticket 13), check the pairs in `scrapers/data/review-queue.json` and record answers in `scrapers/mappings/confirmed.json`; they are imported once into Supabase (ticket 05).
+- Optional, after the MVP: a barcode database API to fill the `barcode` field.
+- Known gaps: "5+1" promo packs have no size, and the brand list in `scrapers/lib/brands.ts` is hand-made.
 
 Open items:
 - Konzum price source not found yet.

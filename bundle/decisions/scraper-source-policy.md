@@ -2,7 +2,7 @@
 type: Decision
 title: Scraper source policy
 description: A source is scraped only after its terms, robots.txt and permission are checked and recorded.
-source: ["team decision, 2026-12-07", "scrapers/README.md on branch feature/scraper-integration"]
+source: ["team decision, 2026-12-07", "scrapers/README.md"]
 verified: 2026-12-07
 timestamp: 2026-12-07
 tags: [scraper, legal, decision]

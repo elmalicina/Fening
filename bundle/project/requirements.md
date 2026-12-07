@@ -2,7 +2,7 @@
 type: Project
 title: MVP requirements
 description: Approved Fening MVP scope, user flows, domain model, technology and milestones (Phase 1).
-source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md on branch feature/scraper-integration", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/"]
+source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/"]
 verified: 2026-12-07
 timestamp: 2026-12-07
 tags: [requirements, mvp, phase-1]
@@ -58,7 +58,7 @@ Approved stack in `CLAUDE.md` plus [stack additions](../decisions/stack-addition
 ## Spec and tickets
 
 - Full specification (user stories, modules, test seams): `docs/spec/mvp-spec.md`.
-- 19 tickets with blocking order and acceptance criteria: `.scratch/fening-mvp/issues/`. Tickets 01, 03 and 06 can start immediately.
+- 19 tickets with blocking order and acceptance criteria: `.scratch/fening-mvp/issues/`. Ticket 01 is done (pull request #2); tickets 02, 03 and 06 can start now.
 - Test seams (`node:test`): price comparison, receipt reading, scraper ingest and matching. Screens, login and RLS use manual checklists, including a written RLS checklist.
 
 ## Open
