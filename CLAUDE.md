@@ -107,6 +107,7 @@ Skills must not override these approval requirements.
 - ESLint
 - Supabase
 - Git and GitHub
+- Playwright (scraper only), React Router, Tesseract.js (approved additions, see `bundle/decisions/stack-additions.md`)
 
 Do not introduce additional technologies without discussing them with the user first.
 
