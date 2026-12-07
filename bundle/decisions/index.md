@@ -9,3 +9,7 @@ Approved technical and team decisions, with the reason.
 - [Wiki hooks off, Python in .venv](wiki-hooks-off-python-venv.md): Python stays optional
 - [Supabase client, publishable key only](supabase-client-publishable-key.md): client and connection check
 - [Matt Pocock skills configuration](agent-skills-configuration.md): issue tracker, labels, domain docs
+- [Stack additions](stack-additions.md): Playwright, React Router, Tesseract.js
+- [Scraper source policy](scraper-source-policy.md): check terms and robots.txt before enabling a scraper
+- [Ingest then match](ingest-then-match.md): listings stored first, matching never deletes them
+- [Receipt images](receipt-images-privacy.md): private bucket, deleted after review

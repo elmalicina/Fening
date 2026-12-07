@@ -1,11 +1,11 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, setup)
+title: Completed tasks (Phase 0 and Phase 1)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04"]
-verified: 2026-12-04
-timestamp: 2026-12-04
-tags: [progress, phase-0]
+source: ["git log", "conversation approvals, 2026-12-04", "Phase 1 requirements interview, 2026-12-07"]
+verified: 2026-12-07
+timestamp: 2026-12-07
+tags: [progress, phase-0, phase-1]
 ---
 # Completed tasks
 
@@ -25,4 +25,9 @@ Phase 0 (project setup), all on 2026-12-04:
 
 9. **Cross-platform review:** `README.md` now has install table, GitHub CLI and wiki steps for Windows and macOS. See [cross-platform status](../process/cross-platform-status.md). macOS not yet tested.
 
-**Phase 0 is complete.** Next: Phase 1 (requirements), only after approval.
+**Phase 0 is complete.**
+
+Phase 1 (requirements), 2026-12-05 to 2026-12-07:
+
+10. **MVP requirements** gathered with Grill With Docs and approved, including the team's revision (receipt scanning for submissions, exact-product lists, price-free selection). See [MVP requirements](../project/requirements.md). Nothing implemented yet.
+11. **Specification and tickets** (To Spec, To Tickets): spec kept local in `docs/spec/mvp-spec.md` (not published as a GitHub Issue, by team choice); 19 tickets as local files in `.scratch/fening-mvp/issues/` with blocking order. Test seams confirmed: price comparison, receipt reading, scraper ingest and matching.

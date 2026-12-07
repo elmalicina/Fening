@@ -4,12 +4,12 @@ title: Tech stack and current state
 description: Approved technologies and what is actually installed today.
 source: ["CLAUDE.md section 9", "package.json", "vite.config.ts"]
 verified: 2026-12-04
-timestamp: 2026-12-04
+timestamp: 2026-12-07
 tags: [stack, status]
 ---
 # Tech stack and current state
 
-The approved stack is listed in `CLAUDE.md` (section 9). Do not add technologies without discussing them first.
+The approved stack is listed in `CLAUDE.md` (section 9). Do not add technologies without discussing them first. Approved additions for the MVP (Playwright, React Router, Tesseract.js): see [stack additions](../decisions/stack-additions.md).
 
 Installed and working: React, TypeScript, Vite, Tailwind CSS, ESLint (versions in `package.json`).
 
