@@ -1,22 +1,59 @@
 import { Link, Route, Routes } from 'react-router'
+import { supabase } from './lib/supabase'
+import { useSession } from './lib/useSession'
+import RequireAdmin from './components/RequireAdmin.tsx'
+import Admin from './pages/Admin.tsx'
+import Login from './pages/Login.tsx'
 import SignUp from './pages/SignUp.tsx'
+
+function Home() {
+  const session = useSession()
+
+  return (
+    <>
+      <h1 className="text-2xl font-bold">Fening</h1>
+
+      {/* undefined = still checking: show nothing so the links don't flash */}
+      {session === undefined ? null : session ? (
+        <div className="flex flex-col items-start gap-2">
+          <p>Logged in as {session.user.email}</p>
+          <button
+            type="button"
+            onClick={() => supabase.auth.signOut()}
+            className="rounded bg-black p-2 text-white"
+          >
+            Log out
+          </button>
+        </div>
+      ) : (
+        <nav className="flex flex-col gap-1">
+          <Link to="/signup" className="underline">
+            Create an account
+          </Link>
+          <Link to="/login" className="underline">
+            Log in
+          </Link>
+        </nav>
+      )}
+    </>
+  )
+}
 
 function App() {
   return (
     <main className="mx-auto max-w-sm p-4">
       <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/login" element={<Login />} />
         <Route
-          path="/"
+          path="/admin"
           element={
-            <>
-              <h1 className="text-2xl font-bold">Fening</h1>
-              <Link to="/signup" className="underline">
-                Create an account
-              </Link>
-            </>
+            <RequireAdmin>
+              <Admin />
+            </RequireAdmin>
           }
         />
-        <Route path="/signup" element={<SignUp />} />
       </Routes>
     </main>
   )

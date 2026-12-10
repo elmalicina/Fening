@@ -4,12 +4,12 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (built and tested by hand on 2026-12-10; commit and pull request from branch `feature/user-registration` are up to the user)
 
-- [ ] Sign up, log in and log out work with Supabase Auth (email and password)
-- [ ] Each new account automatically gets a profile with role "user"
-- [ ] A User cannot change their own role; an Admin role can only be set in the database
-- [ ] An Admin-only placeholder page is reachable by Admins and redirects others
-- [ ] RLS protects profiles: a User reads only their own profile
-- [ ] A written RLS checklist is started in the wiki, with rows for profiles; later tickets add their rows
-- [ ] The layout is mobile-first and the interface is in English
+- [x] Sign up, log in and log out work with Supabase Auth (email and password)
+- [x] Each new account automatically gets a profile with role "user"
+- [x] A User cannot change their own role; an Admin role can only be set in the database
+- [x] An Admin-only placeholder page is reachable by Admins and redirects others
+- [x] RLS protects profiles: a User reads only their own profile
+- [x] A written RLS checklist is started in the wiki, with rows for profiles; later tickets add their rows
+- [x] The layout is mobile-first and the interface is in English

@@ -1,11 +1,11 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07"]
-verified: 2026-12-07
-timestamp: 2026-12-07
-tags: [progress, phase-0, phase-1]
+source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10"]
+verified: 2026-12-10
+timestamp: 2026-12-10
+tags: [progress, phase-0, phase-1, milestone-m1]
 ---
 # Completed tasks
 
@@ -37,3 +37,11 @@ Phase 0 (project setup), all on 2026-12-04:
 
 11. **MVP requirements** gathered with Grill With Docs and approved, including the team's revision (receipt scanning for submissions, exact-product lists, price-free selection). See [MVP requirements](../project/requirements.md). No app feature implemented yet.
 12. **Specification and tickets** (To Spec, To Tickets): spec kept local in `docs/spec/mvp-spec.md` (not published as a GitHub Issue, by team choice); 19 tickets as local files in `.scratch/fening-mvp/issues/` with blocking order. Test seams confirmed: price comparison, receipt reading, scraper ingest and matching.
+
+## Milestone M1: ticket 03, accounts and roles (2026-12-08 to 2026-12-10)
+
+13. **Ticket 03 done**, on branch `feature/user-registration` (commit and pull request left to the user).
+    - Built: React Router pages, sign-up with validation (email format, password rules, confirm password, "email already exists" message), log in, log out, the `profiles` table with RLS and an automatic profile on sign-up, an Admin-only placeholder page guarded by role, and the [RLS checklist](../process/rls-checklist.md).
+    - Database: `supabase/migrations/20261208000000_create_profiles.sql` was run by hand in the Supabase SQL Editor on the shared project. Do not run it again.
+    - Tests, all by hand and reported by the user: sign-up with confirmation email, log in, log out, duplicate email, validation messages, the three RLS checks, four `/admin` cases (guest, user, admin, logout on the page), phone layout. Lint, build and wiki validation pass.
+    - Known choices: sign-up reveals whether an email is registered; password rules are checked in the browser only.
