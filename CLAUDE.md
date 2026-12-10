@@ -183,3 +183,9 @@ GitHub branch protection is configured but **not enforced**, so these rules are 
 - Never merge a pull request without explicit user approval. Claude never merges.
 
 These rules add to section 5 (Git actions still need approval). See `bundle/decisions/branch-and-pull-request-workflow.md`.
+
+## 14. Code layout and database changes
+
+- Pages are in `src/pages/`, hooks and helpers in `src/lib/`, reusable components in `src/components/`. Form checks are in `src/lib/validation.ts`.
+- Database changes are SQL files in `supabase/migrations/`, run by hand in the Supabase SQL Editor (the project has no Supabase CLI). Tell the team before running one, and never run the same file twice.
+- New tables are not exposed to the API automatically: add explicit `grant` statements, turn on RLS, and add a row to `bundle/process/rls-checklist.md` in the same ticket.
