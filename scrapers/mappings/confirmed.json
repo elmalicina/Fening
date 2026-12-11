@@ -1,4 +1,28 @@
 {
-  "sameAs": [],
+  "sameAs": [
+    { "listing": "amko:115779", "sameAs": "tropic:199774", "note": "Riža Seti 1 kg; checked by name, 2026-12-11" },
+    { "listing": "amko:132898", "sameAs": "tropic:198181", "note": "Mivela mineralna 0,5 l; checked by name, 2026-12-11" },
+    { "listing": "amko:136290", "sameAs": "tropic:210116", "note": "Jogurt Farma 1.6% 1 kg (Milkos); checked by name, 2026-12-11" },
+    { "listing": "amko:115787", "sameAs": "tropic:195152", "note": "Tak riža bijela dugo zrno 800 g; checked by name, 2026-12-11" },
+    { "listing": "amko:119152", "sameAs": "tropic:178518", "note": "Barilla pipe rigate 500 g; checked by name, 2026-12-11" },
+    { "listing": "amko:119370", "sameAs": "tropic:222819", "note": "Pasta Zara penne rigate 500 g; checked by name, 2026-12-11" },
+    { "listing": "amko:119371", "sameAs": "tropic:171689", "note": "Pasta Zara chifferi rigati 500 g; checked by name, 2026-12-11" },
+    { "listing": "amko:146517", "sameAs": "tropic:184751", "note": "Splendor riža srednje zrno 900 g; checked by name, 2026-12-11" },
+    { "listing": "amko:108604", "sameAs": "tropic:197842", "note": "Meggle jogurt tečni 2.8% 1 kg; checked by name, 2026-12-11" },
+    { "listing": "amko:108607", "sameAs": "tropic:188927", "note": "Meggle jogurt tečni 2.8% 500 g; checked by name, 2026-12-11" },
+    { "listing": "amko:108606", "sameAs": "tropic:171251", "note": "Meggle jogurt 2.8% 180 g (not čvrsti); checked by name, 2026-12-11" },
+    { "listing": "amko:109022", "sameAs": "tropic:201952", "note": "Grand Aroma mljevena 500 g; checked by name, 2026-12-11" },
+    { "listing": "amko:109025", "sameAs": "tropic:192910", "note": "Grand Gold mljevena 100 g; checked by name, 2026-12-11" },
+    { "listing": "amko:109026", "sameAs": "tropic:202068", "note": "Grand Gold mljevena 200 g (not instant); checked by name, 2026-12-11" },
+    { "listing": "amko:135866", "sameAs": "tropic:201856", "note": "Grand Gold mljevena 375 g; checked by name, 2026-12-11" },
+    { "listing": "amko:151832", "sameAs": "tropic:234968", "note": "Franck Crema mljevena 500 g; checked by name, 2026-12-11" },
+    { "listing": "amko:112794", "sameAs": "tropic:201394", "note": "Dukat mlijeko trajno 2.8% 1 l (not Imuno); checked by name, 2026-12-11" },
+    { "listing": "amko:112796", "sameAs": "tropic:200200", "note": "Dukat mlijeko trajno 3.8% 1 l; checked by name, 2026-12-11" },
+    { "listing": "amko:127636", "sameAs": "tropic:251436", "note": "Milkos mlijeko trajno 3.2% 1 l; checked by name, 2026-12-11" },
+    { "listing": "amko:127637", "sameAs": "tropic:186982", "note": "Milkos mlijeko trajno 2.8% 1 l; checked by name, 2026-12-11" },
+    { "listing": "amko:141663", "sameAs": "tropic:206320", "note": "Milkos ayran 2.8% 500 g; checked by name, 2026-12-11" },
+    { "listing": "amko:119372", "sameAs": "tropic:175741", "note": "Pasta Zara spirali 500 g; checked by name, 2026-12-11" },
+    { "listing": "amko:138222", "sameAs": "tropic:195717", "note": "Filiz vermicelli 400 g; checked by name, 2026-12-11" }
+  ],
   "notSame": []
 }

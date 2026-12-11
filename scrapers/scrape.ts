@@ -4,14 +4,14 @@
 //   npm run scrape                                   all stores, all categories
 //   npm run scrape -- tropic amko                    only these stores
 //   npm run scrape -- --categories=mlijeko,jaja      only these basket categories
-//   npm run scrape -- --limit=5 --max-pages=1        fewer products / pages
+//   npm run scrape -- --limit=5 --max-pages=1        fewer products / pages (default: all)
 //   npm run scrape -- --delay=4000                   slower (ms between requests)
 //   npm run scrape -- --images                       also download product images
 //   npm run scrape -- --out=test-run                 write to scrapers/data/test-run
 
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { CAP_PER_CATEGORY, CATEGORIES } from './basket.ts';
+import { CATEGORIES } from './basket.ts';
 import { HTTP, resolveOutDir } from './config.ts';
 import { downloadImages } from './lib/images.ts';
 import { writeJson } from './lib/io.ts';
@@ -53,7 +53,8 @@ try {
   ctx = {
     options: {
       categories,
-      limit: positiveInt('limit', flags.limit, CAP_PER_CATEGORY),
+      // No --limit: take every product in each category.
+      limit: flags.limit === undefined ? undefined : positiveInt('limit', flags.limit, 1),
       maxPages: positiveInt('max-pages', flags['max-pages'], 30),
       http: { ...HTTP, delayMs: positiveInt('delay', flags.delay, HTTP.delayMs) },
       now: new Date().toISOString(),

@@ -48,6 +48,14 @@ export const HTTP: HttpSettings = {
 
 export const IMAGES = { workers: 2, pauseMs: 300 };
 
+/**
+ * Safety net for API paging (Tropic, Amko): never read more than this many
+ * pages of one category. 100 pages x 100 products is far more than any basket
+ * category has (the biggest, Tropic coffee, has about 800), so this only
+ * stops a run if a store API misbehaves and keeps saying "there is more".
+ */
+export const MAX_PAGES_PER_CATEGORY = 100;
+
 export interface MatchThresholds {
   /** Fuzzy score at or above this: the two listings are linked automatically. */
   autoMatch: number;
