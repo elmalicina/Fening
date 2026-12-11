@@ -1,8 +1,8 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03, full scraping)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03, full scraping, ticket 04)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11"]
+source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11"]
 verified: 2026-12-11
 timestamp: 2026-12-11
 tags: [progress, phase-0, phase-1, milestone-m1]
@@ -56,3 +56,13 @@ Phase 0 (project setup), all on 2026-12-04:
 15. **First review of match pairs** (2026-12-11): Claude suggested a verdict for all 38 review pairs; the user approved the "same product" ones. 23 pairs are now in `scrapers/mappings/confirmed.json` (`sameAs`), checked by name only, not on the shelf. Two suggested pairs were dropped because the Amko product was already matched to another Tropic listing. `notSame` stays empty by the user's choice.
     - Result after `scrape:build -- --out=full-test`: **56 products comparable between Tropic and Amko** (22 in stock in both), 16 pairs left in the review queue.
     - Bingo: 0 matches. Its online shop has 29 items (appliances, flowers, meat and produce by the kg, own bakery), none of them a branded basket product.
+
+## Milestone M1: ticket 04, scraper ingest into Supabase (2026-12-11)
+
+16. **Ticket 04 done**, on branch `feature/creating-database1` (commit and pull request left to the user). Done on macOS.
+    - Built: tables `stores` (Tropic, Amko, Bingo, Konzum), `listings`, `prices` and the view `latest_prices`, with RLS (see the [RLS checklist](../process/rls-checklist.md)); the command `npm run ingest` (`scrapers/ingest.ts`, logic in `scrapers/lib/ingest.ts`) with `--from`, `--dry-run` and store names.
+    - Rules: every scraped product becomes a Listing; a Price row only when price, regular price or sale status changed; data older than what is stored is skipped; listings and prices cannot be deleted.
+    - Database: migration `20261211120000_create_stores_listings_prices.sql` applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md); `profiles` untouched.
+    - Data: the 2026-12-11 files (`--from=full-test`) uploaded: 3,261 listings and 3,261 prices (Tropic 2947, Amko 285, Bingo 29).
+    - Tests: `test:scrapers` 81/81 (17 new ingest tests), `typecheck:scrapers`, lint and app type check pass. A second upload of the same files added 0 prices; a dry run with the 2026-12-05 files skipped every stored product; Guests can read the new tables and not `profiles`.
+    - Not done: the per-Store switch (ticket 02, postponed); write attempts as a Guest not yet tried by hand.
