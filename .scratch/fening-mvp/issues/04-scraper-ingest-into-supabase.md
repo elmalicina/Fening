@@ -4,13 +4,13 @@
 
 **Blocked by:** 01 (Bring the scraper onto main)
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11), except the Store switch (ticket 02, postponed)
 
-- [ ] Tables for Stores, Listings and Prices exist; a Listing is unique per Store and the shop's product id and may have no Product
-- [ ] Each Price records its source (scraper, admin, submission) and observed date
-- [ ] A run uploads Listings and Prices using the secret key from a local, git-ignored environment file; the key never appears in the app or in Git
-- [ ] An unchanged price only updates "last checked"; a changed price adds a row
-- [ ] Running the same data twice creates no duplicates
-- [ ] `node:test` covers "save a Price row only when something changed"
-- [ ] RLS: everyone can read; only the scraper's secret key can write; checklist rows added
-- [ ] Real Store runs only happen for Stores enabled in ticket 02
+- [x] Tables for Stores, Listings and Prices exist; a Listing is unique per Store and the shop's product id and may have no Product
+- [x] Each Price records its source (scraper, admin, submission) and observed date
+- [x] A run uploads Listings and Prices using the secret key from a local, git-ignored environment file; the key never appears in the app or in Git
+- [x] An unchanged price only updates "last checked"; a changed price adds a row
+- [x] Running the same data twice creates no duplicates
+- [x] `node:test` covers "save a Price row only when something changed"
+- [x] RLS: everyone can read; only the scraper's secret key can write; checklist rows added
+- [ ] Real Store runs only happen for Stores enabled in ticket 02 (postponed with ticket 02)
