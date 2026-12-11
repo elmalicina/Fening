@@ -1,10 +1,10 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03, full scraping)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10"]
-verified: 2026-12-10
-timestamp: 2026-12-10
+source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11"]
+verified: 2026-12-11
+timestamp: 2026-12-11
 tags: [progress, phase-0, phase-1, milestone-m1]
 ---
 # Completed tasks
@@ -45,3 +45,14 @@ Phase 0 (project setup), all on 2026-12-04:
     - Database: `supabase/migrations/20261208000000_create_profiles.sql` was run by hand in the Supabase SQL Editor on the shared project. Do not run it again.
     - Tests, all by hand and reported by the user: sign-up with confirmation email, log in, log out, duplicate email, validation messages, the three RLS checks, four `/admin` cases (guest, user, admin, logout on the page), phone layout. Lint, build and wiki validation pass.
     - Known choices: sign-up reveals whether an email is registered; password rules are checked in the browser only.
+
+## Scraper: full categories (2026-12-11)
+
+14. **Scraper reads whole categories**, on branch `feature/scraper-improvement` (not committed yet, by the user's choice). See [the decision](../decisions/scraper-full-pagination.md).
+    - Files: new `scrapers/lib/paging.ts` and `scrapers/test/paging.test.ts`; changed `stores/tropic.ts`, `stores/amko.ts`, `stores/types.ts`, `scrape.ts`, `basket.ts`, `config.ts`, `README.md`.
+    - Tests: `typecheck:scrapers` passes, `test:scrapers` gives 66/66 (4 new paging tests). Live run into `scrapers/data/full-test`: 3,261 listings, 34 cross-store matches (was 15), 38 review pairs. Windows only.
+    - Sources checked and recorded in the [source policy](../decisions/scraper-source-policy.md).
+
+15. **First review of match pairs** (2026-12-11): Claude suggested a verdict for all 38 review pairs; the user approved the "same product" ones. 23 pairs are now in `scrapers/mappings/confirmed.json` (`sameAs`), checked by name only, not on the shelf. Two suggested pairs were dropped because the Amko product was already matched to another Tropic listing. `notSame` stays empty by the user's choice.
+    - Result after `scrape:build -- --out=full-test`: **56 products comparable between Tropic and Amko** (22 in stock in both), 16 pairs left in the review queue.
+    - Bingo: 0 matches. Its online shop has 29 items (appliances, flowers, meat and produce by the kg, own bakery), none of them a branded basket product.

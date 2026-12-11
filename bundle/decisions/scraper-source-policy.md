@@ -2,9 +2,9 @@
 type: Decision
 title: Scraper source policy
 description: A source is scraped only after its terms, robots.txt and permission are checked and recorded.
-source: ["team decision, 2026-12-07", "scrapers/README.md"]
-verified: 2026-12-07
-timestamp: 2026-12-07
+source: ["team decision, 2026-12-07", "scrapers/README.md", "robots.txt and terms checked by Claude, 2026-12-11"]
+verified: 2026-12-11
+timestamp: 2026-12-11
 tags: [scraper, legal, decision]
 ---
 # Scraper source policy
@@ -17,4 +17,18 @@ tags: [scraper, legal, decision]
 
 **Why:** early research (2026-12-05) found that bingoshop.ba forbids copying without Bingo's approval. A takedown request during the project would be costly.
 
-**Status:** Tropic (eshop.tropic.ba), Amko (amkoshop.ba) and Bingo (bingotuzla.ba) are not yet checked.
+## Status (checked 2026-12-11)
+
+Not legal advice; fine for a non-commercial student project. Recheck before a public or paid launch.
+
+| Source | robots.txt | Terms | Status |
+| --- | --- | --- | --- |
+| Tropic (eshop.tropic.ba) | allows the Store API | commercial use needs permission first (eshop@tropic.ba) | in use; ask Tropic before any commercial launch |
+| Amko (amkoshop.ba) | allows shop and API | "Uslovi kupovine" page broken, could not be read | in use; ask Amko before any public launch |
+| Bingo (bingotuzla.ba/trgovina) | allows shop pages; Store API answers 401 | none found | in use, HTML pages only (about 30 products) |
+
+Checked and **not usable**:
+- Korpa and Glovo (delivery platforms): terms forbid scrapers or allow private use only.
+- poredi.ba: `robots.txt` forbids bulk collection.
+- Konzum (konzum.co.ba), Mega diskont, Hoše, Robot, Mojmarket: no web shop; only promo flyers as image-only PDFs (would need OCR, promo prices only). Not worth it now.
+- usporedicijene.ba (FBiH Ministry of Trade): not live yet, copying needs written consent. Best future source (daily prices with GTIN): ask the ministry for data access.

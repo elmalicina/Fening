@@ -12,5 +12,6 @@ Approved technical and team decisions, with the reason.
 - [Scraper integration and product matching](scraper-product-matching.md): separate Node tool, barcode + name matching
 - [Stack additions](stack-additions.md): Playwright, React Router, Tesseract.js
 - [Scraper source policy](scraper-source-policy.md): check terms and robots.txt before enabling a scraper
+- [Scraper reads every page](scraper-full-pagination.md): whole categories instead of 25 products, 50 per Tropic request
 - [Ingest then match](ingest-then-match.md): listings stored first in Supabase, matching never deletes them
 - [Receipt images](receipt-images-privacy.md): private bucket, deleted after review

@@ -207,9 +207,6 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-// Max products kept per store per basket category -> keeps the whole run < 1K.
-export const CAP_PER_CATEGORY = 25;
-
 /** Basket categories this store has a source for, optionally limited to `onlyIds`. */
 export function categoriesForStore(store: string, onlyIds?: string[]): Category[] {
   return CATEGORIES.filter((c) => c.sources[store] && (!onlyIds || onlyIds.includes(c.id)));

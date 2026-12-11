@@ -35,7 +35,7 @@ Options for `scrape` (put them after `--`):
 ```
 npm run scrape -- tropic amko                 only these stores
 npm run scrape -- --categories=mlijeko,jaja   only these basket categories
-npm run scrape -- --limit=5                   max products per category per store (default 25)
+npm run scrape -- --limit=5                   max products per category per store (default: all of them)
 npm run scrape -- --max-pages=1               max Bingo pages (default 30)
 npm run scrape -- --delay=4000                pause between requests in ms (default 1500)
 npm run scrape -- --images                    also download product images (off by default)
@@ -43,6 +43,8 @@ npm run scrape -- --out=test-run              write to scrapers/data/test-run in
 ```
 
 `scrape:build` also accepts `--out=...`. Paths come from the location of the scraper files, so the commands work from any folder.
+
+Tropic and Amko read each category **page by page until the last page** (`lib/paging.ts`), so a normal run gets every product in the basket categories (a few thousand). The pause between requests stays, so a full run takes a few minutes. Use `--limit=5` for a quick test.
 
 ## Folder structure
 

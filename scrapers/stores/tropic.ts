@@ -1,9 +1,18 @@
-// Tropic (eshop.tropic.ba): public WooCommerce Store API, one request per basket category.
+// Tropic (eshop.tropic.ba): public WooCommerce Store API.
+// Each basket category is read page by page (100 products per page) until the
+// last page, so we get every product in the category, not only the first few.
 
 import { categoriesForStore } from '../basket.ts';
-import { USER_AGENT } from '../config.ts';
-import { fetchJson, sleep } from '../lib/http.ts';
+import { MAX_PAGES_PER_CATEGORY, USER_AGENT } from '../config.ts';
+import { HttpError, sleep, withRetry } from '../lib/http.ts';
+import { collectPages } from '../lib/paging.ts';
 import type { RawProduct, StoreScraper } from './types.ts';
+
+/**
+ * Products per request. The API allows up to 100, but Tropic's server sometimes
+ * needs more than 20 s for 100 (our timeout), so we ask for 50 at a time.
+ */
+const PER_PAGE_MAX = 50;
 
 // Only the fields we use from the WooCommerce Store API response.
 interface WooProduct {
@@ -30,12 +39,28 @@ export const tropic: StoreScraper = {
     let failed = 0;
     for (const cat of categories) {
       const src = cat.sources.tropic!;
-      const q = new URLSearchParams({ per_page: String(options.limit), orderby: 'popularity' });
-      if (src.category) q.set('category', String(src.category));
-      if (src.search) q.set('search', src.search);
+      // With --limit=5 there is no need to download 100 per page.
+      const perPage = Math.min(PER_PAGE_MAX, options.limit ?? PER_PAGE_MAX);
       try {
-        const items = await fetchJson<WooProduct[]>(
-          `${this.url}/wp-json/wc/store/products?${q}`, `tropic ${cat.id}`, options.http, { 'User-Agent': USER_AGENT });
+        const items = await collectPages<WooProduct>(async (pageIndex) => {
+          // Sorted by title (A–Z), so the order does not change while we page through.
+          const q = new URLSearchParams({
+            per_page: String(perPage), page: String(pageIndex + 1), orderby: 'title', order: 'asc',
+          });
+          if (src.category) q.set('category', String(src.category));
+          if (src.search) q.set('search', src.search);
+          const label = `tropic ${cat.id} page ${pageIndex + 1}`;
+          return withRetry(label, async () => {
+            const res = await fetch(`${this.url}/wp-json/wc/store/products?${q}`, {
+              headers: { 'User-Agent': USER_AGENT },
+              signal: AbortSignal.timeout(options.http.timeoutMs),
+            });
+            if (!res.ok) throw new HttpError(res.status, `HTTP ${res.status}`);
+            // WooCommerce tells us how many pages there are in the X-WP-TotalPages header.
+            const totalPages = Number(res.headers.get('x-wp-totalpages') ?? 0);
+            return { items: (await res.json()) as WooProduct[], isLast: pageIndex + 1 >= totalPages };
+          }, options.http);
+        }, { limit: options.limit, maxPages: MAX_PAGES_PER_CATEGORY, delayMs: options.http.delayMs });
         console.log(`  tropic ${cat.id}: ${items.length}`);
         for (const p of items) {
           const div = 10 ** p.prices.currency_minor_unit;
