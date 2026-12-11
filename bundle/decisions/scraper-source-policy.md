@@ -13,7 +13,7 @@ tags: [scraper, legal, decision]
 - No full review before every run. Recheck periodically, when adding a source, or when the scraping method, scope or frequency changes a lot.
 - Respect `robots.txt`. Stop if access is denied. No logging in, CAPTCHA solving or getting around blocks.
 - If scraping is forbidden or unclear, the source stays disabled until permission is given; its Store uses admin and user prices instead.
-- Each Store therefore has a scraper on/off switch.
+- Each Store therefore has a scraper on/off switch. Postponed on 2026-12-11 by the user's choice (all three sources are allowed); add it when a Store must be turned off. Until then, leave that Store out of the command (`npm run scrape -- tropic amko`).
 
 **Why:** early research (2026-12-05) found that bingoshop.ba forbids copying without Bingo's approval. A takedown request during the project would be costly.
 

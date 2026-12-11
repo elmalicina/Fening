@@ -187,5 +187,5 @@ These rules add to section 5 (Git actions still need approval). See `bundle/deci
 ## 14. Code layout and database changes
 
 - Pages are in `src/pages/`, hooks and helpers in `src/lib/`, reusable components in `src/components/`. Form checks are in `src/lib/validation.ts`.
-- Database changes are SQL files in `supabase/migrations/`, run by hand in the Supabase SQL Editor (the project has no Supabase CLI). Tell the team before running one, and never run the same file twice.
+- Database changes are SQL files in `supabase/migrations/`, applied with the Supabase CLI through `npx` (`npx supabase db push --remote`, after a `--dry-run` that must list only the new file). Never run a migration file by hand in the SQL Editor: the CLI keeps a migration history and would run it again. Tell the team before applying one. See `bundle/decisions/supabase-cli-migrations.md`.
 - New tables are not exposed to the API automatically: add explicit `grant` statements, turn on RLS, and add a row to `bundle/process/rls-checklist.md` in the same ticket.
