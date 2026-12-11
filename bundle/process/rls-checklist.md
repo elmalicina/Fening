@@ -2,7 +2,7 @@
 type: Process
 title: RLS checklist
 description: One row per table, showing who can read and write it and how that was tested by hand.
-source: ["ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql"]
+source: ["ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql"]
 verified: 2026-12-11
 timestamp: 2026-12-11
 tags: [rls, supabase, security, checklist]
@@ -18,6 +18,9 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 | `listings` | yes | Everyone, also Guests. | Only the scraper's secret key (insert, update). Never deleted. | Partly, see below |
 | `prices` | yes | Everyone, also Guests. | Only the scraper's secret key (insert only). Never changed or deleted. | Partly, see below |
 | `latest_prices` (view) | uses the reader's rules | Everyone, also Guests. | Not writable (it is a view). | Partly, see below |
+| `products` | yes | Everyone, also Guests. | Only the match command (secret key: insert, update). Never deleted. | Partly, see below |
+| `match_decisions` | yes | Only Admins (`private.is_admin()` reads `profiles.role`). | Only the match command for now (insert); Admins from the app in ticket 13. Never deleted. | Partly, see below |
+| `match_review_items` | yes | Only Admins. | Only the match command (insert, delete when the list is refreshed). | Partly, see below |
 
 ## How to test `profiles`
 1. Logged out, reading `profiles` returns no rows or a permission error.
@@ -29,6 +32,13 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 1. Logged out, reading all three tables and `latest_prices` returns rows. Done 2026-12-11 (4 stores, 3,261 listings, prices and latest prices).
 2. Logged out or as a regular user, adding, changing or deleting a row fails. Checked 2026-12-11 only through the database permissions (Guests and Users have read access only); not yet tried by hand.
 3. Running the ingest twice with the same files adds no Price rows. Done 2026-12-11 (second run: 0 added).
+
+## How to test `products`, `match_decisions`, `match_review_items`
+1. Logged out, reading `products` returns rows. Done 2026-12-11 (3,200 rows).
+2. Logged out, reading `match_decisions` and `match_review_items` is refused. Done 2026-12-11.
+3. Logged out, calling `set_listing_products` is refused. Done 2026-12-11.
+4. As a regular user, `match_review_items` returns 0 rows. Not yet tried by hand.
+5. As an Admin, `match_review_items` returns the review pairs (16 on 2026-12-11). Not yet tried by hand.
 
 ## Known choices
 - Sign-up says when an email already has an account. This lets anyone check whether an email is registered (accepted for the MVP).

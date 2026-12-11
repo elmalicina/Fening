@@ -14,8 +14,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { resolveOutDir, SCRAPER_DIR } from './config.ts';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { resolveOutDir } from './config.ts';
+import { secretClient } from './lib/db.ts';
 import { chunk, notOlderThanStored, planPriceRows, toListingRow, type PriceValues, type StoredListing } from './lib/ingest.ts';
 import { readJson } from './lib/io.ts';
 import { cleanRecords } from './lib/runner.ts';
@@ -53,29 +54,13 @@ const unknown = positionals.filter((id) => !known.includes(id));
 if (unknown.length) fail(`unknown store: ${unknown.join(', ')}. Known: ${known.join(', ')}`);
 const storeIds = positionals.length ? positionals : known;
 
-// ---- 2. Secret key from scrapers/.env.local ---------------------------------
-const envFile = path.join(SCRAPER_DIR, '.env.local');
+// ---- 2. Connect with the secret key from scrapers/.env.local ----------------
+let db: SupabaseClient;
 try {
-  process.loadEnvFile(envFile);
-} catch {
-  fail('scrapers/.env.local not found. Copy scrapers/.env.example to scrapers/.env.local and fill in the values.');
+  db = secretClient();
+} catch (e) {
+  fail((e as Error).message);
 }
-const url = (process.env.SUPABASE_URL ?? '').trim();
-const key = (process.env.SUPABASE_SECRET_KEY ?? '').trim();
-if (!url || !key) fail('SUPABASE_URL and SUPABASE_SECRET_KEY must both be set in scrapers/.env.local.');
-
-// The publishable key cannot write (RLS blocks it), so stop early with a clear message.
-function isSecretKey(k: string): boolean {
-  if (k.startsWith('sb_secret_')) return true;
-  try {
-    return JSON.parse(Buffer.from(k.split('.')[1], 'base64url').toString()).role === 'service_role';
-  } catch {
-    return false;
-  }
-}
-if (!isSecretKey(key)) fail('SUPABASE_SECRET_KEY is not a secret key (it must start with sb_secret_). Never use it in the app.');
-
-const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
 // ---- 3. Database helpers ----------------------------------------------------
 

@@ -28,6 +28,7 @@ It is a separate Node.js tool. The React app does not import it, and it does not
 | `npm run scrape:build` | Build `catalog.json` and `review-queue.json` from the raw files (no internet needed) |
 | `npm run scrape:all` | Both of the above |
 | `npm run ingest` | Upload the raw files to Supabase (Stores, Listings, Prices). See "Upload to Supabase" below |
+| `npm run match` | Match the Listings in Supabase into Products. See "Matching in Supabase" below |
 | `npm run test:scrapers` | Offline tests (no internet) |
 | `npm run typecheck:scrapers` | TypeScript check of the scraper |
 
@@ -148,4 +149,22 @@ npm run ingest -- --from=full-test      upload scrapers/data/full-test/raw inste
 npm run ingest -- tropic amko           only these stores
 ```
 
-Still open: the per-store scraper on/off switch (ticket 02) is postponed, so every store with a raw file is uploaded. Products and match decisions come in ticket 05; barcodes from a barcode database only need to fill `barcode` in the raw data.
+Still open: the per-store scraper on/off switch (ticket 02) is postponed, so every store with a raw file is uploaded. Matching is the next step (below); barcodes from a barcode database only need to fill `barcode` in the raw data.
+
+## Matching in Supabase (ticket 05)
+
+`npm run match` reads all Listings and Admin match decisions from Supabase, runs the same matcher as `scrape:build` (`lib/matching.ts`), and saves the result. It never scrapes and can be re-run at any time.
+
+- Every Listing gets a **Product** (`listings.product_id`); Listings that match nothing get a product of their own.
+- **Product ids stay the same between runs**: a group keeps the product its Listings already have, new products are only created for new groups, and products are never deleted (shopping lists will point to them). Logic and tests: `lib/products.ts`, `test/products.test.ts`.
+- **Decisions** (`match_decisions`, "same" or "not_same") always win over the matcher, and a decided pair is never put on the review list again.
+- **Review list** (`match_review_items`): uncertain pairs (score 0.70 to 0.90, unknown brand, conflicts) for Admins. It is the only thing refreshed on each run.
+- Tables and security rules: `supabase/migrations/20261211150000_create_products_and_matching.sql`.
+
+```
+npm run match -- --dry-run             only read Supabase and print what would change
+npm run match                          match and save
+npm run match -- --import-confirmed    first copy new pairs from mappings/confirmed.json into match_decisions (pairs already there are skipped)
+```
+
+After every new scrape: `npm run scrape`, then `npm run ingest`, then `npm run match`. The 23 pairs of `confirmed.json` were imported on 2026-12-11. Until the Admin review screen exists (ticket 13), record new decisions in `confirmed.json` and run `npm run match -- --import-confirmed`; after that, Admins decide in the app.

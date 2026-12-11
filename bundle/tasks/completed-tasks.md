@@ -1,8 +1,8 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03, full scraping, ticket 04)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03, full scraping, tickets 04 and 05)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11"]
+source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11"]
 verified: 2026-12-11
 timestamp: 2026-12-11
 tags: [progress, phase-0, phase-1, milestone-m1]
@@ -66,3 +66,13 @@ Phase 0 (project setup), all on 2026-12-04:
     - Data: the 2026-12-11 files (`--from=full-test`) uploaded: 3,261 listings and 3,261 prices (Tropic 2947, Amko 285, Bingo 29).
     - Tests: `test:scrapers` 81/81 (17 new ingest tests), `typecheck:scrapers`, lint and app type check pass. A second upload of the same files added 0 prices; a dry run with the 2026-12-05 files skipped every stored product; Guests can read the new tables and not `profiles`.
     - Not done: the per-Store switch (ticket 02, postponed); write attempts as a Guest not yet tried by hand.
+
+## Milestone M1: ticket 05, matching into Supabase (2026-12-11)
+
+17. **Ticket 05 done**, on branch `feature/matching-products` (commit and pull request left to the user). Done on macOS.
+    - Built: tables `products`, `match_decisions`, `match_review_items`; `listings.product_id` and `listings.queries`; `private.is_admin()` and RLS (see the [RLS checklist](../process/rls-checklist.md)); the command `npm run match` (`scrapers/match.ts`, logic in `scrapers/lib/products.ts`) with `--dry-run` and `--import-confirmed`. The matcher itself is unchanged.
+    - Rules: every Listing gets a Product; product ids stay stable between runs; decisions always win and are never reviewed again; products, decisions, listings and prices are never deleted; only the review list is refreshed.
+    - Database: migration `20261211150000_create_products_and_matching.sql` applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md); the 2026-12-11 data uploaded again to fill `queries` (0 new prices).
+    - Result: 3,200 products, **56 sold by Tropic and Amko**, 16 review pairs, 23 decisions imported from `confirmed.json`; the same numbers as the local catalog.
+    - Tests: `test:scrapers` 99/99 (18 new), `typecheck:scrapers`, lint and build pass. A second `npm run match` changed nothing; a second import added no decisions; Guests read products but not decisions or review items.
+    - Not done: Admin and regular-user reads of the review list not yet tried by hand.

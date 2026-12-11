@@ -15,6 +15,7 @@
     "scrape:build": "node scrapers/build.ts",
     "scrape:all": "npm run scrape && npm run scrape:build",
     "ingest": "node scrapers/ingest.ts",
+    "match": "node scrapers/match.ts",
     "test:scrapers": "node --test \"scrapers/test/*.test.ts\"",
     "typecheck:scrapers": "tsc -p scrapers/tsconfig.json"
   },
