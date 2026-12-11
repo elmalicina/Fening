@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OCR spike (ticket 06)</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 0 auto;
+             padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+      img { max-width: 100%; border: 1px solid #ccc; }
+      canvas { max-width: 100%; border: 1px solid #ccc; touch-action: none; }
+      textarea { width: 100%; min-height: 16rem; font-family: monospace; font-size: 14px; }
+      button, select { font-size: 16px; padding: 0.6rem; }
+    </style>
+  </head>
+  <body>
+    <h1>OCR spike</h1>
+    <p>Throwaway test page. The photo is read in this browser and is not uploaded anywhere.</p>
+
+    <input id="file" type="file" accept="image/*" />
+    <p id="crop-help" hidden>Drag on the photo to draw a box around the receipt.</p>
+    <canvas id="cropper" hidden></canvas>
+    <button id="crop-reset" type="button" hidden>Reset crop</button>
+
+    <label>
+      Language
+      <select id="lang">
+        <option value="hrv+bos">Croatian + Bosnian</option>
+        <option value="hrv">Croatian</option>
+        <option value="bos">Bosnian</option>
+      </select>
+    </label>
+
+    <label>
+      Layout mode
+      <select id="layout">
+        <option value="default">Not set (as before)</option>
+        <option value="4">4: single column</option>
+        <option value="6">6: single block</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="opt-dpi" /> Resolution hint: 300 DPI</label>
+
+    <fieldset>
+      <legend>Image clean-up (try one at a time)</legend>
+      <label>
+        <input type="checkbox" id="opt-resize" /> Resize to width
+        <input type="number" id="target-width" value="1200" min="400" max="3000" step="100"
+               style="width: 5rem" /> px
+      </label><br />
+      <label><input type="checkbox" id="opt-contrast" /> Grayscale + more contrast</label><br />
+      <label><input type="checkbox" id="opt-bw" /> Black and white (one cut-off)</label><br />
+      <label><input type="checkbox" id="opt-adaptive" /> Black and white (adaptive)</label>
+    </fieldset>
+    <img id="processed" alt="Photo after clean-up" hidden />
+
+    <button id="run" disabled>Read receipt</button>
+    <p id="status" role="status"></p>
+    <textarea id="text" placeholder="The text read from the receipt appears here"></textarea>
+    <button id="copy">Copy text</button>
+
+    <!-- Tesseract.js v5, the script link shown in its documentation -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+      const fileInput = document.getElementById('file')
+      const cropHelp = document.getElementById('crop-help')
+      const cropper = document.getElementById('cropper')
+      const cropReset = document.getElementById('crop-reset')
+      const lang = document.getElementById('lang')
+      const layout = document.getElementById('layout')
+      const dpiBox = document.getElementById('opt-dpi')
+      const resizeBox = document.getElementById('opt-resize')
+      const targetWidth = document.getElementById('target-width')
+      const contrastBox = document.getElementById('opt-contrast')
+      const bwBox = document.getElementById('opt-bw')
+      const adaptiveBox = document.getElementById('opt-adaptive')
+      const processed = document.getElementById('processed')
+      const runButton = document.getElementById('run')
+      const status = document.getElementById('status')
+      const output = document.getElementById('text')
+      const copyButton = document.getElementById('copy')
+
+      const seconds = (ms) => (ms / 1000).toFixed(1)
+      let chosenFile = null
+      let source = null // the decoded photo
+      let crop = null // { x, y, w, h } in canvas pixels, or null
+      let dragStart = null
+
+      // ---- Crop box ----------------------------------------------------------
+
+      const k = () => source.width / cropper.width // canvas pixels -> photo pixels
+
+      function drawCropper() {
+        const ctx = cropper.getContext('2d')
+        ctx.clearRect(0, 0, cropper.width, cropper.height)
+        ctx.drawImage(source, 0, 0, cropper.width, cropper.height)
+        if (crop) {
+          ctx.fillStyle = 'rgba(0,0,0,0.45)' // darken everything outside the box
+          ctx.fillRect(0, 0, cropper.width, cropper.height)
+          ctx.drawImage(source, crop.x * k(), crop.y * k(), crop.w * k(), crop.h * k(),
+                        crop.x, crop.y, crop.w, crop.h)
+          ctx.strokeStyle = '#e11'
+          ctx.lineWidth = 2
+          ctx.strokeRect(crop.x, crop.y, crop.w, crop.h)
+        }
+      }
+
+      function pointerPos(e) {
+        const r = cropper.getBoundingClientRect()
+        const x = ((e.clientX - r.left) * cropper.width) / r.width
+        const y = ((e.clientY - r.top) * cropper.height) / r.height
+        return {
+          x: Math.min(cropper.width, Math.max(0, x)), // keep inside the photo
+          y: Math.min(cropper.height, Math.max(0, y)),
+        }
+      }
+
+      cropper.addEventListener('pointerdown', (e) => {
+        dragStart = pointerPos(e)
+        cropper.setPointerCapture(e.pointerId)
+      })
+      cropper.addEventListener('pointermove', (e) => {
+        if (!dragStart) return
+        const p = pointerPos(e)
+        crop = {
+          x: Math.min(dragStart.x, p.x),
+          y: Math.min(dragStart.y, p.y),
+          w: Math.abs(p.x - dragStart.x),
+          h: Math.abs(p.y - dragStart.y),
+        }
+        drawCropper()
+      })
+      cropper.addEventListener('pointerup', () => {
+        dragStart = null
+        if (crop && (crop.w < 20 || crop.h < 20)) crop = null // a tap, not a box
+        drawCropper()
+      })
+      cropReset.addEventListener('click', () => {
+        crop = null
+        if (source) drawCropper()
+      })
+
+      fileInput.addEventListener('change', async () => {
+        chosenFile = fileInput.files[0] ?? null
+        runButton.disabled = !chosenFile
+        source = null
+        crop = null
+        if (!chosenFile) return
+        try {
+          source = await createImageBitmap(chosenFile, { imageOrientation: 'from-image' })
+        } catch (error) {
+          status.textContent = 'Could not open this photo: ' + error.message
+          return
+        }
+        const shownWidth = Math.min(source.width, 600)
+        cropper.width = shownWidth
+        cropper.height = Math.round((source.height * shownWidth) / source.width)
+        cropper.hidden = cropHelp.hidden = cropReset.hidden = false
+        drawCropper()
+      })
+
+      // ---- Image clean-up ----------------------------------------------------
+
+      // Black and white, with the cut-off worked out for each small area, so a
+      // shadow on one side of the receipt does not turn the page black.
+      function adaptiveThreshold(px, width, height) {
+        const gray = new Uint8Array(width * height)
+        for (let i = 0; i < gray.length; i++) gray[i] = px[i * 4]
+        const W = width + 1
+        const integral = new Uint32Array(W * (height + 1)) // running sums for quick area averages
+        for (let y = 0; y < height; y++) {
+          let row = 0
+          for (let x = 0; x < width; x++) {
+            row += gray[y * width + x]
+            integral[(y + 1) * W + (x + 1)] = integral[y * W + (x + 1)] + row
+          }
+        }
+        const half = Math.max(8, Math.round(width / 16)) // size of the area around each pixel
+        for (let y = 0; y < height; y++) {
+          const y1 = Math.max(0, y - half)
+          const y2 = Math.min(height - 1, y + half)
+          for (let x = 0; x < width; x++) {
+            const x1 = Math.max(0, x - half)
+            const x2 = Math.min(width - 1, x + half)
+            const count = (x2 - x1 + 1) * (y2 - y1 + 1)
+            const sum = integral[(y2 + 1) * W + (x2 + 1)] - integral[y1 * W + (x2 + 1)]
+                      - integral[(y2 + 1) * W + x1] + integral[y1 * W + x1]
+            // 15% darker than the area around it = text
+            const v = gray[y * width + x] * count <= sum * 0.85 ? 0 : 255
+            const i = (y * width + x) * 4
+            px[i] = px[i + 1] = px[i + 2] = v
+          }
+        }
+      }
+
+      // Returns the image to read: the original file, or a cleaned-up copy (a Blob)
+      async function prepareImage(file, { resize, width, contrast, blackWhite, adaptive }) {
+        if (!crop && !resize && !contrast && !blackWhite && !adaptive) return file
+
+        // The part of the photo to read, in photo pixels
+        const sx = crop ? Math.round(crop.x * k()) : 0
+        const sy = crop ? Math.round(crop.y * k()) : 0
+        const sw = crop ? Math.max(1, Math.round(crop.w * k())) : source.width
+        const sh = crop ? Math.max(1, Math.round(crop.h * k())) : source.height
+
+        const scale = resize ? width / sw : 1 // up or down
+        const canvas = document.createElement('canvas')
+        canvas.width = Math.max(1, Math.round(sw * scale))
+        canvas.height = Math.max(1, Math.round(sh * scale))
+        const ctx = canvas.getContext('2d')
+        ctx.imageSmoothingQuality = 'high'
+        ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height)
+
+        if (contrast || blackWhite || adaptive) {
+          const image = ctx.getImageData(0, 0, canvas.width, canvas.height)
+          const px = image.data // every pixel is 4 numbers: red, green, blue, alpha
+
+          // 1. grayscale, and count how many pixels have each brightness (0 to 255)
+          const hist = new Array(256).fill(0)
+          for (let i = 0; i < px.length; i += 4) {
+            const g = Math.round(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2])
+            px[i] = px[i + 1] = px[i + 2] = g
+            hist[g]++
+          }
+          const total = canvas.width * canvas.height
+
+          // 2. stretch brightness: ignore the darkest and lightest 1%, spread the rest
+          let low = 0, high = 255, count = 0
+          while (low < 255 && (count += hist[low]) < total * 0.01) low++
+          count = 0
+          while (high > 0 && (count += hist[high]) < total * 0.01) high--
+          const range = Math.max(1, high - low)
+          const stretch = (v) => Math.min(255, Math.max(0, ((v - low) * 255) / range))
+
+          for (let i = 0; i < px.length; i += 4) px[i] = px[i + 1] = px[i + 2] = stretch(px[i])
+
+          // 3a. black and white, adaptive (wins if both boxes are ticked)
+          if (adaptive) {
+            adaptiveThreshold(px, canvas.width, canvas.height)
+          // 3b. black and white, one cut-off for the whole image
+          } else if (blackWhite) {
+            const h = new Array(256).fill(0)
+            for (let i = 0; i < px.length; i += 4) h[Math.round(px[i])]++
+            let sum = 0
+            for (let t = 0; t < 256; t++) sum += t * h[t]
+            let sumB = 0, wB = 0, best = 0, cut = 128
+            for (let t = 0; t < 256; t++) {
+              wB += h[t]
+              const wF = total - wB
+              if (!wB) continue
+              if (!wF) break
+              sumB += t * h[t]
+              const between = wB * wF * (sumB / wB - (sum - sumB) / wF) ** 2
+              if (between > best) { best = between; cut = t }
+            }
+            for (let i = 0; i < px.length; i += 4) {
+              const v = px[i] > cut ? 255 : 0
+              px[i] = px[i + 1] = px[i + 2] = v
+            }
+          }
+          ctx.putImageData(image, 0, 0)
+        }
+
+        return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+      }
+
+      // ---- Reading -----------------------------------------------------------
+
+      runButton.addEventListener('click', async () => {
+        runButton.disabled = true
+        output.value = ''
+        let worker
+        const options = {
+          resize: resizeBox.checked,
+          width: Math.min(3000, Math.max(400, Number(targetWidth.value) || 1200)),
+          contrast: contrastBox.checked,
+          blackWhite: bwBox.checked,
+          adaptive: adaptiveBox.checked,
+        }
+        const used =
+          [
+            crop ? 'crop' : null,
+            options.resize ? `resize ${options.width}px` : null,
+            options.contrast ? 'contrast' : null,
+            options.blackWhite ? 'black-white' : null,
+            options.adaptive ? 'adaptive' : null,
+            layout.value !== 'default' ? `layout ${layout.value}` : null,
+            dpiBox.checked ? 'dpi 300' : null,
+          ]
+            .filter(Boolean)
+            .join(', ') || 'none'
+        const started = performance.now()
+        try {
+          status.textContent = 'Preparing the image...'
+          const prepared = await prepareImage(chosenFile, options)
+          processed.src = URL.createObjectURL(prepared)
+          processed.hidden = false
+          const prepEnd = performance.now()
+
+          status.textContent = 'Loading the reader and language data...'
+          worker = await Tesseract.createWorker(lang.value, 1, {
+            logger: (m) => {
+              if (m.status === 'recognizing text')
+                status.textContent = `Reading... ${Math.round(m.progress * 100)}%`
+            },
+          })
+
+          // Reader settings (only the ones you chose)
+          const params = {}
+          if (layout.value !== 'default') {
+            params.tessedit_pageseg_mode = layout.value
+            params.preserve_interword_spaces = '1' // keep the gaps between columns
+          }
+          if (dpiBox.checked) params.user_defined_dpi = '300'
+          if (Object.keys(params).length) await worker.setParameters(params)
+
+          const loaded = performance.now()
+          const { data } = await worker.recognize(prepared)
+          const finished = performance.now()
+          output.value = data.text
+          status.textContent =
+            `Done. Options: ${used}. Preparing: ${seconds(prepEnd - started)} s. ` +
+            `Loading: ${seconds(loaded - prepEnd)} s. Reading: ${seconds(finished - loaded)} s.`
+        } catch (error) {
+          status.textContent = 'Failed: ' + error.message
+        } finally {
+          if (worker) await worker.terminate() // free the memory
+          runButton.disabled = !chosenFile
+        }
+      })
+
+      copyButton.addEventListener('click', async () => {
+        output.select()
+        try {
+          await navigator.clipboard.writeText(output.value)
+          status.textContent = 'Copied.'
+        } catch {
+          status.textContent = 'Text selected: copy it with your phone menu.'
+        }
+      })
+    </script>
+  </body>
+</html>

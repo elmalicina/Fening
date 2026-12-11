@@ -6,7 +6,7 @@
 
 **Status:** ready-for-agent
 
-- [ ] 10 real receipts from at least three Stores are photographed (card numbers covered)
+- [ ] At least 3 real receipts from Amko and Bingo are photographed (card numbers covered). Reduced from 10 receipts from three Stores by team decision because more were not available; other Stores are untested
 - [ ] Each is read with Tesseract.js using Bosnian/Croatian language data
 - [ ] For each receipt, record how well Store name, date, product names, quantities, unit prices and line totals were read
 - [ ] Reading time on a phone and on a laptop is noted
