@@ -88,6 +88,11 @@ describe('Listings', () => {
     assert.equal(row.sku, null);
     assert.equal(row.barcode, null);
     assert.equal(row.last_checked_at, TUE);
+    assert.deepEqual(row.queries, ['trgovina']);
+  });
+
+  it('keeps every basket category the product was found under', () => {
+    assert.deepEqual(toListingRow(p('1', { queries: ['mlijeko', 'jogurt'] })).queries, ['mlijeko', 'jogurt']);
   });
 
   it('uses the first image when there is no main image', () => {

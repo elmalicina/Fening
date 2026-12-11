@@ -24,6 +24,8 @@ export interface ListingRow {
   store_category: string | null;
   unit_of_measurement: string | null;
   in_stock: boolean | null;
+  /** Basket categories the product was found under (the matcher needs them). */
+  queries: string[];
   last_checked_at: string;
 }
 
@@ -61,6 +63,7 @@ export function toListingRow(p: RawProduct): ListingRow {
     store_category: p.storeCategory ?? null,
     unit_of_measurement: p.unitOfMeasurement ?? null,
     in_stock: p.inStock ?? null,
+    queries: p.queries?.length ? p.queries : [p.query],
     last_checked_at: p.scrapedAt,
   };
 }
