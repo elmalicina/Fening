@@ -43,6 +43,9 @@ dist-ssr
 /scrapers/data/
 /scrapers/**/*.tmp
 
+# OCR spike (ticket 06): real receipt photos must never be committed
+/spikes/ocr/receipts/
+
 # ------------------------------------------------------------------
 # Rules from the original GitHub Node.js .gitignore (remote repository).
 # Rules already listed above (logs, *.log, debug logs, node_modules, dist,

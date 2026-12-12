@@ -1,10 +1,10 @@
 ---
 type: Reference
 title: Pending tasks and next steps
-description: Tickets 03, 04 and 05 are done; next is ticket 07 (search), one ticket at a time with approval.
-source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 completed, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11"]
-verified: 2026-12-11
-timestamp: 2026-12-11
+description: Tickets 03, 04, 05 and 06 are done; next is ticket 07 (search), one ticket at a time with approval.
+source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 completed, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "OCR spike results, 2026-12-12"]
+verified: 2026-12-12
+timestamp: 2026-12-12
 tags: [progress, next-steps]
 ---
 # Pending tasks
@@ -19,6 +19,7 @@ Next, with approval:
 - Test the review list by hand: as an Admin it shows the review pairs, as a regular user it shows none.
 - Ticket 02's per-Store switch is postponed (see the [source policy](../decisions/scraper-source-policy.md)).
 - Team: run future migrations only with the [Supabase CLI](../decisions/supabase-cli-migrations.md), never by hand. Each teammate who runs `npm run ingest` needs their own `scrapers/.env.local`.
+- Ticket 06 (OCR spike, branch `feature/OCR-test`) is done: pull request open, waiting for a teammate's approval. PaddleOCR replaces Tesseract.js ([OCR engine](../decisions/ocr-engine.md)).
 
 Scraper (see [the decision](../decisions/scraper-product-matching.md)):
 - Branch `feature/scraper-improvement` (full-category scraping and 23 confirmed pairs): the user commits and opens the pull request when ready. Then refresh the default data folder with a normal `npm run scrape:all` (today's full data is only in `scrapers/data/full-test`).

@@ -13,6 +13,6 @@ tags: [privacy, supabase, receipts, decision]
 - Images are stored in a **private** Supabase Storage bucket. Only the submitter and Admins can read them.
 - An image is deleted once the Admin has decided every item from that receipt. Decisions and approved prices stay.
 - The upload screen tells users to cover card numbers. The image is made smaller before upload.
-- OCR runs in the browser (Tesseract.js), so no third party receives the image.
+- OCR runs in the browser (PaddleOCR, see [OCR engine](ocr-engine.md)), so no third party receives the image.
 
 **Why:** receipts can show card digits, loyalty ids, times and purchases. Keep only what review needs.
