@@ -10,7 +10,8 @@ Approved technical and team decisions, with the reason.
 - [Supabase client, publishable key only](supabase-client-publishable-key.md): client and connection check
 - [Matt Pocock skills configuration](agent-skills-configuration.md): issue tracker, labels, domain docs
 - [Scraper integration and product matching](scraper-product-matching.md): separate Node tool, barcode + name matching
-- [Stack additions](stack-additions.md): Playwright, React Router, Tesseract.js
+- [Stack additions](stack-additions.md): Playwright, React Router, PaddleOCR (ppu-paddle-ocr)
 - [Scraper source policy](scraper-source-policy.md): check terms and robots.txt before enabling a scraper
 - [Ingest then match](ingest-then-match.md): listings stored first in Supabase, matching never deletes them
 - [Receipt images](receipt-images-privacy.md): private bucket, deleted after review
+- [OCR engine](ocr-engine.md): PaddleOCR in the browser replaces Tesseract.js

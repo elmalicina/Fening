@@ -2,9 +2,9 @@
 type: Reference
 title: Pending tasks and next steps
 description: Phase 1 is complete (requirements, spec, tickets); next is milestone M1, ticket by ticket with approval.
-source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07"]
-verified: 2026-12-07
-timestamp: 2026-12-07
+source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "OCR spike results, 2026-12-12"]
+verified: 2026-12-12
+timestamp: 2026-12-12
 tags: [progress, next-steps]
 ---
 # Pending tasks
@@ -13,7 +13,8 @@ Phase 1 (requirements) is approved. See [MVP requirements](../project/requiremen
 
 Next, with approval:
 - Review and merge the documentation pull request (branch `docs/requirements`).
-- Decide the work split, then start the tickets with no open blockers: 02 (source check and scraper switches), 03 (accounts and roles), 06 (OCR spike).
+- Decide the work split, then start the tickets with no open blockers: 02 (source check and scraper switches), 03 (accounts and roles).
+- Ticket 06 (OCR spike, branch `feature/OCR-test`) is done: commit and open a pull request. PaddleOCR replaces Tesseract.js ([OCR engine](../decisions/ocr-engine.md)).
 
 Scraper (see [the decision](../decisions/scraper-product-matching.md)):
 - Ticket 02: check and record each source's terms and `robots.txt` ([source policy](../decisions/scraper-source-policy.md)).

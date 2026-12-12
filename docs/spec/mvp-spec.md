@@ -125,7 +125,7 @@ Prices come from three sources: scrapers run by hand by the team, Admins, and **
 1. **Price comparison**: a pure module. Input: shopping-list items (exact Product, quantity), current Prices per Listing (price, regular price, sale flag and end date, last checked), the list of Stores, today's date and the "outdated after" setting (7 days). Output: one breakdown per Store (items with unit price and subtotal, missing items, total, completeness, freshness per item, Store verification date), the ranking (complete Stores by total, then incomplete by total, cheapest complete marked) and the split suggestion. Used by both the full list comparison and "Compare this product".
 2. **Receipt reading**: a pure module. Input: OCR text, known Products, Receipt aliases for the Store. Output: receipt header guesses (Store, date), receipt lines (name, quantity, unit price, line total, uncertainty flags) and ranked Product suggestions per line. Reuses the scraper's name normalisation and similarity logic.
 3. **Scraper ingest and matching**: the existing catalog-building and matching logic, extended with: reading Admin decisions as input, deciding whether a new Price row is needed, and producing review pairs. A thin layer writes the result to Supabase.
-4. **OCR adapter**: thin wrapper around Tesseract.js in the browser (Bosnian/Croatian language data). Returns plain text and is not unit tested.
+4. **OCR adapter**: thin wrapper around PaddleOCR in the browser (`ppu-paddle-ocr`, PP-OCRv6 small model). Returns plain text and is not unit tested.
 5. **Guest list storage**: browser localStorage for one temporary list; converted into a named list after login.
 
 **Domain and schema (table-level, no SQL yet)**

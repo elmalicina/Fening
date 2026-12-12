@@ -1,45 +1,41 @@
 ---
 type: Reference
-title: OCR spike findings (ticket 06, pilot)
-description: What Tesseract.js read correctly on a first Bingo receipt, the settings that worked best, and what is still unknown.
-source: ["ticket 06 pilot run by the user, 2026-12-11", "spikes/ocr/index.html", "docs/ocr-samples/bingo-01.txt"]
-verified: 2026-12-11
-timestamp: 2026-12-11
-tags: [ocr, receipts, tesseract, spike]
+title: OCR spike findings (ticket 06)
+description: How Tesseract.js and PaddleOCR read real receipts, why PaddleOCR was chosen, and what ticket 18 must handle.
+source: ["ticket 06 pilot run by the user, 2026-12-11", "PaddleOCR browser test by the user, 2026-12-12", "spikes/ocr/index.html", "spikes/ocr-paddle/index.html", "spikes/paddleOCR.py", "docs/ocr-samples/"]
+verified: 2026-12-12
+timestamp: 2026-12-12
+tags: [ocr, receipts, paddleocr, tesseract, spike]
 ---
-# OCR spike findings (pilot)
+# OCR spike findings
 
-**Status:** pilot with 1 receipt (Bingo, one photo), laptop only. Ticket 06 is not finished: it needs at least 3 receipts from Amko and Bingo and a phone timing. The test page is `spikes/ocr/index.html` and is not part of the app. The sample text is `docs/ocr-samples/bingo-01.txt`.
+**Status:** 2 receipts tested (Bingo, Konzum), laptop only. The team accepted 2 receipts instead of 3 ([decision](../decisions/ocr-engine.md)). Amko and phone reading time are not tested yet. The test pages (`spikes/ocr/`, `spikes/ocr-paddle/`) and `spikes/paddleOCR.py` are not part of the app.
 
-## Best settings so far
-Tesseract.js v5, Bosnian language data, layout mode not set. The photo was cleaned up in three steps:
-1. Crop tightly to the receipt, **below** the `=====` rule at the very top. With that strip included, the first lines (store name, date) were lost.
-2. Resize to 1200 px wide.
-3. Adaptive black and white (the cut-off is worked out for each small area).
+## Engines tried
+- **Tesseract.js** (Bosnian data, cropped photo, resize to 1200 px, adaptive black and white): lost the receipt total and needed a tight crop to read the header. Sample: `docs/ocr-samples/bingo-01.txt`.
+- **PaddleOCR, Python** (`spikes/paddleOCR.py`): read well; not usable in the app because a browser cannot run Python.
+- **PaddleOCR in the browser** (ppu-paddle-ocr, model v6 small): **chosen.** v6 small read best of the models the user tried (Latin v5 is the other option on the test page). No crop or clean-up needed, only rotation and shrinking to 2000 px.
 
-Reading time on a laptop: 5.7 s for the first run without clean-up. The time of the best run was not recorded. Phone not measured.
+## PaddleOCR v6 small results
 
-## Result of the best run
-
-| Part | Result | Note |
+| Part | Bingo (5.8 s) | Konzum (3.3 s) |
 |---|---|---|
-| Store name | Good | "BINGO" and the branch "Hipermarket Grand" read; the rest of line 1 garbled |
-| Date | Good | 11.12.2026. 14:36, exact |
-| Product names | Good | 3 of 3; one wrong digit in a product code, one letter off in a name |
-| Quantities | Partly | 2 of 3; `1,000x` read as `{,000x` |
-| Unit prices | Good | 3 of 3 |
-| Line totals | Good | Values right, but two came with a space (`1, 10E`) |
-| Receipt total | Bad | The large TOTAL line was lost |
+| Store name | Partly ("BINGO" read, branch garbled) | Bad (header line lost) |
+| Date and time | Good | Good |
+| Product names | Good, 3 of 3 (one product code wrong) | Good, 4 of 4 |
+| Quantities | Good, 3 of 3 | Good, 4 of 4 |
+| Unit prices, line totals | All values read, some on the wrong line | Same |
+| Receipt total | Good (`TOTAL: 5.85`) | Good (`UKUPNO: 7.05`), `TOTAL` line empty |
 
-## Observations (one receipt, not proof)
-- Cropping mattered most. Resize and adaptive black and white helped once the receipt was cropped. Layout modes 4 and 6 were not needed.
-- Errors cluster in the large TOTAL font and the small totals block, which the app does not need.
-- The total can be rebuilt by adding the line totals (3,20 + 1,10 + 1,55 = 5,85). Quantity times unit price should equal the line total, so lines that fail can be flagged.
-- Photos taken without a crop also produced noise lines from the QR code.
+Same receipt, Tesseract.js: total lost, 2 of 3 quantities. Samples: `bingo-01-paddle.txt`, `konzum-01-paddle.txt` in `docs/ocr-samples/`.
 
-## Recommendations for later tickets
-- Ticket 17: a crop step where the user draws a box, with resize to 1200 px and adaptive black and white as defaults; the user can always correct values or type everything by hand; the Store is chosen by the user, OCR is only a suggestion.
-- Ticket 18: remove spaces after the decimal comma before reading numbers, accept `{` or `|` for the digit 1 in quantities, flag lines that fail the arithmetic check, derive the total from the lines, and ignore lines that do not look like text.
+## What ticket 18 must handle
+- Prices land on a neighbouring line: match numbers to products by position and check quantity × unit price = line total.
+- Line totals add up to the receipt total on both receipts (5,85 and 7,05): use this as a completeness check.
+- V read as U (`PDU`, `POURAT`, `URECICA`): correct known receipt words.
+- Č and Ć come out as C: ignore these marks when matching names.
+- Numbers use `,` or `.` and sometimes a space (`3 .20E`); the `E` after a line total is the tax group.
+- The QR code gives junk lines in non-Latin script (`口`, `回`): drop them.
 
-## Not yet known
-Other stores (Amko), more Bingo receipts and photos, phone speed and browser support, poor lighting, and other engines (PaddleOCR and EasyOCR untested; cloud OCR rejected by team decision).
+## For ticket 17
+The Store is chosen by the user; OCR only suggests it. A crop step is optional, not required.
