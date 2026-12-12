@@ -4,13 +4,13 @@
 
 **Blocked by:** 04 (Scraper ingest into Supabase)
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-11)
 
-- [ ] Tables exist for Products, Match decisions (confirmed or rejected pair) and Match review items
-- [ ] Matching runs as its own step after ingest and can be re-run without scraping again
-- [ ] Confident matches set the Listing's Product; uncertain pairs become review items
-- [ ] Confirmed and rejected decisions from Supabase override the matcher on the next run
-- [ ] The scraper's existing confirmed matches are imported once
-- [ ] No Listing or Price is ever deleted by matching
-- [ ] `node:test` covers: decisions reused and not re-queued, unmatched Listings kept
-- [ ] RLS: everyone reads Products; only Admins read and resolve review items; checklist rows added
+- [x] Tables exist for Products, Match decisions (confirmed or rejected pair) and Match review items
+- [x] Matching runs as its own step after ingest and can be re-run without scraping again
+- [x] Confident matches set the Listing's Product; uncertain pairs become review items
+- [x] Confirmed and rejected decisions from Supabase override the matcher on the next run
+- [x] The scraper's existing confirmed matches are imported once
+- [x] No Listing or Price is ever deleted by matching
+- [x] `node:test` covers: decisions reused and not re-queued, unmatched Listings kept
+- [x] RLS: everyone reads Products; only Admins read and resolve review items; checklist rows added (Admins read; resolving comes with ticket 13; Admin read not yet tested by hand)

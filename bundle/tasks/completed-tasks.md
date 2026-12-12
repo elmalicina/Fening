@@ -1,11 +1,11 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03, full scraping, tickets 04 and 05)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07"]
-verified: 2026-12-07
-timestamp: 2026-12-07
-tags: [progress, phase-0, phase-1]
+source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11"]
+verified: 2026-12-11
+timestamp: 2026-12-11
+tags: [progress, phase-0, phase-1, milestone-m1]
 ---
 # Completed tasks
 
@@ -37,3 +37,42 @@ Phase 0 (project setup), all on 2026-12-04:
 
 11. **MVP requirements** gathered with Grill With Docs and approved, including the team's revision (receipt scanning for submissions, exact-product lists, price-free selection). See [MVP requirements](../project/requirements.md). No app feature implemented yet.
 12. **Specification and tickets** (To Spec, To Tickets): spec kept local in `docs/spec/mvp-spec.md` (not published as a GitHub Issue, by team choice); 19 tickets as local files in `.scratch/fening-mvp/issues/` with blocking order. Test seams confirmed: price comparison, receipt reading, scraper ingest and matching.
+
+## Milestone M1: ticket 03, accounts and roles (2026-12-08 to 2026-12-10)
+
+13. **Ticket 03 done**, on branch `feature/user-registration` (commit and pull request left to the user).
+    - Built: React Router pages, sign-up with validation (email format, password rules, confirm password, "email already exists" message), log in, log out, the `profiles` table with RLS and an automatic profile on sign-up, an Admin-only placeholder page guarded by role, and the [RLS checklist](../process/rls-checklist.md).
+    - Database: `supabase/migrations/20261208000000_create_profiles.sql` was run by hand in the Supabase SQL Editor on the shared project. Do not run it again.
+    - Tests, all by hand and reported by the user: sign-up with confirmation email, log in, log out, duplicate email, validation messages, the three RLS checks, four `/admin` cases (guest, user, admin, logout on the page), phone layout. Lint, build and wiki validation pass.
+    - Known choices: sign-up reveals whether an email is registered; password rules are checked in the browser only.
+
+## Scraper: full categories (2026-12-11)
+
+14. **Scraper reads whole categories**, on branch `feature/scraper-improvement` (not committed yet, by the user's choice). See [the decision](../decisions/scraper-full-pagination.md).
+    - Files: new `scrapers/lib/paging.ts` and `scrapers/test/paging.test.ts`; changed `stores/tropic.ts`, `stores/amko.ts`, `stores/types.ts`, `scrape.ts`, `basket.ts`, `config.ts`, `README.md`.
+    - Tests: `typecheck:scrapers` passes, `test:scrapers` gives 66/66 (4 new paging tests). Live run into `scrapers/data/full-test`: 3,261 listings, 34 cross-store matches (was 15), 38 review pairs. Windows only.
+    - Sources checked and recorded in the [source policy](../decisions/scraper-source-policy.md).
+
+15. **First review of match pairs** (2026-12-11): Claude suggested a verdict for all 38 review pairs; the user approved the "same product" ones. 23 pairs are now in `scrapers/mappings/confirmed.json` (`sameAs`), checked by name only, not on the shelf. Two suggested pairs were dropped because the Amko product was already matched to another Tropic listing. `notSame` stays empty by the user's choice.
+    - Result after `scrape:build -- --out=full-test`: **56 products comparable between Tropic and Amko** (22 in stock in both), 16 pairs left in the review queue.
+    - Bingo: 0 matches. Its online shop has 29 items (appliances, flowers, meat and produce by the kg, own bakery), none of them a branded basket product.
+
+## Milestone M1: ticket 04, scraper ingest into Supabase (2026-12-11)
+
+16. **Ticket 04 done**, on branch `feature/creating-database1` (commit and pull request left to the user). Done on macOS.
+    - Built: tables `stores` (Tropic, Amko, Bingo, Konzum), `listings`, `prices` and the view `latest_prices`, with RLS (see the [RLS checklist](../process/rls-checklist.md)); the command `npm run ingest` (`scrapers/ingest.ts`, logic in `scrapers/lib/ingest.ts`) with `--from`, `--dry-run` and store names.
+    - Rules: every scraped product becomes a Listing; a Price row only when price, regular price or sale status changed; data older than what is stored is skipped; listings and prices cannot be deleted.
+    - Database: migration `20261211120000_create_stores_listings_prices.sql` applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md); `profiles` untouched.
+    - Data: the 2026-12-11 files (`--from=full-test`) uploaded: 3,261 listings and 3,261 prices (Tropic 2947, Amko 285, Bingo 29).
+    - Tests: `test:scrapers` 81/81 (17 new ingest tests), `typecheck:scrapers`, lint and app type check pass. A second upload of the same files added 0 prices; a dry run with the 2026-12-05 files skipped every stored product; Guests can read the new tables and not `profiles`.
+    - Not done: the per-Store switch (ticket 02, postponed); write attempts as a Guest not yet tried by hand.
+
+## Milestone M1: ticket 05, matching into Supabase (2026-12-11)
+
+17. **Ticket 05 done**, on branch `feature/matching-products` (commit and pull request left to the user). Done on macOS.
+    - Built: tables `products`, `match_decisions`, `match_review_items`; `listings.product_id` and `listings.queries`; `private.is_admin()` and RLS (see the [RLS checklist](../process/rls-checklist.md)); the command `npm run match` (`scrapers/match.ts`, logic in `scrapers/lib/products.ts`) with `--dry-run` and `--import-confirmed`. The matcher itself is unchanged.
+    - Rules: every Listing gets a Product; product ids stay stable between runs; decisions always win and are never reviewed again; products, decisions, listings and prices are never deleted; only the review list is refreshed.
+    - Database: migration `20261211150000_create_products_and_matching.sql` applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md); the 2026-12-11 data uploaded again to fill `queries` (0 new prices).
+    - Result: 3,200 products, **56 sold by Tropic and Amko**, 16 review pairs, 23 decisions imported from `confirmed.json`; the same numbers as the local catalog.
+    - Tests: `test:scrapers` 99/99 (18 new), `typecheck:scrapers`, lint and build pass. A second `npm run match` changed nothing; a second import added no decisions; Guests read products but not decisions or review items.
+    - Not done: Admin and regular-user reads of the review list not yet tried by hand.

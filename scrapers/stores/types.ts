@@ -38,8 +38,8 @@ export interface RawProduct {
 export interface ScrapeOptions {
   /** Only these basket categories (undefined = all). */
   categories?: string[];
-  /** Max products per category per store. */
-  limit: number;
+  /** Max products per category per store. undefined = every product in the category. */
+  limit?: number;
   /** Max listing pages (stores that page through a shop, like Bingo). */
   maxPages: number;
   http: HttpSettings;

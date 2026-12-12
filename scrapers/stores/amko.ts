@@ -1,11 +1,16 @@
 // Amko (amkoshop.ba): Angular shop with a JSON API behind an anonymous token.
 // We open one normal shop page in Chromium, let the site obtain its own public
 // token, and reuse the exact request the page makes. No login, no protection bypass.
+// Each basket category is read page by page until the API says `last: true`.
 
 import { categoriesForStore } from '../basket.ts';
-import { USER_AGENT } from '../config.ts';
+import { MAX_PAGES_PER_CATEGORY, USER_AGENT } from '../config.ts';
 import { HttpError, sleep, withRetry } from '../lib/http.ts';
+import { collectPages } from '../lib/paging.ts';
 import type { RawProduct, StoreScraper } from './types.ts';
+
+/** Products per Amko request (the shop page itself asks for 36). */
+const PAGE_SIZE = 50;
 
 // Only the fields we use from the Amko API response.
 interface AmkoOffer {
@@ -44,16 +49,21 @@ export const amko: StoreScraper = {
       const categories = categoriesForStore('amko', options.categories);
       let failed = 0;
       for (const cat of categories) {
-        const body = { ...template, pageSize: 50, searchMap: { productMerchandiseGroupCode: cat.sources.amko!.group } };
         try {
-          const content = await withRetry(`amko ${cat.id}`, async () => {
-            const res = await page.request.post(req.url(), { data: body, headers, timeout: options.http.timeoutMs });
-            if (!res.ok()) throw new HttpError(res.status(), `HTTP ${res.status()}`);
-            return ((await res.json()) as { content: AmkoOffer[] }).content;
-          }, options.http);
-          const items = content
-            .sort((a, b) => Number(b.quantityOnStock > 0) - Number(a.quantityOnStock > 0)) // in-stock first
-            .slice(0, options.limit);
+          const items = await collectPages<AmkoOffer>(async (pageIndex) => {
+            // Amko counts pages from 0, like our helper. `page` picks the page.
+            const body = {
+              ...template, page: pageIndex, pageSize: PAGE_SIZE,
+              searchMap: { productMerchandiseGroupCode: cat.sources.amko!.group },
+            };
+            return withRetry(`amko ${cat.id} page ${pageIndex + 1}`, async () => {
+              const res = await page.request.post(req.url(), { data: body, headers, timeout: options.http.timeoutMs });
+              if (!res.ok()) throw new HttpError(res.status(), `HTTP ${res.status()}`);
+              // The answer says itself whether this was the last page (`last: true`).
+              const json = (await res.json()) as { content: AmkoOffer[]; last?: boolean };
+              return { items: json.content, isLast: json.last ?? true };
+            }, options.http);
+          }, { limit: options.limit, maxPages: MAX_PAGES_PER_CATEGORY, delayMs: options.http.delayMs });
           console.log(`  amko ${cat.id}: ${items.length}`);
           for (const o of items) out.push(toRaw(o, cat.id, options.now));
         } catch (e) {

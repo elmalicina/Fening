@@ -27,6 +27,8 @@ It is a separate Node.js tool. The React app does not import it, and it does not
 | `npm run scrape` | Scrape all stores into `scrapers/data/raw/<store>.json` |
 | `npm run scrape:build` | Build `catalog.json` and `review-queue.json` from the raw files (no internet needed) |
 | `npm run scrape:all` | Both of the above |
+| `npm run ingest` | Upload the raw files to Supabase (Stores, Listings, Prices). See "Upload to Supabase" below |
+| `npm run match` | Match the Listings in Supabase into Products. See "Matching in Supabase" below |
 | `npm run test:scrapers` | Offline tests (no internet) |
 | `npm run typecheck:scrapers` | TypeScript check of the scraper |
 
@@ -35,7 +37,7 @@ Options for `scrape` (put them after `--`):
 ```
 npm run scrape -- tropic amko                 only these stores
 npm run scrape -- --categories=mlijeko,jaja   only these basket categories
-npm run scrape -- --limit=5                   max products per category per store (default 25)
+npm run scrape -- --limit=5                   max products per category per store (default: all of them)
 npm run scrape -- --max-pages=1               max Bingo pages (default 30)
 npm run scrape -- --delay=4000                pause between requests in ms (default 1500)
 npm run scrape -- --images                    also download product images (off by default)
@@ -43,6 +45,8 @@ npm run scrape -- --out=test-run              write to scrapers/data/test-run in
 ```
 
 `scrape:build` also accepts `--out=...`. Paths come from the location of the scraper files, so the commands work from any folder.
+
+Tropic and Amko read each category **page by page until the last page** (`lib/paging.ts`), so a normal run gets every product in the basket categories (a few thousand). The pause between requests stays, so a full run takes a few minutes. Use `--limit=5` for a quick test.
 
 ## Folder structure
 
@@ -127,11 +131,40 @@ Brands are found from the list in `lib/brands.ts`. Add new brands and store spel
 - Store websites change. When a scraper breaks, its store fails with a clear message and the old data is kept.
 - macOS: the code uses only cross-platform Node APIs, but it has only been run on Windows so far.
 
-## Future Supabase integration (not done yet)
+## Upload to Supabase (ticket 04)
 
-The `catalog.json` lists map to future tables: `stores`, `products`, `store_listings` (unique on `store` + `store_product_id`), `prices` (one row per listing per scrape), and a table for confirmed mappings. Before connecting, the team needs to decide:
+`npm run ingest` reads `raw/<store>.json` and uploads it to Supabase. It never scrapes; run `npm run scrape` first.
 
-- the final table design and Row Level Security policies,
-- where the scraper runs, and that it uses a **server-side secret key from an environment variable** (never in the frontend, never committed),
-- how price history is kept (append each scrape vs. keep only the latest),
-- how barcodes from a barcode database are added (they only need to fill `barcode` in the raw data).
+- Every product becomes a **Listing** (unique per store and shop product id), even if it is not matched to a Product yet. Matching is a separate step (ticket 05).
+- A **Price** row is added only when the price, regular price or sale status changed. Otherwise only the Listing's `last_checked_at` moves.
+- Files older than what is already in Supabase are skipped. Running the same files twice adds nothing.
+- Tables, view and security rules: `supabase/migrations/20261211120000_create_stores_listings_prices.sql`.
+
+Setup, once per computer: copy `scrapers/.env.example` to `scrapers/.env.local` and fill in `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (get them privately from a teammate). The secret key skips all security rules: never commit it, never put it in a `VITE_` variable or the React app.
+
+```
+npm run ingest -- --dry-run             only read Supabase and print what would change (writes nothing)
+npm run ingest                          upload scrapers/data/raw
+npm run ingest -- --from=full-test      upload scrapers/data/full-test/raw instead
+npm run ingest -- tropic amko           only these stores
+```
+
+Still open: the per-store scraper on/off switch (ticket 02) is postponed, so every store with a raw file is uploaded. Matching is the next step (below); barcodes from a barcode database only need to fill `barcode` in the raw data.
+
+## Matching in Supabase (ticket 05)
+
+`npm run match` reads all Listings and Admin match decisions from Supabase, runs the same matcher as `scrape:build` (`lib/matching.ts`), and saves the result. It never scrapes and can be re-run at any time.
+
+- Every Listing gets a **Product** (`listings.product_id`); Listings that match nothing get a product of their own.
+- **Product ids stay the same between runs**: a group keeps the product its Listings already have, new products are only created for new groups, and products are never deleted (shopping lists will point to them). Logic and tests: `lib/products.ts`, `test/products.test.ts`.
+- **Decisions** (`match_decisions`, "same" or "not_same") always win over the matcher, and a decided pair is never put on the review list again.
+- **Review list** (`match_review_items`): uncertain pairs (score 0.70 to 0.90, unknown brand, conflicts) for Admins. It is the only thing refreshed on each run.
+- Tables and security rules: `supabase/migrations/20261211150000_create_products_and_matching.sql`.
+
+```
+npm run match -- --dry-run             only read Supabase and print what would change
+npm run match                          match and save
+npm run match -- --import-confirmed    first copy new pairs from mappings/confirmed.json into match_decisions (pairs already there are skipped)
+```
+
+After every new scrape: `npm run scrape`, then `npm run ingest`, then `npm run match`. The 23 pairs of `confirmed.json` were imported on 2026-12-11. Until the Admin review screen exists (ticket 13), record new decisions in `confirmed.json` and run `npm run match -- --import-confirmed`; after that, Admins decide in the app.
