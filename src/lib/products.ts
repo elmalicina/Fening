@@ -1,0 +1,121 @@
+// Reading Products for search, category browsing and product details.
+// Only the products table is used here, so prices cannot show up, and
+// Listings that are not matched to a Product are never included.
+import { categoryName } from './categories'
+import { supabase } from './supabase'
+
+export type Product = {
+  id: number
+  name: string
+  brand: string | null
+  category: string
+  variant_key: string // the comparison group, e.g. "mlijeko|masnoća=2.8%|bio=obično"
+  attrs: Record<string, string>
+  size_label: string | null
+  barcode: string | null
+}
+
+export type ProductGroup = {
+  key: string
+  title: string
+  products: Product[]
+}
+
+const COLUMNS = 'id, name, brand, category, variant_key, attrs, size_label, barcode'
+
+// Supabase returns at most 1000 rows per request by default.
+const PAGE_SIZE = 1000
+
+// Must treat text the same way as the search_text column in the database
+// (supabase/migrations/20261213192125_add_product_search_text.sql).
+export function foldSearch(text: string): string {
+  return text
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[čć]/g, 'c')
+    .replace(/š/g, 's')
+    .replace(/ž/g, 'z')
+    .replace(/đ/g, 'd')
+    .replace(/dj/g, 'd')
+}
+
+// Finds Products whose name, brand or category contains every typed word.
+export async function searchProducts(text: string): Promise<Product[]> {
+  const words = foldSearch(text)
+    .replace(/[%_*\\]/g, ' ') // these mean "anything" in a database search
+    .split(/\s+/)
+    .filter(Boolean)
+  if (words.length === 0) return []
+
+  return readAllPages(async (from, to) => {
+    let query = supabase.from('products').select(COLUMNS)
+    for (const word of words) query = query.ilike('search_text', `%${word}%`)
+    return query.order('name').order('id').range(from, to)
+  })
+}
+
+export async function productsInCategory(categoryId: string): Promise<Product[]> {
+  return readAllPages(async (from, to) =>
+    supabase
+      .from('products')
+      .select(COLUMNS)
+      .eq('category', categoryId)
+      .order('name')
+      .order('id')
+      .range(from, to),
+  )
+}
+
+// null = there is no Product with this id.
+export async function getProduct(id: number): Promise<Product | null> {
+  const { data, error } = await supabase
+    .from('products')
+    .select(COLUMNS)
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  return data as Product | null
+}
+
+// Asks for one page after another until a page comes back that is not full.
+async function readAllPages(
+  readPage: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>,
+): Promise<Product[]> {
+  const all: Product[] = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await readPage(from, from + PAGE_SIZE - 1)
+    if (error) throw new Error(error.message)
+    const page = (data ?? []) as Product[]
+    all.push(...page)
+    if (page.length < PAGE_SIZE) return all
+  }
+}
+
+// A readable heading made from the comparison group,
+// e.g. "Mlijeko · 2.8% · trajno (UHT) · obično".
+export function groupTitle(variantKey: string): string {
+  const [categoryId, ...attributes] = variantKey.split('|')
+  const values = attributes.map((attribute) => {
+    const [name, value] = attribute.split('=')
+    // "nepoznato" (unknown) alone would not say what is unknown.
+    return value === 'nepoznato' ? `${name}: ${value}` : value
+  })
+  return [categoryName(categoryId), ...values].join(' · ')
+}
+
+// Puts interchangeable Products under one heading, headings in A-Z order.
+export function groupByComparisonGroup(products: Product[]): ProductGroup[] {
+  const groups = new Map<string, ProductGroup>()
+  for (const product of products) {
+    let group = groups.get(product.variant_key)
+    if (!group) {
+      group = { key: product.variant_key, title: groupTitle(product.variant_key), products: [] }
+      groups.set(product.variant_key, group)
+    }
+    group.products.push(product)
+  }
+  return [...groups.values()].sort((a, b) => a.title.localeCompare(b.title, 'bs'))
+}

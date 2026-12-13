@@ -4,6 +4,7 @@ import { useSession } from './lib/useSession'
 import RequireAdmin from './components/RequireAdmin.tsx'
 import Admin from './pages/Admin.tsx'
 import Login from './pages/Login.tsx'
+import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
 
 function Home() {
@@ -12,6 +13,10 @@ function Home() {
   return (
     <>
       <h1 className="text-2xl font-bold">Fening</h1>
+
+      <Link to="/search" className="underline">
+        Search products
+      </Link>
 
       {/* undefined = still checking: show nothing so the links don't flash */}
       {session === undefined ? null : session ? (
@@ -46,6 +51,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/search" element={<Search />} />
         <Route
           path="/admin"
           element={
