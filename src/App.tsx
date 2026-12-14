@@ -3,6 +3,7 @@ import { supabase } from './lib/supabase'
 import { useSession } from './lib/useSession'
 import RequireAdmin from './components/RequireAdmin.tsx'
 import Admin from './pages/Admin.tsx'
+import GuestList from './pages/GuestList.tsx'
 import Login from './pages/Login.tsx'
 import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
@@ -14,9 +15,14 @@ function Home() {
     <>
       <h1 className="text-2xl font-bold">Fening</h1>
 
-      <Link to="/search" className="underline">
-        Search products
-      </Link>
+      <nav className="flex flex-col gap-1">
+        <Link to="/search" className="underline">
+          Search products
+        </Link>
+        <Link to="/list" className="underline">
+          My shopping list
+        </Link>
+      </nav>
 
       {/* undefined = still checking: show nothing so the links don't flash */}
       {session === undefined ? null : session ? (
@@ -52,6 +58,7 @@ function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/login" element={<Login />} />
         <Route path="/search" element={<Search />} />
+        <Route path="/list" element={<GuestList />} />
         <Route
           path="/admin"
           element={

@@ -1,11 +1,11 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03, full scraping, tickets 04 and 05)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 08, full scraping, macOS check)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11"]
-verified: 2026-12-11
-timestamp: 2026-12-11
-tags: [progress, phase-0, phase-1, milestone-m1]
+source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14"]
+verified: 2026-12-14
+timestamp: 2026-12-14
+tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2]
 ---
 # Completed tasks
 
@@ -76,3 +76,22 @@ Phase 0 (project setup), all on 2026-12-04:
     - Result: 3,200 products, **56 sold by Tropic and Amko**, 16 review pairs, 23 decisions imported from `confirmed.json`; the same numbers as the local catalog.
     - Tests: `test:scrapers` 99/99 (18 new), `typecheck:scrapers`, lint and build pass. A second `npm run match` changed nothing; a second import added no decisions; Guests read products but not decisions or review items.
     - Not done: Admin and regular-user reads of the review list not yet tried by hand.
+
+## Merged pull requests (checked 2026-12-14)
+
+18. Pull requests #4 and #5 (ticket 03), #6 (full-category scraping), #7 (ticket 04), #8 (ticket 05), #9 (ticket 06, OCR spike) and #3 (requirements docs) are merged into `main`.
+
+## macOS environment check (2026-12-14)
+
+19. **macOS verified** on Merjem's laptop (Node 26, Python 3.15): skills link, `check:supabase`, wiki validation, lint, build, `typecheck:scrapers` and `test:scrapers` (103/103) pass; `gh` logged in with write access. Details in [cross-platform status](../process/cross-platform-status.md).
+
+## Milestone M2: tickets 07 and 08
+
+20. **Ticket 07 merged** (pull requests #10 and #11): search by name or brand without diacritics, category browsing, results grouped by Comparison group, no prices. Migration `20261213192125_add_product_search_text.sql`. **Not built yet:** the product details page (`getProduct()` in `src/lib/products.ts` is unused).
+
+21. **Ticket 08 done** (Guest list), on branch `feature/guest-list` (commit and pull request left to the user). Done on macOS.
+    - Built: `src/lib/guestList.ts` (add, quantity 1 to 99, remove, load and save), `src/lib/useGuestList.ts`, the `/list` page and an "Add to list" button in search. Stored in `localStorage` (`fening.guestList.v1`), never in Supabase; no prices shown. Each item keeps a small copy of the Product (id, name, brand, size, variant).
+    - Open tabs stay in step through the browser's `storage` event, so one tab cannot overwrite another tab's changes.
+    - Everyone can use it until named lists exist (ticket 11), by the user's choice.
+    - Tests: lint and build pass; the list functions were checked with a throwaway `node:test` file (5/5, not kept: there is no test command for app code). The user ran the manual browser checklist, including two tabs: all passed.
+    - Known limits: one browser and device only (tickets 11 and 12); names are a copy and can get old (ticket 09 reloads Products anyway).
