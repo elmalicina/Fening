@@ -15,7 +15,7 @@ export const CATEGORIES = [
   { id: 'kafa', name: 'Kafa' },
   { id: 'maslac', name: 'Maslac' },
   { id: 'voda', name: 'Voda' },
-  { id: 'ostalo', name: 'Nekategorizirano' }, // products that fit none of the above
+  { id: 'ostalo', name: 'Ostalo' }, // products that fit none of the above
 ]
 
 export function categoryName(id: string): string {

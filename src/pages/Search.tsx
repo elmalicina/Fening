@@ -3,9 +3,11 @@
 // /search?category=kafa), so the browser's Back button returns to the results.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import ProductImage from '../components/ProductImage.tsx'
 import { CATEGORIES } from '../lib/categories'
 import {
   groupByComparisonGroup,
+  productImage,
   productsInCategory,
   searchProducts,
   type Product,
@@ -54,8 +56,8 @@ function Search() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link to="/" className="underline">
-        Home
+      <Link to="/" className="text-sm text-emerald-700">
+        ← Home
       </Link>
       <h1 className="text-2xl font-bold">Search products</h1>
 
@@ -68,9 +70,9 @@ function Search() {
           defaultValue={q}
           aria-label="Search by product or brand"
           placeholder="Product or brand"
-          className="min-w-0 flex-1 rounded border p-2"
+          className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2"
         />
-        <button type="submit" className="rounded bg-black p-2 text-white">
+        <button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2 text-white">
           Search
         </button>
       </form>
@@ -82,7 +84,7 @@ function Search() {
             type="button"
             onClick={() => setParams({ category: id })}
             aria-pressed={id === category}
-            className="rounded border px-3 py-1 aria-pressed:bg-black aria-pressed:text-white"
+            className="rounded-full border border-gray-300 px-3 py-1 text-sm aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white"
           >
             {name}
           </button>
@@ -96,21 +98,36 @@ function Search() {
       ) : current.products.length === 0 ? (
         <p role="status">No products found.</p>
       ) : (
-        groupByComparisonGroup(current.products).map((group) => (
-          <section key={group.key}>
-            <h2 className="font-bold">{group.title}</h2>
-            <ul>
-              {group.products.map((product) => (
-                <li key={product.id} className="border-b py-2">
-                  <p>{product.name}</p>
-                  <p className="text-sm text-gray-600">
-                    {[product.brand, product.size_label].filter(Boolean).join(' · ')}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
+        <div className="flex flex-col gap-2">
+          {groupByComparisonGroup(current.products).map((group) => (
+            // <details> opens and closes on click by itself, closed at first.
+            // requestKey in the key: a new search starts with closed cards.
+            <details
+              key={`${requestKey}:${group.key}`}
+              className="rounded-lg border border-gray-200 shadow-sm open:border-emerald-700"
+            >
+              <summary className="cursor-pointer px-3 py-2">
+                <span className="font-semibold">{group.title}</span>
+                <span className="block text-sm text-gray-500">
+                  {group.products.length === 1 ? '1 product' : `${group.products.length} products`}
+                </span>
+              </summary>
+              <ul className="divide-y divide-gray-100 border-t border-gray-200 px-3">
+                {group.products.map((product) => (
+                  <li key={product.id} className="flex gap-3 py-2">
+                    <ProductImage url={productImage(product)} />
+                    <div className="min-w-0">
+                      <p>{product.name}</p>
+                      <p className="text-sm text-gray-500">
+                        {[product.brand, product.size_label].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
       )}
     </div>
   )

@@ -2,6 +2,7 @@
 // Only the products table is used here, so prices cannot show up, and
 // Listings that are not matched to a Product are never included.
 import { categoryName } from './categories'
+import { OTHER_TYPE, ostaloType } from './ostaloTypes'
 import { supabase } from './supabase'
 
 export type Product = {
@@ -13,15 +14,25 @@ export type Product = {
   attrs: Record<string, string>
   size_label: string | null
   barcode: string | null
+  listings: { image_url: string | null }[] // only used for the picture
 }
 
 export type ProductGroup = {
   key: string
-  title: string
+  title: string // e.g. "Mlijeko 2.8% · trajno (UHT)"
   products: Product[]
 }
 
-const COLUMNS = 'id, name, brand, category, variant_key, attrs, size_label, barcode'
+// From the Listings only the picture address is read, never a price.
+// "!inner" leaves out Products that no longer have any Listing (the matcher
+// never deletes a Product when its Listings move to another one).
+const COLUMNS =
+  'id, name, brand, category, variant_key, attrs, size_label, barcode, listings!inner(image_url)'
+
+// The first picture any of the Product's Listings has, if there is one.
+export function productImage(product: Product): string | null {
+  return product.listings.find((listing) => listing.image_url)?.image_url ?? null
+}
 
 // Supabase returns at most 1000 rows per request by default.
 const PAGE_SIZE = 1000
@@ -94,28 +105,41 @@ async function readAllPages(
   }
 }
 
-// A readable heading made from the comparison group,
-// e.g. "Mlijeko · 2.8% · trajno (UHT) · obično".
+// A readable name made from the comparison group, e.g. "Mlijeko 3.2% · svježe".
+// Unknown values and the ordinary "obično" are left out. Every other value is
+// kept, so that two groups do not get the same name.
 export function groupTitle(variantKey: string): string {
   const [categoryId, ...attributes] = variantKey.split('|')
-  const values = attributes.map((attribute) => {
-    const [name, value] = attribute.split('=')
-    // "nepoznato" (unknown) alone would not say what is unknown.
-    return value === 'nepoznato' ? `${name}: ${value}` : value
-  })
-  return [categoryName(categoryId), ...values].join(' · ')
+  const values = attributes
+    .map((attribute) => {
+      const [name, value] = attribute.split('=')
+      // yes/no attributes ("integralna=da"): show the name for yes, nothing for no
+      if (value === 'da') return name
+      if (value === 'ne') return ''
+      return value
+    })
+    .filter((value) => value && !value.includes('nepoznato') && value !== 'obično')
+  return [categoryName(categoryId), values.join(' · ')].filter(Boolean).join(' ')
 }
 
-// Puts interchangeable Products under one heading, headings in A-Z order.
+// Puts interchangeable Products into one group, groups in A-Z order.
+// "Ostalo" has no comparison groups, so its Products are grouped by type.
 export function groupByComparisonGroup(products: Product[]): ProductGroup[] {
   const groups = new Map<string, ProductGroup>()
   for (const product of products) {
-    let group = groups.get(product.variant_key)
+    const type = product.category === 'ostalo' ? ostaloType(foldSearch(product.name)) : null
+    const key = type ? `ostalo|${type}` : product.variant_key
+    let group = groups.get(key)
     if (!group) {
-      group = { key: product.variant_key, title: groupTitle(product.variant_key), products: [] }
-      groups.set(product.variant_key, group)
+      group = { key, title: type ?? groupTitle(product.variant_key), products: [] }
+      groups.set(key, group)
     }
     group.products.push(product)
   }
-  return [...groups.values()].sort((a, b) => a.title.localeCompare(b.title, 'bs'))
+  return [...groups.values()].sort(
+    (a, b) =>
+      // the leftovers ("Razno") always come last
+      Number(a.title === OTHER_TYPE) - Number(b.title === OTHER_TYPE) ||
+      a.title.localeCompare(b.title, 'bs', { numeric: true }),
+  )
 }
