@@ -12,9 +12,12 @@ import {
   searchProducts,
   type Product,
 } from '../lib/products'
+import { useGuestList } from '../lib/useGuestList'
 
 function Search() {
   const [params, setParams] = useSearchParams()
+  const guestList = useGuestList()
+  const itemCount = guestList.items.reduce((sum, item) => sum + item.quantity, 0)
   const q = params.get('q') ?? ''
   const category = params.get('category') ?? ''
 
@@ -56,9 +59,14 @@ function Search() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link to="/" className="text-sm text-emerald-700">
-        ← Home
-      </Link>
+      <div className="flex justify-between">
+        <Link to="/" className="text-sm text-emerald-700">
+          ← Home
+        </Link>
+        <Link to="/list" className="text-sm text-emerald-700 underline">
+          My list ({itemCount})
+        </Link>
+      </div>
       <h1 className="text-2xl font-bold">Search products</h1>
 
       <form onSubmit={handleSubmit} className="flex gap-2">
@@ -113,17 +121,37 @@ function Search() {
                 </span>
               </summary>
               <ul className="divide-y divide-gray-100 border-t border-gray-200 px-3">
-                {group.products.map((product) => (
-                  <li key={product.id} className="flex gap-3 py-2">
-                    <ProductImage url={productImage(product)} />
-                    <div className="min-w-0">
-                      <p>{product.name}</p>
-                      <p className="text-sm text-gray-500">
-                        {[product.brand, product.size_label].filter(Boolean).join(' · ')}
-                      </p>
-                    </div>
-                  </li>
-                ))}
+                {group.products.map((product) => {
+                  const quantity =
+                    guestList.items.find((item) => item.productId === product.id)?.quantity ?? 0
+                  return (
+                    <li key={product.id} className="flex gap-3 py-2">
+                      <ProductImage url={productImage(product)} />
+                      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                        <p>{product.name}</p>
+                        <p className="text-sm text-gray-500">
+                          {[product.brand, product.size_label].filter(Boolean).join(' · ')}
+                        </p>
+                        <button
+                          type="button"
+                          // A copy of what the list page shows; the group title is the variant
+                          onClick={() =>
+                            guestList.add({
+                              productId: product.id,
+                              name: product.name,
+                              brand: product.brand,
+                              sizeLabel: product.size_label,
+                              variant: group.title,
+                            })
+                          }
+                          className="rounded-lg border border-emerald-700 px-3 py-1 text-sm text-emerald-700"
+                        >
+                          {quantity > 0 ? `Add one more (${quantity} in list)` : 'Add to list'}
+                        </button>
+                      </div>
+                    </li>
+                  )
+                })}
               </ul>
             </details>
           ))}
