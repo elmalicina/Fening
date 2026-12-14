@@ -1,10 +1,10 @@
 ---
 type: Reference
 title: Pending tasks and next steps
-description: Tickets 03, 04, 05 and 06 are done; next is ticket 07 (search), one ticket at a time with approval.
-source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 completed, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "OCR spike results, 2026-12-12"]
-verified: 2026-12-12
-timestamp: 2026-12-12
+description: Tickets 03, 04, 05 and 06 and the design system are done; next is ticket 07 (search), one ticket at a time with approval.
+source: ["design system work, 2026-12-14", "user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 completed, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "OCR spike results, 2026-12-12"]
+verified: 2026-12-14
+timestamp: 2026-12-14
 tags: [progress, next-steps]
 ---
 # Pending tasks
@@ -20,6 +20,8 @@ Next, with approval:
 - Ticket 02's per-Store switch is postponed (see the [source policy](../decisions/scraper-source-policy.md)).
 - Team: run future migrations only with the [Supabase CLI](../decisions/supabase-cli-migrations.md), never by hand. Each teammate who runs `npm run ingest` needs their own `scrapers/.env.local`.
 - Ticket 06 (OCR spike, branch `feature/OCR-test`) is done: pull request open, waiting for a teammate's approval. PaddleOCR replaces Tesseract.js ([OCR engine](../decisions/ocr-engine.md)).
+- Design system (branch `feature/frontend`, [decision](../decisions/design-system.md)): the user commits and opens the pull request; a teammate approves it. Before that, try log in with a real account and the Admin page by hand. New screens (search details, lists, compare) use the shared components and tokens; the compare screen adds the total panel and store rows.
+- Design follow-ups, each only with approval: an SVG version of the logo; delete the leftover Vite files (`public/favicon.svg`, `public/icons.svg`, `src/assets/`).
 
 Scraper (see [the decision](../decisions/scraper-product-matching.md)):
 - Branch `feature/scraper-improvement` (full-category scraping and 23 confirmed pairs): the user commits and opens the pull request when ready. Then refresh the default data folder with a normal `npm run scrape:all` (today's full data is only in `scrapers/data/full-test`).

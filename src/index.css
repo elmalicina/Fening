@@ -1,2 +1,62 @@
 @import "tailwindcss";
 
+/*
+  Fening design tokens.
+  Every name in @theme becomes a Tailwind class: --color-navy gives
+  bg-navy, text-navy, border-navy; --font-heading gives font-heading.
+  Change a colour here and it changes everywhere in the app.
+  The two brand colours come from the logo.
+*/
+@theme {
+  /* Brand (from the logo) */
+  --color-navy: #021c4b; /* letters of the logo: text, headings, main buttons */
+  --color-navy-soft: #b9c4da; /* quiet text on a navy background */
+  --color-blue: #0055e6; /* dot on the "i" and the awning: accent, links, focus */
+  --color-blue-hover: #0046bd;
+  --color-blue-light: #8db6ff; /* the brand blue, lightened to read on navy */
+
+  /* Surfaces and lines */
+  --color-page: #f7f8fa; /* page background */
+  --color-surface: #ffffff; /* header, panels, lists */
+  --color-line: #dde2ea; /* lines between rows */
+  --color-line-strong: #9aa5b8; /* input borders, dashed "incomplete" boxes */
+
+  /* Text and status (every one passes the 4.5:1 contrast minimum) */
+  --color-muted: #4a5670; /* secondary text */
+  --color-warning: #b54708; /* "items missing", "may be outdated" */
+  --color-danger: #b42318; /* errors */
+
+  /* Fonts (loaded in index.html; all have č, ć, š, ž, đ) */
+  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif; /* body text */
+  --font-heading: "Outfit", ui-sans-serif, system-ui, sans-serif; /* headings */
+  --font-price: "Geist Mono", ui-monospace, monospace; /* prices only */
+}
+
+/* Defaults for plain HTML elements, so every page starts the same */
+@layer base {
+  body {
+    @apply bg-page font-sans text-navy antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-semibold tracking-tight;
+  }
+
+  /* A clear blue ring when moving through the page with the keyboard */
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* People who ask their system for less motion get no animations */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

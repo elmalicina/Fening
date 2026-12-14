@@ -1,4 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
+import { Link } from 'react-router'
+import Button from '../components/Button'
+import TextField from '../components/TextField'
 import { supabase } from '../lib/supabase'
 import {
   validateConfirmPassword,
@@ -53,68 +56,57 @@ function SignUp() {
 
   return (
     // noValidate turns off the browser's own pop-ups, so our messages show
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <h1 className="text-2xl font-bold">Create an account</h1>
+    <form
+      noValidate
+      onSubmit={handleSubmit}
+      className="mx-auto flex w-full max-w-sm flex-col gap-4"
+    >
+      <h1 className="text-2xl sm:text-3xl">Create an account</h1>
 
-      <label className="flex flex-col">
-        Email
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          aria-invalid={emailError !== null}
-          className="rounded border p-2"
-        />
-        {emailError && (
-          <span role="alert" className="text-sm text-red-600">
-            {emailError}
-          </span>
-        )}
-      </label>
+      {/* TextField shows the errors under the input; [] = no errors */}
+      <TextField
+        label="Email"
+        type="email"
+        autoComplete="email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        errors={emailError ? [emailError] : []}
+      />
 
-      <label className="flex flex-col">
-        Password
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          aria-invalid={passwordErrors.length > 0}
-          className="rounded border p-2"
-        />
-        {passwordErrors.length > 0 && (
-          <ul role="alert" className="list-disc pl-5 text-sm text-red-600">
-            {passwordErrors.map((problem) => (
-              <li key={problem}>{problem}</li>
-            ))}
-          </ul>
-        )}
-      </label>
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="new-password"
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+        errors={passwordErrors}
+      />
 
-      <label className="flex flex-col">
-        Confirm password
-        <input
-          type="password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          aria-invalid={confirmError !== null}
-          className="rounded border p-2"
-        />
-        {confirmError && (
-          <span role="alert" className="text-sm text-red-600">
-            {confirmError}
-          </span>
-        )}
-      </label>
+      <TextField
+        label="Confirm password"
+        type="password"
+        autoComplete="new-password"
+        value={confirmPassword}
+        onChange={(e) => setConfirmPassword(e.target.value)}
+        errors={confirmError ? [confirmError] : []}
+      />
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="rounded bg-black p-2 text-white disabled:opacity-50"
-      >
-        {loading ? 'Creating...' : 'Sign up'}
-      </button>
+      <Button type="submit" disabled={loading}>
+        {loading ? 'Creating…' : 'Sign up'}
+      </Button>
 
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status" className="rounded-lg border border-line bg-surface p-3">
+          {message}
+        </p>
+      )}
+
+      <p className="text-muted">
+        Already have an account?{' '}
+        <Link to="/login" className="font-semibold text-blue hover:underline">
+          Log in
+        </Link>
+      </p>
     </form>
   )
 }

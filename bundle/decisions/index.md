@@ -17,3 +17,4 @@ Approved technical and team decisions, with the reason.
 - [Receipt images](receipt-images-privacy.md): private bucket, deleted after review
 - [Supabase CLI migrations](supabase-cli-migrations.md): `npx supabase db push`, the database keeps a migration history
 - [OCR engine](ocr-engine.md): PaddleOCR in the browser replaces Tesseract.js
+- [Design system](design-system.md): colours, fonts and layout taken from the logo; mobile and desktop

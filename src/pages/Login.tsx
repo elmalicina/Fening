@@ -1,5 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import Button from '../components/Button'
+import TextField from '../components/TextField'
 import { supabase } from '../lib/supabase'
 
 function Login() {
@@ -26,40 +28,44 @@ function Login() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-      <h1 className="text-2xl font-bold">Log in</h1>
+    // max-w-sm keeps the form narrow and centred, also on a wide screen
+    <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-4">
+      <h1 className="text-2xl sm:text-3xl">Log in</h1>
 
-      <label className="flex flex-col">
-        Email
-        <input
-          type="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="rounded border p-2"
-        />
-      </label>
+      <TextField
+        label="Email"
+        type="email"
+        autoComplete="email"
+        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
 
-      <label className="flex flex-col">
-        Password
-        <input
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="rounded border p-2"
-        />
-      </label>
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="current-password"
+        required
+        value={password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
 
-      <button
-        type="submit"
-        disabled={loading}
-        className="rounded bg-black p-2 text-white disabled:opacity-50"
-      >
-        {loading ? 'Logging in...' : 'Log in'}
-      </button>
+      <Button type="submit" disabled={loading}>
+        {loading ? 'Logging in…' : 'Log in'}
+      </Button>
 
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status" className="text-danger">
+          {message}
+        </p>
+      )}
+
+      <p className="text-muted">
+        No account yet?{' '}
+        <Link to="/signup" className="font-semibold text-blue hover:underline">
+          Create one
+        </Link>
+      </p>
     </form>
   )
 }

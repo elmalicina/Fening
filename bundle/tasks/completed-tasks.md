@@ -1,11 +1,11 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03, full scraping, tickets 04 and 05)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, ticket 03, full scraping, tickets 04 and 05, design system)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11"]
-verified: 2026-12-11
-timestamp: 2026-12-11
-tags: [progress, phase-0, phase-1, milestone-m1]
+source: ["design system work, 2026-12-14", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11"]
+verified: 2026-12-14
+timestamp: 2026-12-14
+tags: [progress, phase-0, phase-1, milestone-m1, design]
 ---
 # Completed tasks
 
@@ -76,3 +76,11 @@ Phase 0 (project setup), all on 2026-12-04:
     - Result: 3,200 products, **56 sold by Tropic and Amko**, 16 review pairs, 23 decisions imported from `confirmed.json`; the same numbers as the local catalog.
     - Tests: `test:scrapers` 99/99 (18 new), `typecheck:scrapers`, lint and build pass. A second `npm run match` changed nothing; a second import added no decisions; Guests read products but not decisions or review items.
     - Not done: Admin and regular-user reads of the review list not yet tried by hand.
+
+## Design system (2026-12-14)
+
+18. **Design system from the logo**, on branch `feature/frontend` (commit and pull request left to the user). See [the decision](../decisions/design-system.md).
+    - Built: tokens and fonts, logo files and favicon, `AppLayout` with bottom navigation on phones and top navigation on desktop, `Button`, `TextField`, `NavIcon`, `buttonClass`; Home, Search, Log in, Sign up and Admin use them. `src/App.css` (unused) deleted. No new dependency.
+    - Also added: the UI/UX Pro Max skill (`.agents/skills/ui-ux-pro-max`, in `skills-lock.json`) and `.claude/launch.json` (starts `npm run dev` for Claude's browser preview).
+    - Tests: lint and build pass. In the browser: Home and Search at 1280px, Home at 375px, Sign up error messages at 375px. Windows only.
+    - Not done: log in with a real account and the Admin page not yet tried by hand; leftover Vite files (`public/favicon.svg`, `public/icons.svg`, `src/assets/`) not deleted.

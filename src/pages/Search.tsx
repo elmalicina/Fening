@@ -2,7 +2,8 @@
 // What is being looked for is kept in the address (/search?q=meggle or
 // /search?category=kafa), so the browser's Back button returns to the results.
 import { useEffect, useState, type SubmitEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
+import Button from '../components/Button'
 import { CATEGORIES } from '../lib/categories'
 import {
   groupByComparisonGroup,
@@ -53,13 +54,10 @@ function Search() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link to="/" className="underline">
-        Home
-      </Link>
-      <h1 className="text-2xl font-bold">Search products</h1>
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <h1 className="text-2xl sm:text-3xl">Search products</h1>
 
-      <form onSubmit={handleSubmit} className="flex gap-2">
+      <form onSubmit={handleSubmit} role="search" className="flex gap-2">
         {/* key={q}: refill the box when the address changes (Back button) */}
         <input
           key={q}
@@ -68,49 +66,60 @@ function Search() {
           defaultValue={q}
           aria-label="Search by product or brand"
           placeholder="Product or brand"
-          className="min-w-0 flex-1 rounded border p-2"
+          className="min-h-11 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 placeholder:text-muted"
         />
-        <button type="submit" className="rounded bg-black p-2 text-white">
-          Search
-        </button>
+        <Button type="submit">Search</Button>
       </form>
 
-      <nav aria-label="Categories" className="flex flex-wrap gap-2">
-        {CATEGORIES.map(({ id, name }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setParams({ category: id })}
-            aria-pressed={id === category}
-            className="rounded border px-3 py-1 aria-pressed:bg-black aria-pressed:text-white"
-          >
-            {name}
-          </button>
-        ))}
+      <nav aria-label="Categories">
+        <ul className="flex flex-wrap gap-2">
+          {CATEGORIES.map(({ id, name }) => (
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => setParams({ category: id })}
+                aria-pressed={id === category}
+                className="min-h-10 rounded-lg border border-line bg-surface px-3 text-sm font-medium transition-colors hover:border-line-strong aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-white"
+              >
+                {name}
+              </button>
+            </li>
+          ))}
+        </ul>
       </nav>
 
-      {!requestKey ? null : !current ? (
-        <p role="status">Loading...</p>
+      {!requestKey ? (
+        <p className="text-muted">Search for a product or brand, or pick a category.</p>
+      ) : !current ? (
+        <p role="status" className="text-muted">
+          Loading…
+        </p>
       ) : current.failed ? (
-        <p role="alert">Could not load products. Please try again later.</p>
+        <p role="alert" className="text-danger">
+          Couldn’t load products. Try again later.
+        </p>
       ) : current.products.length === 0 ? (
-        <p role="status">No products found.</p>
+        <p role="status" className="text-muted">
+          No products found.
+        </p>
       ) : (
-        groupByComparisonGroup(current.products).map((group) => (
-          <section key={group.key}>
-            <h2 className="font-bold">{group.title}</h2>
-            <ul>
-              {group.products.map((product) => (
-                <li key={product.id} className="border-b py-2">
-                  <p>{product.name}</p>
-                  <p className="text-sm text-gray-600">
-                    {[product.brand, product.size_label].filter(Boolean).join(' · ')}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))
+        <div className="flex flex-col gap-6">
+          {groupByComparisonGroup(current.products).map((group) => (
+            <section key={group.key}>
+              <h2 className="mb-2 text-lg">{group.title}</h2>
+              <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+                {group.products.map((product) => (
+                  <li key={product.id} className="px-4 py-3">
+                    <p className="font-medium">{product.name}</p>
+                    <p className="text-sm text-muted">
+                      {[product.brand, product.size_label].filter(Boolean).join(' · ')}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       )}
     </div>
   )
