@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { DATA_DIR } from '../config.ts';
-import { buildCatalog, buildFromDisk, readMappings, type BuildOutput } from '../lib/catalog.ts';
+import { buildCatalog, buildFromDisk, classify, readMappings, type BuildOutput } from '../lib/catalog.ts';
 import type { RawProduct } from '../stores/types.ts';
 import { STORES } from '../stores/index.ts';
 
@@ -17,6 +17,44 @@ async function loadFixtures(): Promise<Record<string, RawProduct[]>> {
   for (const s of Object.keys(STORES)) raw[s] = JSON.parse(await fs.readFile(path.join(FIXTURES, 'raw', `${s}.json`), 'utf8'));
   return raw;
 }
+
+describe('flavoured milk', () => {
+  const milk = (name: string) => classify(name, 'bingo', '');
+
+  it('is milk, with its flavour kept apart from plain milk', () => {
+    const okus = (name: string) => milk(name)?.attrs['okus'](name);
+    assert.equal(milk('Čokoladno mlijeko Dukat 1l')?.id, 'mlijeko');
+    assert.equal(okus('Čokoladno mlijeko Dukat 1l'), 'čokoladno');
+    assert.equal(okus('Mlijeko cokoladno 1 l Z bregov'), 'čokoladno');
+    assert.equal(okus('MLIJEKO SA UKUSOM JAGODE 0.2L'), 'jagoda');
+    assert.equal(okus('Mlijeko 2,8% Meggle 1l'), 'obično');
+  });
+
+  it('does not turn chocolate or plant drinks into milk', () => {
+    assert.equal(milk('Čokolada Milka Alpsko mlijeko 100g'), undefined);
+    assert.equal(milk('KOKOSOVO MLIJEKO BEZ SECERA 1L'), undefined);
+    assert.equal(milk('ZOBENO MLIJEKO BEZ SECERA 1L'), undefined);
+  });
+});
+
+describe('water', () => {
+  const water = (name: string) => {
+    const category = classify(name, 'bingo', '');
+    return category?.id === 'voda' ? `${category.attrs['vrsta'](name)}, ${category.attrs['okus'](name)}` : category?.id;
+  };
+
+  it('tells plain water from flavoured water and vitamin drinks', () => {
+    assert.equal(water('Voda prirodna izvorska 0,5 l Jana'), 'negazirana, bez okusa');
+    assert.equal(water('Voda prirodna mineralna 1,5l Sara'), 'negazirana, bez okusa');
+    assert.equal(water('Voda prirodna gazirana 1,5 l Olimpija'), 'gazirana / mineralna, bez okusa');
+    assert.equal(water('Voda gazirana kruska Remix 0,5 l Knjaz'), 'gazirana / mineralna, aromatizirana');
+    assert.equal(water('Voda vitamin imuno 0,5 l Jana'), 'nepoznato, aromatizirana');
+  });
+
+  it('does not count juices as water', () => {
+    assert.equal(water('Sok gazirani voda Exotic kruska 0,25 l'), undefined);
+  });
+});
 
 describe('catalog from fixtures', () => {
   let out: BuildOutput;
