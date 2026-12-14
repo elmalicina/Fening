@@ -42,13 +42,27 @@ const percent: AttrFn = (n) => {
 };
 const bio = has(/\b(bio|organsk\w*|eko)\b/i, 'bio', 'obično');
 
+// Flavoured milk ("Čokoladno mlijeko", "Mlijeko sa ukusom jagode") is milk.
+// A flavour word anywhere else means another product, e.g. a chocolate bar.
+const flavouredMilk = /([čc]okoladno|cok) mlijeko|mlijeko ([čc]okoladno|sa (u|o)kusom)/;
+const flavourWord = /[čc]okolad|kakao|kokos|vanil|jagod|banan/;
+const notMilk = /zob|riž|riz|soj|badem|kiselo|kondenz|u prahu|prah|kafa|cappuc|desert|puding|tijelo|čišćenj|ciscenj|losion|sir\b|vrhnj|frappuc|starbucks/;
+
 export const CATEGORIES: Category[] = [
   {
     id: 'mlijeko', name: 'Mlijeko',
     sources: { tropic: { category: 12953 }, amko: { group: '04.01.01.' } },
     match: /\bmlijeko\b/i,
-    exclude: /čokolad|cokolad|kakao|kokos|zob|riž|riz|soj|badem|kiselo|kondenz|u prahu|prah|kafa|cappuc|desert|puding|vanil|jagod|banan|tijelo|čišćenj|ciscenj|losion|sir\b|vrhnj|frappuc|starbucks/i,
+    // not milk, or: a flavour word in a name that does not say flavoured milk
+    exclude: new RegExp(`${notMilk.source}|^(?!.*(${flavouredMilk.source})).*(${flavourWord.source})`, 'i'),
     attrs: {
+      // keeps flavoured milk out of the comparison groups of plain milk
+      'okus': pick([
+        [/[čc]okolad|cok mlijeko|kakao/i, 'čokoladno'],
+        [/jagod/i, 'jagoda'],
+        [/vanil/i, 'vanilija'],
+        [/banan/i, 'banana'],
+      ], 'obično'),
       'masnoća': percent,
       'vrsta': pick([
         [/bez laktoze|lacto ?free|laktoze/i, 'bez laktoze'],
@@ -196,13 +210,20 @@ export const CATEGORIES: Category[] = [
     id: 'voda', name: 'Voda',
     sources: { tropic: { category: 12486 }, amko: { group: '01.02.02.' } },
     match: /\bvoda\b/i,
-    exclude: /toaletn|parfem|micel|kolonj|destil|oksidan|za pegl/i,
+    // juices and iced tea are sold next to water, but are not water
+    exclude: /toaletn|parfem|micel|kolonj|destil|oksidan|za pegl|^sok |[čc]aj ledeni/i,
     attrs: {
+      // the first match wins: "prirodna gazirana" is sparkling, "prirodna mineralna" is still
       'vrsta': pick([
-        [/negazir|prirodn|izvorsk|still/i, 'negazirana'],
-        [/gazir|mineral/i, 'gazirana / mineralna'],
+        [/negazir|still/i, 'negazirana'],
+        [/gazir/i, 'gazirana / mineralna'],
+        [/prirodn|izvorsk/i, 'negazirana'],
+        [/mineral|soda/i, 'gazirana / mineralna'],
       ], 'nepoznato'),
-      'okus': has(/limun|jagod|okus|aroma|breskv|nar\b|bazga/i, 'aromatizirana', 'bez okusa'),
+      // flavoured water and vitamin / functional drinks
+      'okus': has(
+        /aroma|okus|vitamin|napitak|funkcional|detox|kolagen|b\.c\.a\.a|aloe|antiox|immun|imuno|aquarius|cedevita go|exotic|remix|tonic|limun|limet|\blim\b|lemon|menta|marakuj|jagod|breskv|\bnar\b|naran[džcč]|bazg|zova|kru[šs]k|jabuk|ananas|mango|ribizl|borovnic|kupin|dunja|smokv|kokos/i,
+        'aromatizirana', 'bez okusa'),
     },
   },
 ];

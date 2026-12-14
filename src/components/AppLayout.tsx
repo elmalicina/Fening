@@ -7,7 +7,7 @@ import NavIcon, { type NavIconName } from './NavIcon'
 type NavItem = { to: string; label: string; icon: NavIconName }
 
 // Which links to show depends on who is using the app.
-// Only pages that exist are listed: List and Submit come with their tickets.
+// Only pages that exist are listed: Submit comes with its ticket.
 function useNavItems(): NavItem[] {
   const session = useSession()
   const role = useRole()
@@ -15,6 +15,7 @@ function useNavItems(): NavItem[] {
   const items: NavItem[] = [
     { to: '/', label: 'Home', icon: 'home' },
     { to: '/search', label: 'Search', icon: 'search' },
+    { to: '/list', label: 'List', icon: 'list' },
   ]
   if (session === null) items.push({ to: '/login', label: 'Log in', icon: 'login' })
   if (role === 'admin') items.push({ to: '/admin', label: 'Admin', icon: 'admin' })

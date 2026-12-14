@@ -6,6 +6,7 @@ import AppLayout from './components/AppLayout.tsx'
 import Button from './components/Button.tsx'
 import RequireAdmin from './components/RequireAdmin.tsx'
 import Admin from './pages/Admin.tsx'
+import GuestList from './pages/GuestList.tsx'
 import Login from './pages/Login.tsx'
 import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
@@ -32,9 +33,14 @@ function Home() {
           Herzegovina, so you know where to shop before you leave home.
         </p>
 
-        <Link to="/search" className={`${buttonClass('primary')} mt-6`}>
-          Search products
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/search" className={buttonClass('primary')}>
+            Search products
+          </Link>
+          <Link to="/list" className={buttonClass('secondary')}>
+            My shopping list
+          </Link>
+        </div>
 
         {/* undefined = still checking: show nothing so the links don't flash */}
         {session === undefined ? null : session ? (
@@ -89,6 +95,7 @@ function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/login" element={<Login />} />
         <Route path="/search" element={<Search />} />
+        <Route path="/list" element={<GuestList />} />
         <Route
           path="/admin"
           element={
