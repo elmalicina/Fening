@@ -6,7 +6,7 @@ function ProductImage({ url }: { url: string | null }) {
   const [failed, setFailed] = useState(false)
 
   if (!url || failed) {
-    return <div aria-hidden="true" className="size-14 shrink-0 rounded bg-gray-100" />
+    return <div aria-hidden="true" className="size-14 shrink-0 rounded-lg bg-page" />
   }
 
   return (
@@ -16,7 +16,7 @@ function ProductImage({ url }: { url: string | null }) {
       loading="lazy" // only load pictures that are about to be seen
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="size-14 shrink-0 rounded object-contain"
+      className="size-14 shrink-0 rounded-lg object-contain"
     />
   )
 }

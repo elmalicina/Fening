@@ -1,6 +1,9 @@
 import { Link, Route, Routes } from 'react-router'
+import { buttonClass } from './lib/buttonClass'
 import { supabase } from './lib/supabase'
 import { useSession } from './lib/useSession'
+import AppLayout from './components/AppLayout.tsx'
+import Button from './components/Button.tsx'
 import RequireAdmin from './components/RequireAdmin.tsx'
 import Admin from './pages/Admin.tsx'
 import GuestList from './pages/GuestList.tsx'
@@ -8,51 +11,85 @@ import Login from './pages/Login.tsx'
 import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
 
+// The three steps of Fening, shown on the navy "display" panel
+const STEPS = [
+  { number: '01', title: 'Build your list', text: 'Pick exact products. Prices stay hidden while you choose.' },
+  { number: '02', title: 'Compare stores', text: 'See the total for your whole list at each supermarket.' },
+  { number: '03', title: 'Shop where it’s cheapest', text: 'Missing items are shown, never counted as free.' },
+]
+
 function Home() {
   const session = useSession()
 
   return (
-    <>
-      <h1 className="text-2xl font-bold">Fening</h1>
+    // one column on phones, two columns side by side on desktop (lg)
+    <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-16">
+      <section>
+        <h1 className="text-3xl leading-tight sm:text-4xl lg:text-5xl">
+          Find the cheapest supermarket for your whole shopping list.
+        </h1>
+        <p className="mt-4 max-w-prose text-lg text-muted">
+          Fening compares grocery prices across supermarkets in Bosnia and
+          Herzegovina, so you know where to shop before you leave home.
+        </p>
 
-      <nav className="flex flex-col gap-1">
-        <Link to="/search" className="underline">
-          Search products
-        </Link>
-        <Link to="/list" className="underline">
-          My shopping list
-        </Link>
-      </nav>
-
-      {/* undefined = still checking: show nothing so the links don't flash */}
-      {session === undefined ? null : session ? (
-        <div className="flex flex-col items-start gap-2">
-          <p>Logged in as {session.user.email}</p>
-          <button
-            type="button"
-            onClick={() => supabase.auth.signOut()}
-            className="rounded bg-black p-2 text-white"
-          >
-            Log out
-          </button>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/search" className={buttonClass('primary')}>
+            Search products
+          </Link>
+          <Link to="/list" className={buttonClass('secondary')}>
+            My shopping list
+          </Link>
         </div>
-      ) : (
-        <nav className="flex flex-col gap-1">
-          <Link to="/signup" className="underline">
-            Create an account
-          </Link>
-          <Link to="/login" className="underline">
-            Log in
-          </Link>
-        </nav>
-      )}
-    </>
+
+        {/* undefined = still checking: show nothing so the links don't flash */}
+        {session === undefined ? null : session ? (
+          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+            <p className="text-muted">
+              Logged in as <span className="font-medium text-navy">{session.user.email}</span>
+            </p>
+            <Button variant="secondary" type="button" onClick={() => supabase.auth.signOut()}>
+              Log out
+            </Button>
+          </div>
+        ) : (
+          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+            <Link to="/signup" className={buttonClass('secondary')}>
+              Create an account
+            </Link>
+            <Link to="/login" className="font-semibold text-blue hover:underline">
+              Log in
+            </Link>
+          </div>
+        )}
+      </section>
+
+      {/* The navy panel works like the display of a shop scale */}
+      <section aria-labelledby="how-it-works" className="rounded-xl bg-navy p-6 text-white sm:p-8">
+        <h2 id="how-it-works" className="text-sm font-medium tracking-wide text-navy-soft uppercase">
+          How it works
+        </h2>
+        <ol className="mt-4 divide-y divide-white/15">
+          {STEPS.map((step) => (
+            <li key={step.number} className="flex gap-4 py-4">
+              <span className="font-price text-2xl font-semibold text-blue-light" aria-hidden="true">
+                {step.number}
+              </span>
+              <div>
+                <p className="font-heading text-lg font-semibold">{step.title}</p>
+                <p className="text-navy-soft">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
   )
 }
 
 function App() {
   return (
-    <main className="mx-auto max-w-sm p-4">
+    <AppLayout>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/signup" element={<SignUp />} />
@@ -68,7 +105,7 @@ function App() {
           }
         />
       </Routes>
-    </main>
+    </AppLayout>
   )
 }
 

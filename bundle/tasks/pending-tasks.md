@@ -1,24 +1,25 @@
 ---
 type: Reference
 title: Pending tasks and next steps
-description: Tickets 03 to 08 are done (08 waits for its pull request); next is ticket 09 (compare the list across Stores), one ticket at a time with approval.
-source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 completed, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "OCR spike results, 2026-12-12", "pull requests checked with gh, 2026-12-14", "ticket 08 done, 2026-12-14"]
+description: Tickets 03 to 08 are merged and the design system waits for its pull request; next is ticket 09 (compare the list across Stores), one ticket at a time with approval.
+source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 completed, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "OCR spike results, 2026-12-12", "pull requests checked with gh, 2026-12-14", "ticket 08 done, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
 verified: 2026-12-14
 timestamp: 2026-12-14
 tags: [progress, next-steps]
 ---
 # Pending tasks
 
-Phase 1 (requirements) is approved. See [MVP requirements](../project/requirements.md) for the milestones. Work follows the 19 tickets in `.scratch/fening-mvp/issues/`, one approved ticket and one branch at a time. Ticket 01 (scraper onto `main`) is done. Ticket 03 (accounts and roles) is done. Ticket 04 (scraper ingest into Supabase) is done (pull request #7). Tickets 05 and 06 are merged (pull requests #8 and #9). Ticket 07 (search and categories) is merged (#10, #11) without its product details page. Ticket 08 (Guest list) is done on branch `feature/guest-list`.
+Phase 1 (requirements) is approved. See [MVP requirements](../project/requirements.md) for the milestones. Work follows the 19 tickets in `.scratch/fening-mvp/issues/`, one approved ticket and one branch at a time. Ticket 01 (scraper onto `main`) is done. Ticket 03 (accounts and roles) is done. Ticket 04 (scraper ingest into Supabase) is done (pull request #7). Tickets 05 and 06 are merged (pull requests #8 and #9). Ticket 07 (search and categories) is merged (#10, #11) without its product details page. Ticket 08 (Guest list) is merged (#12).
 
 Next, with approval:
-- The user commits and opens the pull request for `feature/guest-list` (ticket 08); a teammate approves it. Claude never merges.
 - Product details page (left over from ticket 07): agree who builds it; it needs the same "Add to list" button as search.
 - Next ticket: 09 (compare the list across Stores), unblocked by 08. 13 (Admin match review screen) is unblocked too. The team works on one ticket at a time (no parallel tickets).
 - Test the review list by hand: as an Admin it shows the review pairs, as a regular user it shows none.
 - Ticket 02's per-Store switch is postponed (see the [source policy](../decisions/scraper-source-policy.md)).
 - Team: run future migrations only with the [Supabase CLI](../decisions/supabase-cli-migrations.md), never by hand. Each teammate who runs `npm run ingest` needs their own `scrapers/.env.local`.
 - Ticket 06 (OCR spike) is merged (#9). PaddleOCR replaces Tesseract.js ([OCR engine](../decisions/ocr-engine.md)).
+- Design system (branch `feature/frontend`, [decision](../decisions/design-system.md)): the user commits and opens the pull request; a teammate approves it. Before that, try log in with a real account and the Admin page by hand. New screens (search details, lists, compare) use the shared components and tokens; the compare screen adds the total panel and store rows.
+- Design follow-ups, each only with approval: an SVG version of the logo; delete the leftover Vite files (`public/favicon.svg`, `public/icons.svg`, `src/assets/`).
 
 Scraper (see [the decision](../decisions/scraper-product-matching.md)):
 - Full-category scraping and the 23 confirmed pairs are merged (#6). Next: refresh the default data folder with a normal `npm run scrape:all` (today's full data is only in `scrapers/data/full-test`).

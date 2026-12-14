@@ -2,39 +2,45 @@
 // quantities. No prices are shown here on purpose: Products are chosen
 // first, and prices are compared later for the whole list.
 import { Link } from 'react-router'
+import { buttonClass } from '../lib/buttonClass'
 import { MAX_QUANTITY } from '../lib/guestList'
 import { useGuestList } from '../lib/useGuestList'
+
+// The look of the square − and + buttons (44px, easy to tap)
+const stepButton =
+  'flex size-11 items-center justify-center rounded-lg border border-line-strong bg-surface text-lg transition-colors hover:bg-page disabled:cursor-not-allowed disabled:opacity-40'
 
 function GuestList() {
   const { items, changeQuantity, remove } = useGuestList()
 
   return (
-    <div className="flex flex-col gap-4">
-      <Link to="/" className="text-sm text-emerald-700">
-        ← Home
-      </Link>
-      <h1 className="text-2xl font-bold">My shopping list</h1>
-      <p className="text-sm text-gray-500">Saved in this browser only.</p>
+    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+      <div>
+        <h1 className="text-2xl sm:text-3xl">My shopping list</h1>
+        <p className="mt-1 text-sm text-muted">Saved in this browser only.</p>
+      </div>
 
       {items.length === 0 ? (
-        <p role="status">
-          Your list is empty.{' '}
-          <Link to="/search" className="text-emerald-700 underline">
-            Search for products
-          </Link>{' '}
-          to add some.
-        </p>
+        <div className="flex flex-col items-start gap-4 rounded-xl border border-line bg-surface p-6">
+          <p role="status">Your list is empty. Add products from search.</p>
+          <Link to="/search" className={buttonClass('primary')}>
+            Search products
+          </Link>
+        </div>
       ) : (
         <>
-          <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200">
+          <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
             {items.map((item) => (
-              <li key={item.productId} className="flex flex-col gap-2 px-3 py-2">
+              // phone: name above the buttons; wider screens: side by side
+              <li
+                key={item.productId}
+                className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+              >
                 <div className="min-w-0">
-                  <p>{item.name}</p>
-                  <p className="text-sm text-gray-500">
-                    {[item.brand, item.sizeLabel].filter(Boolean).join(' · ')}
+                  <p className="font-medium">{item.name}</p>
+                  <p className="text-sm text-muted">
+                    {[item.brand, item.sizeLabel, item.variant].filter(Boolean).join(' · ')}
                   </p>
-                  <p className="text-sm text-gray-500">{item.variant}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -43,11 +49,11 @@ function GuestList() {
                     onClick={() => changeQuantity(item.productId, item.quantity - 1)}
                     disabled={item.quantity <= 1}
                     aria-label={`Less ${item.name}`}
-                    className="size-9 rounded-lg border border-gray-300 disabled:opacity-40"
+                    className={stepButton}
                   >
                     −
                   </button>
-                  <span aria-label="Quantity" className="w-8 text-center">
+                  <span aria-label="Quantity" className="w-8 text-center font-price font-semibold">
                     {item.quantity}
                   </span>
                   <button
@@ -55,14 +61,14 @@ function GuestList() {
                     onClick={() => changeQuantity(item.productId, item.quantity + 1)}
                     disabled={item.quantity >= MAX_QUANTITY}
                     aria-label={`More ${item.name}`}
-                    className="size-9 rounded-lg border border-gray-300 disabled:opacity-40"
+                    className={stepButton}
                   >
                     +
                   </button>
                   <button
                     type="button"
                     onClick={() => remove(item.productId)}
-                    className="ml-auto text-sm text-red-700 underline"
+                    className="ml-auto min-h-11 px-2 text-sm font-semibold text-danger hover:underline sm:ml-4"
                   >
                     Remove
                   </button>
@@ -71,7 +77,7 @@ function GuestList() {
             ))}
           </ul>
 
-          <Link to="/search" className="text-emerald-700 underline">
+          <Link to="/search" className={`${buttonClass('secondary')} self-start`}>
             Add more products
           </Link>
         </>
