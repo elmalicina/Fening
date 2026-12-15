@@ -1,5 +1,6 @@
-// The comparison page (ticket 09). Two ways to open it:
-//   /compare              the whole shopping list
+// The comparison page (ticket 09). Three ways to open it:
+//   /compare              the Guest list (the temporary list in this tab)
+//   /compare?list=45      a User's saved named list (ticket 11)
 //   /compare?product=123  one Product ("Compare this product")
 // The page only loads the data and shows it; the rules (missing items,
 // sales, ranking, "may be outdated") live in src/lib/compare.ts.
@@ -17,15 +18,18 @@ import {
   type Store,
   type StoreBreakdown,
 } from '../lib/compare'
+import { getList, loadListItems } from '../lib/namedLists'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
 import { getProduct } from '../lib/products'
 import { useGuestList } from '../lib/useGuestList'
+import { useSession } from '../lib/useSession'
 
 type Loaded = {
   requestKey: string
   stores: Store[]
   prices: ListingPrice[]
   product: CompareItem | null // only for ?product=: the one item to compare
+  savedList: { name: string; items: CompareItem[] } | null // only for ?list=: null = not found
   failed: boolean
 }
 
@@ -33,51 +37,104 @@ function Compare() {
   const [params] = useSearchParams()
   const productParam = params.get('product')
   const productId = productParam === null ? null : Number(productParam)
+  const listParam = params.get('list')
+  const savedListId = productId === null && listParam !== null ? Number(listParam) : null
   const { items: listItems } = useGuestList()
+  const session = useSession() // a saved list needs a logged-in User
+  const userId = session?.user.id
 
   // Which Products to load prices for. As text, so the effect below only runs
   // again when the Products change (not on every render).
-  const requestKey = productId !== null ? `product:${productId}` : listItems.map((item) => item.productId).join(',')
+  const requestKey =
+    productId !== null
+      ? `product:${productId}`
+      : savedListId !== null
+        ? `list:${savedListId}`
+        : listItems.map((item) => item.productId).join(',')
   const [loaded, setLoaded] = useState<Loaded | null>(null)
 
   useEffect(() => {
+    // Guests cannot read saved lists (RLS); the page asks them to log in instead.
+    if (savedListId !== null && !userId) return
     let cancelled = false // ignore the answer if the page changed meanwhile
-    // A broken address like ?product=abc loads nothing and shows "not found"
-    const validProduct = productId !== null && Number.isInteger(productId)
-    const ids = productId !== null ? (validProduct ? [productId] : []) : requestKey.split(',').filter(Boolean).map(Number)
 
-    Promise.all([
-      loadStores(),
-      loadPrices(ids),
-      validProduct ? getProduct(productId) : Promise.resolve(null),
-    ]).then(
-      ([stores, prices, product]) => {
-        if (cancelled) return
-        setLoaded({
+    async function load(): Promise<Loaded> {
+      // A broken address like ?product=abc or ?list=abc loads nothing and shows "not found"
+      if (savedListId !== null) {
+        const [list, items] = Number.isInteger(savedListId)
+          ? await Promise.all([getList(savedListId), loadListItems(savedListId)])
+          : [null, []]
+        const [stores, prices] = await Promise.all([
+          loadStores(),
+          loadPrices(items.map((item) => item.productId)),
+        ])
+        return {
           requestKey,
           stores,
           prices,
-          product: product ? { productId: product.id, name: product.name, quantity: 1 } : null,
+          product: null,
+          savedList: list
+            ? { name: list.name, items: items.map(({ productId, name, quantity }) => ({ productId, name, quantity })) }
+            : null,
           failed: false,
-        })
+        }
+      }
+
+      const validProduct = productId !== null && Number.isInteger(productId)
+      const ids =
+        productId !== null ? (validProduct ? [productId] : []) : requestKey.split(',').filter(Boolean).map(Number)
+      const [stores, prices, product] = await Promise.all([
+        loadStores(),
+        loadPrices(ids),
+        validProduct ? getProduct(productId) : Promise.resolve(null),
+      ])
+      return {
+        requestKey,
+        stores,
+        prices,
+        product: product ? { productId: product.id, name: product.name, quantity: 1 } : null,
+        savedList: null,
+        failed: false,
+      }
+    }
+
+    load().then(
+      (result) => {
+        if (!cancelled) setLoaded(result)
       },
       () => {
-        if (!cancelled) setLoaded({ requestKey, stores: [], prices: [], product: null, failed: true })
+        if (!cancelled)
+          setLoaded({ requestKey, stores: [], prices: [], product: null, savedList: null, failed: true })
       },
     )
 
     return () => {
       cancelled = true
     }
-  }, [requestKey, productId])
+  }, [requestKey, productId, savedListId, userId])
 
   const current = loaded?.requestKey === requestKey ? loaded : null
   const single = productId !== null
+  const saved = savedListId !== null
   const items: CompareItem[] = single
     ? current?.product
       ? [current.product]
       : []
-    : listItems.map(({ productId, name, quantity }) => ({ productId, name, quantity }))
+    : saved
+      ? (current?.savedList?.items ?? [])
+      : listItems.map(({ productId, name, quantity }) => ({ productId, name, quantity }))
+
+  // Where "← Back" goes, and what the title says
+  const back = single
+    ? { to: '/search', label: 'Back to search' }
+    : saved
+      ? { to: `/lists/${savedListId}`, label: 'Back to the list' }
+      : { to: '/list', label: 'Back to my list' }
+  const title = single
+    ? `Compare: ${current?.product?.name ?? 'product'}`
+    : saved
+      ? `Compare: ${current?.savedList?.name ?? 'list'}`
+      : 'Compare stores'
 
   const input = current
     ? { items, prices: current.prices, stores: current.stores, today: localDate(new Date()) }
@@ -89,12 +146,10 @@ function Compare() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div>
-        <Link to={single ? '/search' : '/list'} className="text-sm font-semibold text-blue hover:underline">
-          ← {single ? 'Back to search' : 'Back to my list'}
+        <Link to={back.to} className="text-sm font-semibold text-blue hover:underline">
+          ← {back.label}
         </Link>
-        <h1 className="mt-2 text-2xl sm:text-3xl">
-          {single ? `Compare: ${current?.product?.name ?? 'product'}` : 'Compare stores'}
-        </h1>
+        <h1 className="mt-2 text-2xl break-words sm:text-3xl">{title}</h1>
         {!single && items.length > 0 && (
           <p className="mt-1 text-sm text-muted">
             {items.length === 1 ? '1 product' : `${items.length} products`} from your list
@@ -102,13 +157,15 @@ function Compare() {
         )}
       </div>
 
-      {!single && listItems.length === 0 ? (
+      {saved && session === null ? (
         <div className="flex flex-col items-start gap-4 rounded-xl border border-line bg-surface p-6">
-          <p role="status">Your list is empty, so there is nothing to compare.</p>
-          <Link to="/search" className={buttonClass('primary')}>
-            Search products
+          <p>Log in to compare your saved lists.</p>
+          <Link to="/login" className={buttonClass('primary')}>
+            Log in
           </Link>
         </div>
+      ) : !single && !saved && listItems.length === 0 ? (
+        <EmptyList />
       ) : !current ? (
         <p role="status" className="text-muted">
           Loading prices…
@@ -121,6 +178,13 @@ function Compare() {
         <p role="alert" className="text-danger">
           This product was not found.
         </p>
+      ) : saved && !current.savedList ? (
+        // also someone else's list: RLS hides it completely
+        <p role="alert" className="text-danger">
+          This list was not found.
+        </p>
+      ) : saved && items.length === 0 ? (
+        <EmptyList />
       ) : (
         <>
           <ol className="flex flex-col gap-3">
@@ -137,6 +201,17 @@ function Compare() {
           </p>
         </>
       )}
+    </div>
+  )
+}
+
+function EmptyList() {
+  return (
+    <div className="flex flex-col items-start gap-4 rounded-xl border border-line bg-surface p-6">
+      <p role="status">Your list is empty, so there is nothing to compare.</p>
+      <Link to="/search" className={buttonClass('primary')}>
+        Search products
+      </Link>
     </div>
   )
 }

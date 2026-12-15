@@ -1,19 +1,21 @@
 ---
 type: Reference
 title: Pending tasks and next steps
-description: Tickets 03 to 09 and the design system are merged; ticket 10 is done on its branch and waits for its pull request; next is ticket 13, one ticket at a time with approval.
-source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 completed, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "OCR spike results, 2026-12-12", "pull requests checked with gh, 2026-12-14", "ticket 08 done, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14", "ticket 09 done, 2026-12-15", "ticket 10 done, 2026-12-15"]
+description: Tickets 03 to 10 and the design system are merged; ticket 11 is done on its branch and waits for its pull request; next is ticket 12 or 13, one ticket at a time with approval.
+source: ["user plan, 2026-12-04", "CLAUDE.md section 10", "scraper integration report, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 completed, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "OCR spike results, 2026-12-12", "pull requests checked with gh, 2026-12-14", "ticket 08 done, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14", "ticket 09 done, 2026-12-15", "ticket 10 done, 2026-12-15", "pull request #16 merged, git log, 2026-12-15", "ticket 11 done, 2026-12-15"]
 verified: 2026-12-15
 timestamp: 2026-12-15
 tags: [progress, next-steps]
 ---
 # Pending tasks
 
-Phase 1 (requirements) is approved. See [MVP requirements](../project/requirements.md) for the milestones. Work follows the 19 tickets in `.scratch/fening-mvp/issues/`, one approved ticket and one branch at a time. Ticket 01 (scraper onto `main`) is done. Ticket 03 (accounts and roles) is done. Ticket 04 (scraper ingest into Supabase) is done (pull request #7). Tickets 05 and 06 are merged (pull requests #8 and #9). Ticket 07 (search and categories) is merged (#10, #11) without its product details page. Ticket 08 (Guest list) is merged (#12). The design system is merged (#13). Ticket 09 (compare the list across Stores) is merged (#14). Ticket 10 (split-across-Stores suggestion) is done on branch `feature/cheapest-across-al-stores`.
+Phase 1 (requirements) is approved. See [MVP requirements](../project/requirements.md) for the milestones. Work follows the 19 tickets in `.scratch/fening-mvp/issues/`, one approved ticket and one branch at a time. Ticket 01 (scraper onto `main`) is done. Ticket 03 (accounts and roles) is done. Ticket 04 (scraper ingest into Supabase) is done (pull request #7). Tickets 05 and 06 are merged (pull requests #8 and #9). Ticket 07 (search and categories) is merged (#10, #11) without its product details page. Ticket 08 (Guest list) is merged (#12). The design system is merged (#13). Ticket 09 (compare the list across Stores) is merged (#14). Ticket 10 (split-across-Stores suggestion) is merged (#16). Ticket 11 (named lists for Users) is done on branch `feature/user-lists`, with `main` merged in; its migration is already applied to the shared database.
 
 Next, with approval:
+- The user commits `feature/user-lists`, pushes it and opens the pull request for ticket 11 (manual test checklist in the PR); a teammate approves it. Claude never merges.
+- Ticket 11 RLS checks 3 and 4 by hand (see the [RLS checklist](../process/rls-checklist.md)).
+- Ticket 12 (save the Guest list after login) is unblocked; since ticket 11 the Guest list lasts only until the tab closes ([decision](../decisions/guest-list-session.md)).
 - Product details page (left over from ticket 07): agree who builds it; it needs the same "Add to list" button as search.
-- The user pushes `feature/cheapest-across-al-stores` and opens the pull request for ticket 10 (the PR description has the manual test checklist the ticket asks for); a teammate approves it. Claude never merges.
 - Next ticket: 13 (Admin match review screen), unblocked. The team works on one ticket at a time (no parallel tickets).
 - Data quality (found 2026-12-15, not fixed): the Riža category holds about 60 products that are not rice (chocolates, bars, plant drinks, baby food, dog food, Christmas lights, a face mask), because `scrapers/basket.ts` matches the word "riža" anywhere in a name and Tropic's search for "riza" returns them. Plan if approved: add exclude words, a test, `npm run match -- --dry-run`, then apply, with matching word rules in `src/lib/ostaloTypes.ts`. Other categories probably have the same kind of problem: scan their names the same way first. Do it on its own branch.
 - Test the review list by hand: as an Admin it shows the review pairs, as a regular user it shows none.

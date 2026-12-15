@@ -2,7 +2,7 @@
 type: Project
 title: MVP requirements
 description: Approved Fening MVP scope, user flows, domain model, technology and milestones (Phase 1).
-source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/", "ticket 09 decisions, 2026-12-15", "ticket 10 decisions, 2026-12-15"]
+source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/", "ticket 09 decisions, 2026-12-15", "ticket 10 decisions, 2026-12-15", "ticket 11 Guest list decision, 2026-12-15"]
 verified: 2026-12-15
 timestamp: 2026-12-15
 tags: [requirements, mvp, phase-1]
@@ -23,7 +23,7 @@ Fening is a local, non-commercial university app. Users choose **exact Products*
 
 ## User flows
 
-1. **Build a list.** Search (diacritics optional) or browse a category. Results show name, brand, size, variant, never prices. Pick an exact Product, set the quantity, remove items. Guests have one temporary list in the browser (`localStorage`); Users have several named lists.
+1. **Build a list.** Search (diacritics optional) or browse a category. Results show name, brand, size, variant, never prices. Pick an exact Product, set the quantity, remove items. Guests have one temporary list in the browser tab (`sessionStorage`, deleted when the tab closes; changed in ticket 11, see [the decision](../decisions/guest-list-session.md)); Users have several named lists.
 2. **Compare.** One breakdown per Store: items, quantities, unit prices, subtotals, total, missing items, last check date, "may be outdated" after 7 days. Complete Stores first, ranked by total, cheapest marked; then incomplete Stores, ranked by total, with "N items missing". Missing prices never count as 0. No substitution. Optional split-across-Stores suggestion. "Compare this product" runs the same screen for one item.
 3. **Submit (User).** Manual form, or an optional receipt photo read by OCR that the user corrects. Existing Product: price + date. New Product: Store, category, brand, name, size + unit, price, date, optional barcode. One receipt can give many items. Not allowed for Listings that have a scraped price.
 4. **Review (Admin).** Approve or reject each Submission item; the screen shows the receipt (if any) and the Product's prices at other Stores. Rejected items change nothing public. The receipt image is deleted once all its items are decided. Admins also work the scraper's match review queue.

@@ -1,6 +1,10 @@
-// The Guest list: one temporary shopping list kept in the browser
-// (localStorage), never in Supabase. It holds exact Products and quantities,
-// and no prices.
+// The Guest list: one temporary shopping list kept in the browser tab
+// (sessionStorage), never in Supabase. It holds exact Products and
+// quantities, and no prices.
+//
+// sessionStorage survives a page refresh, but the browser deletes it when
+// the tab is closed, so a Guest's list lasts one session (decided in
+// ticket 11). Each tab has its own list. To keep a list, a Guest logs in.
 //
 // The functions that change the list never change the old list: they return
 // a new one. React needs this to notice that something changed.
@@ -22,7 +26,7 @@ export type NewGuestListItem = Omit<GuestListItem, 'quantity'>
 
 export const MAX_QUANTITY = 99
 
-// The name of the box in localStorage. "v1": if the format ever changes,
+// The name of the box in sessionStorage. "v1": if the format ever changes,
 // a new name keeps old, differently shaped data from being read.
 export const STORAGE_KEY = 'fening.guestList.v1'
 
@@ -48,12 +52,15 @@ export function removeItem(items: GuestListItem[], productId: number): GuestList
   return items.filter((item) => item.productId !== productId)
 }
 
-// Reads the list saved in this browser. Anything that does not look like a
+// Reads the list saved in this tab. Anything that does not look like a
 // list item (for example data changed by hand) is skipped, so a broken
-// localStorage value never crashes the app.
+// sessionStorage value never crashes the app.
 export function loadGuestList(): GuestListItem[] {
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    // Before ticket 11 the list was kept in localStorage, which never expires.
+    // Delete that old copy, so no Guest list stays in the browser for good.
+    localStorage.removeItem(STORAGE_KEY)
+    const saved: unknown = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '[]')
     return Array.isArray(saved) ? saved.filter(isGuestListItem) : []
   } catch {
     return []
@@ -62,7 +69,7 @@ export function loadGuestList(): GuestListItem[] {
 
 export function saveGuestList(items: GuestListItem[]): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   } catch {
     // Storage is full or blocked by the browser: the list still works until
     // the page is closed, it is only not remembered.

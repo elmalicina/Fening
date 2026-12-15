@@ -1,8 +1,8 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 10, full scraping, macOS check, design system)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 11, full scraping, macOS check, design system)
 description: What has been finished and approved so far.
-source: ["ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
+source: ["ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
 verified: 2026-12-15
 timestamp: 2026-12-15
 tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, milestone-m3, design]
@@ -93,7 +93,7 @@ Phase 0 (project setup), all on 2026-12-04:
 21. **Ticket 08 merged** (Guest list, pull request #12). Done on macOS.
     - Built: `src/lib/guestList.ts` (add, quantity 1 to 99, remove, load and save), `src/lib/useGuestList.ts`, the `/list` page and an "Add to list" button in search. Stored in `localStorage` (`fening.guestList.v1`), never in Supabase; no prices shown. Each item keeps a small copy of the Product (id, name, brand, size, variant).
     - Open tabs stay in step through the browser's `storage` event, so one tab cannot overwrite another tab's changes.
-    - Everyone can use it until named lists exist (ticket 11), by the user's choice.
+    - Everyone could use it until named lists existed (ticket 11), by the user's choice. Since ticket 11 it is for Guests and kept in `sessionStorage` (see item 24).
     - Tests: lint and build pass; the list functions were checked with a throwaway `node:test` file (5/5, not kept: there is no test command for app code). The user ran the manual browser checklist, including two tabs: all passed.
     - Known limits: one browser and device only (tickets 11 and 12); names are a copy and can get old (ticket 09 reloads Products anyway).
 
@@ -123,3 +123,14 @@ Phase 0 (project setup), all on 2026-12-04:
     - Rules (approved by the user): items no Store sells are listed as unavailable and never counted; the saving is measured against the cheapest Store that sells every available item; a price tie goes to that base Store, otherwise the first Store A-Z; no suggestion when splitting saves nothing, for a single item, for an empty list or when nothing is sold anywhere; **if no single Store sells everything, the split is still shown, without a saving** (buying at several Stores is then the only way); money is added in cents.
     - Tests: written test first with the `tdd` skill, seam = `splitAcrossStores`; `npm test` gives 33/33 (9 new). Lint and build pass. The user tried the block in the browser on real data. Three of the new tests (alphabetical tie, one item or empty list, exact cents) passed the first time because earlier code already followed those rules.
     - Known limits: the "Compare this product" view has no split (one item cannot be split); the code that builds a price line appears in both `compareStores` and the split helper (a cleanup for review, not done).
+
+## Milestone M2: ticket 11, named lists for Users (2026-12-15)
+
+25. **Ticket 11 done**, on branch `feature/user-lists` (commit and pull request left to the user). Done on Windows.
+    - Database: tables `shopping_lists` and `shopping_list_items` with RLS, owner only (see the [RLS checklist](../process/rls-checklist.md)). Migration `20261215120000_create_shopping_lists.sql` applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md).
+    - Built: `src/lib/namedLists.ts` (lists and items through Supabase), `listNames.ts` ("Unnamed list N"), `currentList.ts` (the list chosen last, per account, in `localStorage`), `validateListName` (1 to 60 characters); pages `/lists` (newest first, "+ New list") and `/lists/:id` (rename, delete, quantities, "Compare stores"); `RequireLogin` and `SignInPrompt` (a `<dialog>`).
+    - Search: "Add to list" stays on search. A User's product goes to the current list ("Unnamed list 1" is made when they have none); with two or more lists a navy "Adding products to … Change ▾" bar above the search box switches it. The "My list (N)" link was removed.
+    - Compare: `/compare?list=<id>` compares a saved list; someone else's list shows "not found".
+    - Guests: the Guest list now lasts until the tab closes ([decision](../decisions/guest-list-session.md)). "New list" and "Rename" buttons open a sign-in window.
+    - Tests: `npm test` 38/38 (14 new: list names and the name check), lint and build pass. In the browser as a Guest: the sign-in window, the temporary list and its notice, Guest reads and writes refused by RLS. The user tested as a logged-in User: lists, names, search and the chooser, compare, and another user's list not found.
+    - Not done: RLS checks 3 and 4 not tried by hand; saving the Guest list into a named list after login is ticket 12.
