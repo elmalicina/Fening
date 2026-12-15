@@ -77,9 +77,14 @@ function GuestList() {
             ))}
           </ul>
 
-          <Link to="/search" className={`${buttonClass('secondary')} self-start`}>
-            Add more products
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link to="/compare" className={buttonClass('primary')}>
+              Compare stores
+            </Link>
+            <Link to="/search" className={buttonClass('secondary')}>
+              Add more products
+            </Link>
+          </div>
         </>
       )}
     </div>

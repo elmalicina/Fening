@@ -162,6 +162,13 @@ function Search() {
                         >
                           {quantity > 0 ? `Add one more (${quantity} in list)` : 'Add to list'}
                         </Button>
+                        {/* "Compare this product": the comparison page for just this one */}
+                        <Link
+                          to={`/compare?product=${product.id}`}
+                          className="text-sm font-semibold text-blue hover:underline"
+                        >
+                          Compare prices
+                        </Link>
                       </div>
                     </li>
                   )
