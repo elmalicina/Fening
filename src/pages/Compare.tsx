@@ -142,6 +142,9 @@ function Compare() {
   const results = input ? compareStores(input) : []
   // The split suggestion (ticket 10) is for a whole list; one product cannot be split.
   const split = input && !single ? splitAcrossStores(input) : null
+  // The highest total among complete Stores: the longest price bar.
+  // Incomplete Stores get no bar, because their total leaves items out.
+  const maxTotal = Math.max(0, ...results.filter((r) => r.complete && r.lines.length > 0).map((r) => r.total))
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -158,7 +161,7 @@ function Compare() {
       </div>
 
       {saved && session === null ? (
-        <div className="flex flex-col items-start gap-4 rounded-xl border border-line bg-surface p-6">
+        <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
           <p>Log in to compare your saved lists.</p>
           <Link to="/login" className={buttonClass('primary')}>
             Log in
@@ -189,8 +192,9 @@ function Compare() {
         <>
           <ol className="flex flex-col gap-3">
             {results.map((breakdown, index) => (
-              <li key={breakdown.store.id}>
-                <StoreCard breakdown={breakdown} openAtStart={index === 0} />
+              // each Store slides in a little after the one above it
+              <li key={breakdown.store.id} className="animate-rise" style={{ animationDelay: `${index * 80}ms` }}>
+                <StoreCard breakdown={breakdown} openAtStart={index === 0} maxTotal={maxTotal} />
               </li>
             ))}
           </ol>
@@ -207,7 +211,7 @@ function Compare() {
 
 function EmptyList() {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-xl border border-line bg-surface p-6">
+    <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
       <p role="status">Your list is empty, so there is nothing to compare.</p>
       <Link to="/search" className={buttonClass('primary')}>
         Search products
@@ -217,40 +221,68 @@ function EmptyList() {
 }
 
 // One Store: name, total and status at the top; the items open on a click.
-function StoreCard({ breakdown, openAtStart }: { breakdown: StoreBreakdown; openAtStart: boolean }) {
+function StoreCard({
+  breakdown,
+  openAtStart,
+  maxTotal,
+}: {
+  breakdown: StoreBreakdown
+  openAtStart: boolean
+  maxTotal: number
+}) {
   const { store, lines, missing, total, complete, cheapest, verifiedAt } = breakdown
   const hasPrices = lines.length > 0
+  // bar length: this total compared to the most expensive complete Store
+  const barWidth = complete && hasPrices && maxTotal > 0 ? `${(total / maxTotal) * 100}%` : null
 
   return (
-    // complete Stores: solid border (navy for the cheapest); incomplete: dashed
+    // the cheapest Store: blue border on a pale blue background;
+    // other complete Stores: grey border; incomplete Stores: dashed
     <details
       open={openAtStart}
-      className={`group rounded-xl bg-surface ${
-        cheapest ? 'border-2 border-navy' : complete ? 'border border-line' : 'border border-dashed border-line-strong'
+      className={`group ${
+        cheapest
+          ? 'border-2 border-blue bg-blue-wash'
+          : complete
+            ? 'border border-line bg-surface'
+            : 'border border-dashed border-line-strong bg-surface'
       }`}
     >
-      <summary className="flex min-h-16 cursor-pointer items-center justify-between gap-3 px-4 py-3">
-        <span>
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="font-heading text-lg font-semibold">{store.name}</span>
-            {cheapest && (
-              <span className="rounded-md bg-navy px-2 py-0.5 text-xs font-semibold text-white">Cheapest</span>
+      <summary className="flex min-h-16 cursor-pointer flex-col gap-3 px-4 py-3">
+        <span className="flex items-center justify-between gap-3">
+          <span>
+            <span className="flex flex-wrap items-center gap-2">
+              <span className="font-heading text-lg font-semibold">{store.name}</span>
+              {cheapest && (
+                <span className="bg-blue px-2 py-0.5 text-xs font-bold tracking-wide text-on-blue uppercase">Cheapest</span>
+              )}
+            </span>
+            <span className={`block text-sm ${complete ? 'text-muted' : 'text-warning'}`}>
+              {!hasPrices
+                ? 'No prices yet'
+                : complete
+                  ? 'All items available'
+                  : `${missing.length} ${missing.length === 1 ? 'item' : 'items'} missing`}
+            </span>
+          </span>
+          <span className="flex items-center gap-3">
+            {hasPrices && (
+              <span className={`font-price text-xl font-bold ${cheapest ? 'text-blue' : ''}`}>{formatKM(total)}</span>
             )}
-          </span>
-          <span className={`block text-sm ${complete ? 'text-muted' : 'text-warning'}`}>
-            {!hasPrices
-              ? 'No prices yet'
-              : complete
-                ? 'All items available'
-                : `${missing.length} ${missing.length === 1 ? 'item' : 'items'} missing`}
+            <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">
+              ▾
+            </span>
           </span>
         </span>
-        <span className="flex items-center gap-3">
-          {hasPrices && <span className="font-price text-xl font-semibold">{formatKM(total)}</span>}
-          <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">
-            ▾
+        {/* the price bar: a picture of the total, the number above says the same */}
+        {barWidth && (
+          <span aria-hidden="true" className={`block h-2 ${cheapest ? 'bg-blue/15' : 'bg-line'}`}>
+            <span
+              className={`block h-full origin-left animate-grow ${cheapest ? 'bg-blue' : 'bg-line-strong'}`}
+              style={{ width: barWidth }}
+            />
           </span>
-        </span>
+        )}
       </summary>
 
       <div className="border-t border-line px-4 py-3">
@@ -284,7 +316,7 @@ function StoreCard({ breakdown, openAtStart }: { breakdown: StoreBreakdown; open
 // and what to buy where. Only shown when splitting really saves something.
 function SplitCard({ split }: { split: SplitSuggestion }) {
   return (
-    <section aria-labelledby="split-title" className="rounded-xl border-2 border-blue bg-surface">
+    <section aria-labelledby="split-title" className="animate-rise border-2 border-blue bg-surface [animation-delay:200ms]">
       <div className="px-4 py-3">
         <h2 id="split-title" className="font-heading text-lg font-semibold">
           {split.saving === null ? 'Split across stores' : 'Save more by splitting'}
@@ -317,7 +349,7 @@ function SplitCard({ split }: { split: SplitSuggestion }) {
       <ul className="divide-y divide-line border-t border-line">
         {split.stores.map(({ store, lines, subtotal }) => (
           <li key={store.id} className="px-4 py-3">
-            <p className="flex items-baseline justify-between gap-3 rounded-lg bg-page px-3 py-2">
+            <p className="flex items-baseline justify-between gap-3 bg-page px-3 py-2">
               <span className="font-heading font-semibold">Buy at {store.name}</span>
               <span className="font-price font-semibold text-blue">{formatKM(subtotal)}</span>
             </p>

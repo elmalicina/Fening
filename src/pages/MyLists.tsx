@@ -86,7 +86,7 @@ function MyLists() {
       )}
 
       {session === null ? (
-        <div className="flex flex-col items-start gap-3 rounded-xl border border-line bg-surface p-6">
+        <div className="flex flex-col items-start gap-3 border border-line bg-surface p-6">
           <p role="status">You have no saved lists. Log in to create lists that are kept on every device.</p>
           <Link to="/list" className="text-sm font-semibold text-blue hover:underline">
             Go to your temporary list ›
@@ -101,18 +101,18 @@ function MyLists() {
           Couldn’t load your lists. Try again later.
         </p>
       ) : current.lists.length === 0 ? (
-        <p role="status" className="rounded-xl border border-line bg-surface p-6">
+        <p role="status" className="border border-line bg-surface p-6">
           You have no lists yet. Click “New list”, or add a product in search and a list is made for you.
         </p>
       ) : (
-        <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+        <ul className="divide-y divide-line border border-line bg-surface">
           {current.lists.map((list) => (
             <li key={list.id}>
               <Link
                 to={`/lists/${list.id}`}
-                className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-page"
+                className="flex min-h-16 animate-rise items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-blue-wash"
               >
-                <span className="min-w-0 font-medium break-words">{list.name}</span>
+                <span className="min-w-0 font-heading text-lg font-semibold break-words">{list.name}</span>
                 <span className="shrink-0 text-sm text-muted">
                   {list.itemCount === 1 ? '1 product' : `${list.itemCount} products`} ›
                 </span>

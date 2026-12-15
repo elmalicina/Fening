@@ -27,7 +27,7 @@ const PROMPTS = {
 
 // The look of the square − and + buttons (44px, easy to tap)
 const stepButton =
-  'flex size-11 items-center justify-center rounded-lg border border-line-strong bg-surface text-lg transition-colors hover:bg-page disabled:cursor-not-allowed disabled:opacity-40'
+  'flex size-11 items-center justify-center border border-line-strong bg-surface text-lg font-bold transition hover:border-navy active:scale-95 disabled:cursor-not-allowed disabled:opacity-40'
 
 function GuestList() {
   const { items, changeQuantity, remove } = useGuestList()
@@ -66,7 +66,7 @@ function GuestList() {
       {items.length > 0 && (
         <div
           role="note"
-          className="flex flex-col gap-3 rounded-xl border border-blue/40 bg-blue/5 p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 border border-blue bg-blue-wash p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm">
             <span className="font-semibold">This list will be deleted when you close this tab.</span> To save it,
@@ -84,7 +84,7 @@ function GuestList() {
       )}
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 rounded-xl border border-line bg-surface p-6">
+        <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
           <p role="status">Your list is empty. Add products from search.</p>
           <Link to="/search" className={buttonClass('primary')}>
             Search products
@@ -92,12 +92,13 @@ function GuestList() {
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+          <ul className="divide-y divide-line border border-line bg-surface">
             {items.map((item) => (
               // phone: name above the buttons; wider screens: side by side
               <li
                 key={item.productId}
-                className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                // animate-rise: a new row slides in
+                className="flex animate-rise flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="font-medium">{item.name}</p>

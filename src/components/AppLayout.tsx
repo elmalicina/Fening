@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
+import { buttonClass } from '../lib/buttonClass'
 import { useRole } from '../lib/useRole'
 import { useSession } from '../lib/useSession'
 import NavIcon, { type NavIconName } from './NavIcon'
+import ThemeToggle from './ThemeToggle'
 
 type NavItem = { to: string; label: string; icon: NavIconName }
 
@@ -29,34 +31,52 @@ function useNavItems(): NavItem[] {
 // - desktop (lg = 1024px and wider): logo and navigation together at the top
 function AppLayout({ children }: { children: ReactNode }) {
   const items = useNavItems()
+  // On desktop "Log in" is shown as a blue button at the end, not as a link
+  const loginItem = items.find((item) => item.to === '/login')
+  const pageItems = items.filter((item) => item !== loginItem)
 
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 border-b border-line bg-surface">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 lg:h-16 lg:px-8">
-          <Link to="/" aria-label="Fening home" className="rounded-md">
-            <img src="/logo-wordmark.png" alt="Fening" className="h-7 w-auto lg:h-8" />
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 lg:h-[72px] lg:px-8">
+          <Link to="/" aria-label="Fening home">
+            {/* the logo letters are navy, so in dark mode they are shown white */}
+            <img src="/logo-wordmark.png" alt="Fening" className="h-7 w-auto lg:h-8 dark:brightness-0 dark:invert" />
           </Link>
 
-          <nav aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center gap-1">
-              {items.map((item) => (
-                <li key={item.to}>
-                  <NavLink
-                    to={item.to}
-                    end={item.to === '/'} // "/" is active only on the home page itself
-                    className={({ isActive }) =>
-                      `rounded-lg px-3 py-2 font-medium transition-colors ${
-                        isActive ? 'text-blue' : 'text-muted hover:text-navy'
-                      }`
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div className="flex h-full items-center gap-4 lg:gap-6">
+            <nav aria-label="Main" className="hidden h-full lg:flex lg:items-center lg:gap-8">
+              <ul className="flex h-full items-stretch gap-7">
+                {pageItems.map((item) => (
+                  <li key={item.to} className="flex">
+                    <NavLink
+                      to={item.to}
+                      end={item.to === '/'} // "/" is active only on the home page itself
+                      // The active page gets a blue line along the bottom of the
+                      // header. Other links get a grey line on hover. The line is
+                      // always there (transparent), so the text never jumps.
+                      className={({ isActive }) =>
+                        `flex items-center border-y-2 border-t-transparent font-semibold transition-colors ${
+                          isActive
+                            ? 'border-b-blue text-navy'
+                            : 'border-b-transparent text-muted hover:border-b-line-strong hover:text-navy'
+                        }`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+              {loginItem && (
+                <NavLink to={loginItem.to} className={buttonClass('primary')}>
+                  {loginItem.label}
+                </NavLink>
+              )}
+            </nav>
+            {/* light/dark mode: on every screen size, also on phones */}
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -75,9 +95,10 @@ function AppLayout({ children }: { children: ReactNode }) {
               <NavLink
                 to={item.to}
                 end={item.to === '/'}
+                // The active tab gets a blue line along its top edge
                 className={({ isActive }) =>
-                  `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
-                    isActive ? 'text-blue' : 'text-muted'
+                  `flex min-h-16 flex-col items-center justify-center gap-1 border-t-[3px] text-xs transition-colors ${
+                    isActive ? 'border-blue font-bold text-blue' : 'border-transparent font-medium text-muted'
                   }`
                 }
               >

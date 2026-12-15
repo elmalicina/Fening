@@ -10,9 +10,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Geist+Mono:wght@500;600&family=Outfit:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Geist+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
     />
     <title>Fening</title>
+    <!--
+      Light or dark mode, set before the page is drawn so it never flashes
+      white. The saved choice wins (src/lib/theme.ts saves it); without one,
+      the browser's own setting decides.
+    -->
+    <script>
+      try {
+        var saved = localStorage.getItem('fening.theme')
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+      } catch (error) {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

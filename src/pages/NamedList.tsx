@@ -24,7 +24,7 @@ import { validateListName } from '../lib/validation'
 
 // The look of the square − and + buttons (44px, easy to tap), as on the Guest list
 const stepButton =
-  'flex size-11 items-center justify-center rounded-lg border border-line-strong bg-surface text-lg transition-colors hover:bg-page disabled:cursor-not-allowed disabled:opacity-40'
+  'flex size-11 items-center justify-center border border-line-strong bg-surface text-lg font-bold transition hover:border-navy active:scale-95 disabled:cursor-not-allowed disabled:opacity-40'
 
 type Loaded = { listId: number; list: List | null; items: NamedListItem[]; failed: boolean }
 
@@ -149,13 +149,19 @@ function NamedList() {
                 >
                   Rename
                 </Button>
-                <Button variant="secondary" type="button" disabled={busy} onClick={() => handleDelete(list)} className="text-danger">
+                {/* red outline: deleting is the one dangerous action on this page */}
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleDelete(list)}
+                  className="inline-flex min-h-11 items-center justify-center border-2 border-danger bg-surface px-5 font-bold text-danger transition hover:bg-page active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
+                >
                   Delete list
-                </Button>
+                </button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleRename} className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
+            <form onSubmit={handleRename} className="flex flex-col gap-3 border border-line bg-surface p-4">
               <TextField
                 label="List name"
                 value={newName}
@@ -181,7 +187,7 @@ function NamedList() {
           )}
 
           {items.length === 0 ? (
-            <div className="flex flex-col items-start gap-4 rounded-xl border border-line bg-surface p-6">
+            <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
               <p role="status">This list is empty. Add products from search.</p>
               <Link to="/search" className={buttonClass('primary')}>
                 Search products
@@ -189,12 +195,13 @@ function NamedList() {
             </div>
           ) : (
             <>
-              <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+              <ul className="divide-y divide-line border border-line bg-surface">
                 {items.map((item) => (
                   // phone: name above the buttons; wider screens: side by side
                   <li
                     key={item.productId}
-                    className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                    // animate-rise: a new row slides in
+                    className="flex animate-rise flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
                       <p className="font-medium">{item.name}</p>

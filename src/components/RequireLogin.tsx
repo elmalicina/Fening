@@ -16,7 +16,7 @@ function RequireLogin({ children, message }: { children: ReactNode; message: str
     )
   if (session === null)
     return (
-      <div className="mx-auto flex max-w-3xl flex-col items-start gap-4 rounded-xl border border-line bg-surface p-6">
+      <div className="mx-auto flex max-w-3xl flex-col items-start gap-4 border border-line bg-surface p-6">
         <p>{message}</p>
         <div className="flex flex-wrap gap-3">
           <Link to="/login" className={buttonClass('primary')}>

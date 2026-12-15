@@ -29,6 +29,7 @@ import {
   searchProducts,
   type Product,
 } from '../lib/products'
+import { saveRecentSearch } from '../lib/recentSearch'
 import { useGuestList } from '../lib/useGuestList'
 import { useSession } from '../lib/useSession'
 
@@ -168,6 +169,12 @@ function Search() {
     }
   }, [requestKey, q, category])
 
+  // A logged-in User: remember this search for the home page ("Your latest search")
+  useEffect(() => {
+    if (!userId || !requestKey) return
+    saveRecentSearch(userId, q ? { kind: 'text', value: q } : { kind: 'category', value: category })
+  }, [userId, requestKey, q, category])
+
   const current = result?.requestKey === requestKey ? result : null
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -177,7 +184,7 @@ function Search() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <h1 className="text-2xl sm:text-3xl">Search products</h1>
 
       {/* Logged-in Users with two or more lists choose where products go,
@@ -185,7 +192,7 @@ function Search() {
           one temporary list.) A navy bar, like the "How it works" panel on
           the home page, so it stands out from the white search parts. */}
       {myLists && myLists.lists.length > 1 && myLists.currentId !== null && (
-        <div className="flex items-center gap-3 rounded-xl bg-navy py-2 pr-3 pl-4 text-white">
+        <div className="flex items-center gap-3 bg-navy py-2 pr-3 pl-4 text-white dark:border dark:border-line dark:bg-blue-wash">
           <span className="shrink-0 text-blue-light">
             <NavIcon name="list" />
           </span>
@@ -198,7 +205,7 @@ function Search() {
                 onChange={(event) => handleChooseList(Number(event.target.value))}
                 disabled={addingId !== null} // not while a product is being saved
                 // appearance-none hides the browser's own arrow, so ours fits the navy bar
-                className="min-h-10 w-full cursor-pointer appearance-none truncate rounded-md bg-transparent pr-24 font-heading text-lg font-semibold text-white disabled:cursor-wait disabled:opacity-60"
+                className="min-h-10 w-full cursor-pointer appearance-none truncate bg-transparent pr-24 font-heading text-lg font-semibold text-white disabled:cursor-wait disabled:opacity-60"
               >
                 {myLists.lists.map((list) => (
                   // the open list of options has a white background, so dark text
@@ -228,9 +235,11 @@ function Search() {
           defaultValue={q}
           aria-label="Search by product or brand"
           placeholder="Product or brand"
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-3 placeholder:text-muted"
+          className="min-h-12 min-w-0 flex-1 rounded-card border-2 border-navy bg-surface px-4 placeholder:text-muted"
         />
-        <Button type="submit">Search</Button>
+        <Button type="submit" className="rounded-card">
+          Search
+        </Button>
       </form>
 
       <nav aria-label="Categories">
@@ -241,7 +250,7 @@ function Search() {
                 type="button"
                 onClick={() => setParams({ category: id })}
                 aria-pressed={id === category}
-                className="min-h-10 rounded-lg border border-line bg-surface px-3 text-sm font-medium transition-colors hover:border-line-strong aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-white"
+                className="min-h-10 border border-line bg-surface px-3 text-sm font-semibold transition-colors hover:border-navy aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-surface"
               >
                 {name}
               </button>
@@ -278,7 +287,7 @@ function Search() {
             // requestKey in the key: a new search starts with closed groups.
             <details
               key={`${requestKey}:${group.key}`}
-              className="group rounded-xl border border-line bg-surface open:border-navy"
+              className="group animate-rise border border-line bg-surface open:border-navy"
             >
               <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-3">
                 <span>
@@ -292,24 +301,33 @@ function Search() {
                   ▾
                 </span>
               </summary>
-              <ul className="divide-y divide-line border-t border-line px-4">
+              {/* small photo cards: 2 per row on phones, up to 5 on desktop, so about
+                  three rows fit on one screen */}
+              <ul className="grid animate-fade grid-cols-2 gap-3 border-t border-line p-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {group.products.map((product) => {
                   const quantity = quantityOnList(product.id)
                   return (
-                    <li key={product.id} className="flex gap-3 py-3">
-                      <ProductImage url={productImage(product)} />
-                      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                        <p className="font-medium">{product.name}</p>
-                        <p className="text-sm text-muted">
+                    <li
+                      key={product.id}
+                      className="flex flex-col overflow-hidden rounded-card border border-line bg-surface transition hover:-translate-y-1 hover:border-blue"
+                    >
+                      <ProductImage url={productImage(product)} size="lg" />
+                      <div className="flex flex-1 flex-col gap-1 p-3">
+                        {/* line-clamp-2: long names stop after two lines with "…" (title shows all) */}
+                        <p title={product.name} className="line-clamp-2 text-sm font-semibold break-words">
+                          {product.name}
+                        </p>
+                        <p className="truncate text-xs text-muted">
                           {[product.brand, product.size_label].filter(Boolean).join(' · ')}
                         </p>
+                        {/* mt-auto pushes the buttons to the bottom, so they line up across a row */}
                         <Button
                           variant="secondary"
                           type="button"
                           onClick={() => handleAdd(product, group.title)}
                           // still checking who is logged in, or this Product is being saved
                           disabled={session === undefined || addingId === product.id}
-                          className="mt-1 text-sm"
+                          className="mt-auto w-full px-2 text-sm"
                         >
                           {addingId === product.id
                             ? 'Adding…'
@@ -320,7 +338,7 @@ function Search() {
                         {/* "Compare this product": the comparison page for just this one */}
                         <Link
                           to={`/compare?product=${product.id}`}
-                          className="text-sm font-semibold text-blue hover:underline"
+                          className="text-center text-xs font-semibold text-blue hover:underline"
                         >
                           Compare prices
                         </Link>

@@ -96,7 +96,7 @@ function SignUp() {
       </Button>
 
       {message && (
-        <p role="status" className="rounded-lg border border-line bg-surface p-3">
+        <p role="status" className="border border-line bg-surface p-3">
           {message}
         </p>
       )}
