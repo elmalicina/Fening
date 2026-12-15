@@ -60,9 +60,16 @@ function Search() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div className="flex items-baseline justify-between gap-4">
+      {/* sticky: the title row stays just below the app header while scrolling
+          (top-14 / lg:top-16 = the header's height), so "My list" is always
+          in reach. bg-page hides the results that scroll underneath;
+          -mx-4 px-4 lets that background reach the screen edges on phones. */}
+      <div className="sticky top-14 z-5 -mx-4 flex items-center justify-between gap-4 bg-page px-4 py-2 lg:top-16">
         <h1 className="text-2xl sm:text-3xl">Search products</h1>
-        <Link to="/list" className="font-semibold text-blue hover:underline">
+        <Link
+          to="/list"
+          className="flex min-h-11 items-center font-semibold whitespace-nowrap text-blue hover:underline"
+        >
           My list ({itemCount})
         </Link>
       </div>
