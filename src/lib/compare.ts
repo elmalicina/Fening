@@ -148,6 +148,98 @@ export function compareStores({
   return breakdowns
 }
 
+// The split suggestion (ticket 10): buy each item where it is cheapest.
+export type SplitStore = {
+  store: Store
+  lines: BreakdownLine[] // the items to buy at this Store
+  subtotal: number // KM
+}
+
+export type SplitSuggestion = {
+  stores: SplitStore[] // only Stores where something is bought, A-Z
+  unavailable: CompareItem[] // sold by no Store: never counted as 0
+  total: number // KM, all stores together
+  // The cheapest Store that sells every available item, what the same items
+  // cost there, and the saving. All three are null when no single Store sells
+  // everything: buying at several Stores is then the only way.
+  baseStore: Store | null
+  baseTotal: number | null // KM
+  saving: number | null // baseTotal - total, KM
+}
+
+export function splitAcrossStores(input: CompareInput): SplitSuggestion | null {
+  const { prices, stores, today } = input
+  // Items no Store sells are set aside: they count toward no total.
+  const sold = (item: CompareItem) => prices.some((p) => p.productId === item.productId)
+  const items = input.items.filter(sold)
+  const unavailable = input.items.filter((item) => !sold(item))
+
+  const base = compareStores({ ...input, items }).find((breakdown) => breakdown.cheapest)
+
+  const boughtAt = new Map<string, BreakdownLine[]>()
+  for (const item of items) {
+    const offers = stores.flatMap((store) => {
+      const offer = bestOffer(prices, store.id, item.productId, today)
+      return offer ? [{ store, offer }] : []
+    })
+    offers.sort(
+      (a, b) =>
+        a.offer.unitPrice - b.offer.unitPrice ||
+        Number(b.store.id === base?.store.id) - Number(a.store.id === base?.store.id) || // tie: stay at the base Store
+        a.store.name.localeCompare(b.store.name), // other ties: A-Z
+    )
+    const cheapest = offers[0]
+    const lines = boughtAt.get(cheapest.store.id) ?? []
+    lines.push(toLine(item, cheapest.offer, today, input.outdatedAfterDays ?? OUTDATED_AFTER_DAYS))
+    boughtAt.set(cheapest.store.id, lines)
+  }
+
+  const splitStores = [...boughtAt].map(([storeId, lines]) => ({
+    store: stores.find((store) => store.id === storeId)!,
+    lines,
+    subtotal: sumLines(lines),
+  }))
+  splitStores.sort((a, b) => a.store.name.localeCompare(b.store.name))
+  const total = fromCents(splitStores.reduce((sum, s) => sum + toCents(s.subtotal), 0))
+  if (splitStores.length === 0) return null // nothing is sold anywhere
+  if (base && toCents(base.total) - toCents(total) <= 0) return null // splitting saves nothing
+
+  return {
+    stores: splitStores,
+    unavailable,
+    total,
+    baseStore: base?.store ?? null,
+    baseTotal: base?.total ?? null,
+    saving: base ? fromCents(toCents(base.total) - toCents(total)) : null,
+  }
+}
+
+// One breakdown line for the chosen offer (used by compareStores too).
+function toLine(
+  item: CompareItem,
+  offer: NonNullable<ReturnType<typeof bestOffer>>,
+  today: string,
+  outdatedAfterDays: number,
+): BreakdownLine {
+  const ageDays = daysBetween(offer.listing.checkedAt, today)
+  return {
+    productId: item.productId,
+    name: item.name,
+    quantity: item.quantity,
+    unitPrice: offer.unitPrice,
+    subtotal: fromCents(toCents(offer.unitPrice) * item.quantity),
+    onSale: offer.onSale,
+    inStock: offer.listing.inStock,
+    checkedAt: offer.listing.checkedAt,
+    ageDays,
+    outdated: ageDays > outdatedAfterDays,
+  }
+}
+
+function sumLines(lines: BreakdownLine[]): number {
+  return fromCents(lines.reduce((sum, line) => sum + toCents(line.subtotal), 0))
+}
+
 // The price a shopper would pay for one Listing today.
 // During a sale `price` is already the sale price. When the sale's last day
 // has passed (and no newer price was saved yet), the regular price applies.
