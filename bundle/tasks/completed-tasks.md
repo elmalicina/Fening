@@ -1,11 +1,11 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 08, full scraping, macOS check, design system)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 09, full scraping, macOS check, design system)
 description: What has been finished and approved so far.
-source: ["git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
-verified: 2026-12-14
-timestamp: 2026-12-14
-tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, design]
+source: ["ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
+verified: 2026-12-15
+timestamp: 2026-12-15
+tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, milestone-m3, design]
 ---
 # Completed tasks
 
@@ -98,9 +98,19 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Design system (2026-12-14)
 
-22. **Design system from the logo**, on branch `feature/frontend` (commit and pull request left to the user). See [the decision](../decisions/design-system.md).
+22. **Design system from the logo**, merged (pull request #13). See [the decision](../decisions/design-system.md).
     - Built: tokens and fonts, logo files and favicon, `AppLayout` with bottom navigation on phones and top navigation on desktop, `Button`, `TextField`, `NavIcon`, `buttonClass`; Home, Search, Guest list, Log in, Sign up and Admin use them. `src/App.css` (unused) deleted. No new dependency.
     - Merged with `main` (tickets 07 and 08): search keeps its groups, pictures and "Add to list"; the navigation has a List link.
     - Also added: the UI/UX Pro Max skill (`.agents/skills/ui-ux-pro-max`, in `skills-lock.json`) and `.claude/launch.json` (starts `npm run dev` for Claude's browser preview).
     - Tests: lint and build pass. In the browser: Home and Search at 1280px, Home at 375px, Sign up error messages at 375px. Windows only.
     - Not done: log in with a real account and the Admin page not yet tried by hand; leftover Vite files (`public/favicon.svg`, `public/icons.svg`, `src/assets/`) not deleted.
+
+## Milestone M3: ticket 09, compare the list across Stores (2026-12-15)
+
+23. **Ticket 09 done**, on branch `feature/compare-stores` (commit and pull request left to the user). Done on macOS.
+    - Built: `src/lib/compare.ts` (pure comparison module, no Supabase or React), `src/lib/prices.ts` (reads Stores, Listings and `latest_prices`), the `/compare` page (whole list) and `/compare?product=<id>` ("Compare this product"), a "Compare stores" button on the list and "Compare prices" in search. No database change, no new dependency.
+    - Rules (approved by the user): missing prices never count as 0 and are listed; only the exact Product, never a substitute; complete Stores first by total, cheapest marked (ties: all); incomplete Stores by fewest missing items, then total (total alone would put a Store with no prices first); active sale price used, the regular price after `sale_valid_to`; out-of-stock (online) Listings still count, labelled, because online stock is not the shelf; two Listings of one Product in one Store: the cheapest in stock; a scraped price's age comes from the Listing's `last_checked_at` (a Price row is only added on change); "may be outdated" when older than 7 days (`OUTDATED_AFTER_DAYS`, exactly 7 is fresh); "Last verified" is the oldest item date of the Store.
+    - Money is added in cents; dates are `YYYY-MM-DD` in the user's time zone.
+    - Tests: new `npm test` (`node --test "src/**/*.test.ts"`; test files are type-checked by `tsconfig.node.json`, left out of `tsconfig.app.json`): 24/24. Four rules were broken on purpose in a copy and each made a test fail. Lint and build pass. The page's queries were run on real data with the module. The user tested the page in the browser: works.
+    - Data: only 59 Products have prices in both Tropic and Amko; Bingo and Konzum show "No prices yet". All prices are from 2026-12-11.
+    - Known limits: the build warns the main chunk is just over 500 kB (only a warning); prices load on each visit (no cache).
