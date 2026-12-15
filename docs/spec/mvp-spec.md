@@ -126,7 +126,7 @@ Prices come from three sources: scrapers run by hand by the team, Admins, and **
 2. **Receipt reading**: a pure module. Input: OCR text, known Products, Receipt aliases for the Store. Output: receipt header guesses (Store, date), receipt lines (name, quantity, unit price, line total, uncertainty flags) and ranked Product suggestions per line. Reuses the scraper's name normalisation and similarity logic.
 3. **Scraper ingest and matching**: the existing catalog-building and matching logic, extended with: reading Admin decisions as input, deciding whether a new Price row is needed, and producing review pairs. A thin layer writes the result to Supabase.
 4. **OCR adapter**: thin wrapper around PaddleOCR in the browser (`ppu-paddle-ocr`, PP-OCRv6 small model). Returns plain text and is not unit tested.
-5. **Guest list storage**: browser localStorage for one temporary list; converted into a named list after login.
+5. **Guest list storage**: browser sessionStorage for one temporary list, deleted when the tab closes (changed in ticket 11, see `bundle/decisions/guest-list-session.md`); converted into a named list after login (ticket 12).
 
 **Domain and schema (table-level, no SQL yet)**
 - **Store**: a supermarket company (never a physical shop), with a scraper on/off switch.

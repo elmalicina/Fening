@@ -15,7 +15,8 @@ function useNavItems(): NavItem[] {
   const items: NavItem[] = [
     { to: '/', label: 'Home', icon: 'home' },
     { to: '/search', label: 'Search', icon: 'search' },
-    { to: '/list', label: 'List', icon: 'list' },
+    // Users: their named lists; Guests: the one list kept in the browser
+    { to: session ? '/lists' : '/list', label: 'List', icon: 'list' },
   ]
   if (session === null) items.push({ to: '/login', label: 'Log in', icon: 'login' })
   if (role === 'admin') items.push({ to: '/admin', label: 'Admin', icon: 'admin' })

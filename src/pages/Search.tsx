@@ -1,11 +1,27 @@
 // Search and category browsing, without prices. Works without logging in.
 // What is being looked for is kept in the address (/search?q=meggle or
 // /search?category=kafa), so the browser's Back button returns to the results.
+//
+// "Add to list" puts the Product on the list the List page shows, and the
+// page stays on search so more products can be added:
+// - Guest: the temporary list in this tab;
+// - logged-in User: their current named list (the one opened or chosen
+//   last), or a new "Unnamed list 1" when they have none (ticket 11).
+//   With two or more lists, a dropdown above the results changes it.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
+import NavIcon from '../components/NavIcon'
 import ProductImage from '../components/ProductImage.tsx'
 import { CATEGORIES } from '../lib/categories'
+import { setCurrentListId } from '../lib/currentList'
+import {
+  addToCurrentList,
+  loadListItems,
+  loadLists,
+  pickCurrentList,
+  type NamedList,
+} from '../lib/namedLists'
 import {
   groupByComparisonGroup,
   productImage,
@@ -14,11 +30,113 @@ import {
   type Product,
 } from '../lib/products'
 import { useGuestList } from '../lib/useGuestList'
+import { useSession } from '../lib/useSession'
+
+// What search knows about a logged-in User's lists: all of them (for the
+// dropdown), which one products go to, and how many of each Product that
+// list has (to show "Add one more (2 in list)").
+type MyLists = {
+  userId: string
+  lists: NamedList[] // newest first
+  currentId: number | null // null = no lists yet
+  quantities: Map<number, number>
+}
+
+function quantitiesOf(items: { productId: number; quantity: number }[]): Map<number, number> {
+  return new Map(items.map((item) => [item.productId, item.quantity]))
+}
 
 function Search() {
   const [params, setParams] = useSearchParams()
   const guestList = useGuestList()
-  const itemCount = guestList.items.reduce((sum, item) => sum + item.quantity, 0)
+  const session = useSession() // undefined = still checking, null = Guest
+  const userId = session?.user.id
+
+  const [loadedLists, setLoadedLists] = useState<MyLists | null>(null)
+  const [addingId, setAddingId] = useState<number | null>(null) // the Product being saved
+  const [addMessage, setAddMessage] = useState<{ text: string; failed: boolean } | null>(null)
+
+  // A logged-in User: load their lists and the current list's items once.
+  useEffect(() => {
+    if (!userId) return
+    let cancelled = false
+    loadLists()
+      .then(async (lists) => {
+        const current = pickCurrentList(lists, userId)
+        const items = current ? await loadListItems(current.id) : []
+        if (!cancelled)
+          setLoadedLists({ userId, lists, currentId: current?.id ?? null, quantities: quantitiesOf(items) })
+      })
+      .catch(() => {
+        // Only the dropdown and the "(2 in list)" numbers are missing; adding still works.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [userId])
+
+  // Only use what was loaded for the person logged in now.
+  const myLists = loadedLists?.userId === userId ? loadedLists : null
+
+  function quantityOnList(productId: number): number {
+    if (userId) return myLists?.quantities.get(productId) ?? 0
+    return guestList.items.find((item) => item.productId === productId)?.quantity ?? 0
+  }
+
+  // The User picked another list in the dropdown: remember it (the List
+  // page and the next visit use it too) and load its quantities.
+  async function handleChooseList(listId: number) {
+    if (!userId || !myLists) return
+    setCurrentListId(userId, listId)
+    setAddMessage(null)
+    // switch at once; the quantities follow when they arrive
+    setLoadedLists({ ...myLists, currentId: listId, quantities: new Map() })
+    try {
+      const items = await loadListItems(listId)
+      // only if the User has not picked yet another list meanwhile
+      setLoadedLists((latest) =>
+        latest && latest.currentId === listId ? { ...latest, quantities: quantitiesOf(items) } : latest,
+      )
+    } catch {
+      // the numbers stay empty; adding still works
+    }
+  }
+
+  async function handleAdd(product: Product, variant: string) {
+    setAddMessage(null)
+    if (!userId) {
+      // Guest: a copy of what the list page shows; the group title is the variant
+      guestList.add({
+        productId: product.id,
+        name: product.name,
+        brand: product.brand,
+        sizeLabel: product.size_label,
+        variant,
+      })
+      return
+    }
+
+    setAddingId(product.id) // disables the button, so a double click adds only once
+    try {
+      const { list, items } = await addToCurrentList(userId, product.id)
+      setLoadedLists((latest) => {
+        const lists = latest?.userId === userId ? latest.lists : []
+        return {
+          userId,
+          // a list made just now ("Unnamed list 1") joins the dropdown, as the newest
+          lists: lists.some((known) => known.id === list.id) ? lists : [list, ...lists],
+          currentId: list.id,
+          quantities: quantitiesOf(items),
+        }
+      })
+      setAddMessage({ text: `Added ${product.name} to “${list.name}”.`, failed: false })
+    } catch {
+      setAddMessage({ text: 'Couldn’t add the product. Try again.', failed: true })
+    } finally {
+      setAddingId(null)
+    }
+  }
+
   const q = params.get('q') ?? ''
   const category = params.get('category') ?? ''
 
@@ -60,19 +178,46 @@ function Search() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      {/* sticky: the title row stays just below the app header while scrolling
-          (top-14 / lg:top-16 = the header's height), so "My list" is always
-          in reach. bg-page hides the results that scroll underneath;
-          -mx-4 px-4 lets that background reach the screen edges on phones. */}
-      <div className="sticky top-14 z-5 -mx-4 flex items-center justify-between gap-4 bg-page px-4 py-2 lg:top-16">
-        <h1 className="text-2xl sm:text-3xl">Search products</h1>
-        <Link
-          to="/list"
-          className="flex min-h-11 items-center font-semibold whitespace-nowrap text-blue hover:underline"
-        >
-          My list ({itemCount})
-        </Link>
-      </div>
+      <h1 className="text-2xl sm:text-3xl">Search products</h1>
+
+      {/* Logged-in Users with two or more lists choose where products go,
+          before they search. (One list or none: nothing to choose. Guests:
+          one temporary list.) A navy bar, like the "How it works" panel on
+          the home page, so it stands out from the white search parts. */}
+      {myLists && myLists.lists.length > 1 && myLists.currentId !== null && (
+        <div className="flex items-center gap-3 rounded-xl bg-navy py-2 pr-3 pl-4 text-white">
+          <span className="shrink-0 text-blue-light">
+            <NavIcon name="list" />
+          </span>
+          <label className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xs font-medium tracking-wide text-navy-soft uppercase">Adding products to</span>
+            {/* relative: the ▾ arrow below is placed on top of the select */}
+            <span className="relative">
+              <select
+                value={myLists.currentId}
+                onChange={(event) => handleChooseList(Number(event.target.value))}
+                disabled={addingId !== null} // not while a product is being saved
+                // appearance-none hides the browser's own arrow, so ours fits the navy bar
+                className="min-h-10 w-full cursor-pointer appearance-none truncate rounded-md bg-transparent pr-24 font-heading text-lg font-semibold text-white disabled:cursor-wait disabled:opacity-60"
+              >
+                {myLists.lists.map((list) => (
+                  // the open list of options has a white background, so dark text
+                  <option key={list.id} value={list.id} className="bg-surface text-navy">
+                    {list.name}
+                  </option>
+                ))}
+              </select>
+              {/* "Change ▾" shows the bar can be clicked; clicks go through to the select */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1 text-sm font-semibold text-blue-light"
+              >
+                Change <span className="text-xl leading-none">▾</span>
+              </span>
+            </span>
+          </label>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} role="search" className="flex gap-2">
         {/* key={q}: refill the box when the address changes (Back button) */}
@@ -104,6 +249,13 @@ function Search() {
           ))}
         </ul>
       </nav>
+
+      {/* after an add by a logged-in User: which list it went to */}
+      {addMessage && (
+        <p role={addMessage.failed ? 'alert' : 'status'} className={addMessage.failed ? 'text-danger' : 'text-muted'}>
+          {addMessage.text}
+        </p>
+      )}
 
       {!requestKey ? (
         <p className="text-muted">Search for a product or brand, or pick a category.</p>
@@ -142,8 +294,7 @@ function Search() {
               </summary>
               <ul className="divide-y divide-line border-t border-line px-4">
                 {group.products.map((product) => {
-                  const quantity =
-                    guestList.items.find((item) => item.productId === product.id)?.quantity ?? 0
+                  const quantity = quantityOnList(product.id)
                   return (
                     <li key={product.id} className="flex gap-3 py-3">
                       <ProductImage url={productImage(product)} />
@@ -155,19 +306,16 @@ function Search() {
                         <Button
                           variant="secondary"
                           type="button"
-                          // A copy of what the list page shows; the group title is the variant
-                          onClick={() =>
-                            guestList.add({
-                              productId: product.id,
-                              name: product.name,
-                              brand: product.brand,
-                              sizeLabel: product.size_label,
-                              variant: group.title,
-                            })
-                          }
+                          onClick={() => handleAdd(product, group.title)}
+                          // still checking who is logged in, or this Product is being saved
+                          disabled={session === undefined || addingId === product.id}
                           className="mt-1 text-sm"
                         >
-                          {quantity > 0 ? `Add one more (${quantity} in list)` : 'Add to list'}
+                          {addingId === product.id
+                            ? 'Adding…'
+                            : quantity > 0
+                              ? `Add one more (${quantity} in list)`
+                              : 'Add to list'}
                         </Button>
                         {/* "Compare this product": the comparison page for just this one */}
                         <Link

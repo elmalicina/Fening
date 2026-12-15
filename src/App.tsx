@@ -5,10 +5,13 @@ import { useSession } from './lib/useSession'
 import AppLayout from './components/AppLayout.tsx'
 import Button from './components/Button.tsx'
 import RequireAdmin from './components/RequireAdmin.tsx'
+import RequireLogin from './components/RequireLogin.tsx'
 import Admin from './pages/Admin.tsx'
 import Compare from './pages/Compare.tsx'
 import GuestList from './pages/GuestList.tsx'
 import Login from './pages/Login.tsx'
+import MyLists from './pages/MyLists.tsx'
+import NamedList from './pages/NamedList.tsx'
 import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
 
@@ -38,8 +41,9 @@ function Home() {
           <Link to="/search" className={buttonClass('primary')}>
             Search products
           </Link>
-          <Link to="/list" className={buttonClass('secondary')}>
-            My shopping list
+          {/* Users have named lists; Guests have the one list in the browser */}
+          <Link to={session ? '/lists' : '/list'} className={buttonClass('secondary')}>
+            {session ? 'My lists' : 'My shopping list'}
           </Link>
         </div>
 
@@ -97,6 +101,16 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/search" element={<Search />} />
         <Route path="/list" element={<GuestList />} />
+        {/* open to Guests too: creating a list asks them to log in */}
+        <Route path="/lists" element={<MyLists />} />
+        <Route
+          path="/lists/:id"
+          element={
+            <RequireLogin message="Log in to see this list.">
+              <NamedList />
+            </RequireLogin>
+          }
+        />
         <Route path="/compare" element={<Compare />} />
         <Route
           path="/admin"

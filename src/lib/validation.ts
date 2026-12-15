@@ -30,6 +30,20 @@ export function validatePassword(password: string): string[] {
   return problems
 }
 
+// Same limit as the database rule on shopping_lists.name
+// (supabase/migrations/20261215120000_create_shopping_lists.sql).
+export const MAX_LIST_NAME_LENGTH = 60
+
+export function validateListName(name: string): string | null {
+  const value = name.trim()
+  if (!value) return 'List name is required.'
+  // [...value] splits into real characters, so an emoji counts as 1, like in
+  // the database (value.length would count some emoji as 2).
+  if ([...value].length > MAX_LIST_NAME_LENGTH)
+    return `List name must be at most ${MAX_LIST_NAME_LENGTH} characters.`
+  return null
+}
+
 export function validateConfirmPassword(
   password: string,
   confirm: string,
