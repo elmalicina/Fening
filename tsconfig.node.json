@@ -19,5 +19,6 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["vite.config.ts"]
+  /* Files that run in Node.js: the Vite config and the app's tests (npm test) */
+  "include": ["vite.config.ts", "src/**/*.test.ts"]
 }
