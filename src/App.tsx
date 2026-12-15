@@ -6,6 +6,7 @@ import AppLayout from './components/AppLayout.tsx'
 import Button from './components/Button.tsx'
 import RequireAdmin from './components/RequireAdmin.tsx'
 import Admin from './pages/Admin.tsx'
+import Compare from './pages/Compare.tsx'
 import GuestList from './pages/GuestList.tsx'
 import Login from './pages/Login.tsx'
 import Search from './pages/Search.tsx'
@@ -96,6 +97,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/search" element={<Search />} />
         <Route path="/list" element={<GuestList />} />
+        <Route path="/compare" element={<Compare />} />
         <Route
           path="/admin"
           element={
