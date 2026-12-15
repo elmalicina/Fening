@@ -2,7 +2,7 @@
 type: Project
 title: MVP requirements
 description: Approved Fening MVP scope, user flows, domain model, technology and milestones (Phase 1).
-source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/", "ticket 09 decisions, 2026-12-15"]
+source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/", "ticket 09 decisions, 2026-12-15", "ticket 10 decisions, 2026-12-15"]
 verified: 2026-12-15
 timestamp: 2026-12-15
 tags: [requirements, mvp, phase-1]
@@ -60,7 +60,7 @@ Approved stack in `CLAUDE.md` plus [stack additions](../decisions/stack-addition
 - Full specification (user stories, modules, test seams): `docs/spec/mvp-spec.md`.
 - 19 tickets with blocking order and acceptance criteria: `.scratch/fening-mvp/issues/`. Ticket 01 is done (pull request #2); tickets 02, 03 and 06 can start now.
 - Test seams (`node:test`): price comparison, receipt reading, scraper ingest and matching. Screens, login and RLS use manual checklists, including a written RLS checklist.
-- Confirmed in ticket 09: a Store's "last verification date" is the oldest item date in its breakdown; incomplete Stores are ranked by fewest missing items, then by total. All comparison rules are in [completed tasks](../tasks/completed-tasks.md), item 23.
+- Confirmed in ticket 09: a Store's "last verification date" is the oldest item date in its breakdown; incomplete Stores are ranked by fewest missing items, then by total. All comparison rules are in [completed tasks](../tasks/completed-tasks.md), item 23. Confirmed in ticket 10: the split suggestion is measured against the cheapest Store that sells every available item, and if no single Store sells everything the split is still shown, without a saving (item 24).
 
 ## Open
 
