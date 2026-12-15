@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 /*
+  Dark mode. <html data-theme="dark"> turns it on; a small script in
+  index.html sets data-theme before the page is drawn (from the saved choice,
+  or from the browser setting). The dark: prefix (dark:bg-...) only applies
+  inside dark mode.
+*/
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
   Fening design tokens.
   Every name in @theme becomes a Tailwind class: --color-navy gives
   bg-navy, text-navy, border-navy; --font-heading gives font-heading.
@@ -14,12 +22,16 @@
   --color-blue: #0055e6; /* dot on the "i" and the awning: accent, links, focus */
   --color-blue-hover: #0046bd;
   --color-blue-light: #8db6ff; /* the brand blue, lightened to read on navy */
+  --color-on-blue: #ffffff; /* text on a blue background (buttons, banner, tags) */
 
   /* Surfaces and lines */
   --color-page: #f7f8fa; /* page background */
   --color-surface: #ffffff; /* header, panels, lists */
   --color-line: #dde2ea; /* lines between rows */
   --color-line-strong: #9aa5b8; /* input borders, dashed "incomplete" boxes */
+  --color-photo: #f5f8fd; /* pale panel behind product photos */
+  --color-blue-wash: #f3f7fe; /* background of the highlighted (cheapest) row */
+  --color-watermark: #e4ecfa; /* the big pale "FENING" word on the home page */
 
   /* Text and status (every one passes the 4.5:1 contrast minimum) */
   --color-muted: #4a5670; /* secondary text */
@@ -30,6 +42,88 @@
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif; /* body text */
   --font-heading: "Outfit", ui-sans-serif, system-ui, sans-serif; /* headings */
   --font-price: "Geist Mono", ui-monospace, monospace; /* prices only */
+
+  /*
+    Square corners everywhere (redesign, 2026-12-15).
+    Tailwind's rounded-* classes read these values, so rounded-lg and
+    rounded-xl in the pages now give square corners without editing them.
+  */
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+  /* The one rounded size (2026-12-15): product cards, search bars and the
+     home page tiles use rounded-card. Everything else stays square. */
+  --radius-card: 12px;
+
+  /*
+    Animations. Each --animate-NAME gives a class animate-NAME.
+    Only transform and opacity move, which keeps them smooth.
+    - animate-rise: content slides up a little and fades in
+    - animate-fade: fades in only
+    - animate-grow: a price bar grows from the left (add origin-left)
+  */
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 0.4s ease-out both;
+  --animate-grow: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/*
+  Dark mode colours: the same token names, darker values, so every
+  bg-surface, text-navy, border-line ... switches without editing the pages.
+  "navy" is the main text colour, so in dark mode it is a light colour.
+  Every text colour here passes 4.5:1 on page, surface and blue-wash.
+  --color-photo is not changed: store photos have white backgrounds, so the
+  panel behind them stays light.
+*/
+:root[data-theme="dark"] {
+  color-scheme: dark; /* dark scrollbars and form controls */
+  --color-navy: #e8eefb;
+  --color-navy-soft: #b9c4da;
+  --color-blue: #7aa7ff;
+  --color-blue-hover: #9bbdff;
+  --color-blue-light: #8db6ff;
+  --color-on-blue: #0b1222;
+  --color-page: #0b1222;
+  --color-surface: #121b2e;
+  --color-line: #26324a;
+  --color-line-strong: #5b6884;
+  --color-blue-wash: #16264a;
+  --color-watermark: #17233d;
+  --color-muted: #a3b0c8;
+  --color-warning: #f5a35c;
+  --color-danger: #ff8a80;
 }
 
 /* Defaults for plain HTML elements, so every page starts the same */
