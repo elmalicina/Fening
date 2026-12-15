@@ -1,8 +1,8 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 09 and 11, full scraping, macOS check, design system)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 11, full scraping, macOS check, design system)
 description: What has been finished and approved so far.
-source: ["ticket 11 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
+source: ["ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
 verified: 2026-12-15
 timestamp: 2026-12-15
 tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, milestone-m3, design]
@@ -87,7 +87,8 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M2: tickets 07 and 08
 
-20. **Ticket 07 merged** (pull requests #10 and #11): search by name or brand without diacritics, category browsing, results grouped by Comparison group, no prices. Migration `20261213192125_add_product_search_text.sql`. **Not built yet:** the product details page (`getProduct()` in `src/lib/products.ts` is unused).
+20. **Ticket 07 merged** (pull requests #10 and #11): search by name or brand without diacritics, category browsing, results grouped by Comparison group, no prices. Migration `20261213192125_add_product_search_text.sql`. The team decided not to build the product details page (`getProduct()` in `src/lib/products.ts` is used only by the compare page).
+    - Also in the final commit: closed group cards with readable names (`groupTitle`), product pictures (the Listing's `image_url`, read from the store's site), "Ostalo" split into types by word rules in `src/lib/ostaloTypes.ts` (app only), and new rules in `scrapers/basket.ts`: flavoured milk counts as Mlijeko with an `okus` detail, and water separates plain from flavoured and vitamin drinks (juices and iced tea leave Voda). Both rules were applied to the shared database with `npm run match` on 2026-12-14 (164 and 54 products updated, nothing created or deleted). Tests: `test:scrapers` 102 pass, 1 skipped.
 
 21. **Ticket 08 merged** (Guest list, pull request #12). Done on macOS.
     - Built: `src/lib/guestList.ts` (add, quantity 1 to 99, remove, load and save), `src/lib/useGuestList.ts`, the `/list` page and an "Add to list" button in search. Stored in `localStorage` (`fening.guestList.v1`), never in Supabase; no prices shown. Each item keeps a small copy of the Product (id, name, brand, size, variant).
@@ -115,9 +116,17 @@ Phase 0 (project setup), all on 2026-12-04:
     - Data: only 59 Products have prices in both Tropic and Amko; Bingo and Konzum show "No prices yet". All prices are from 2026-12-11.
     - Known limits: the build warns the main chunk is just over 500 kB (only a warning); prices load on each visit (no cache).
 
+## Milestone M3: ticket 10, split-across-Stores suggestion (2026-12-15)
+
+24. **Ticket 10 done**, on branch `feature/cheapest-across-al-stores` (commit and pull request left to the user). Windows.
+    - Built: `splitAcrossStores` in `src/lib/compare.ts` (same input as `compareStores`, reuses its price rules) and a "Save more by splitting" block on `/compare`, under the Store cards, for the whole list only. No database change, no new dependency.
+    - Rules (approved by the user): items no Store sells are listed as unavailable and never counted; the saving is measured against the cheapest Store that sells every available item; a price tie goes to that base Store, otherwise the first Store A-Z; no suggestion when splitting saves nothing, for a single item, for an empty list or when nothing is sold anywhere; **if no single Store sells everything, the split is still shown, without a saving** (buying at several Stores is then the only way); money is added in cents.
+    - Tests: written test first with the `tdd` skill, seam = `splitAcrossStores`; `npm test` gives 33/33 (9 new). Lint and build pass. The user tried the block in the browser on real data. Three of the new tests (alphabetical tie, one item or empty list, exact cents) passed the first time because earlier code already followed those rules.
+    - Known limits: the "Compare this product" view has no split (one item cannot be split); the code that builds a price line appears in both `compareStores` and the split helper (a cleanup for review, not done).
+
 ## Milestone M2: ticket 11, named lists for Users (2026-12-15)
 
-24. **Ticket 11 done**, on branch `feature/user-lists` (commit and pull request left to the user). Done on Windows.
+25. **Ticket 11 done**, on branch `feature/user-lists` (commit and pull request left to the user). Done on Windows.
     - Database: tables `shopping_lists` and `shopping_list_items` with RLS, owner only (see the [RLS checklist](../process/rls-checklist.md)). Migration `20261215120000_create_shopping_lists.sql` applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md).
     - Built: `src/lib/namedLists.ts` (lists and items through Supabase), `listNames.ts` ("Unnamed list N"), `currentList.ts` (the list chosen last, per account, in `localStorage`), `validateListName` (1 to 60 characters); pages `/lists` (newest first, "+ New list") and `/lists/:id` (rename, delete, quantities, "Compare stores"); `RequireLogin` and `SignInPrompt` (a `<dialog>`).
     - Search: "Add to list" stays on search. A User's product goes to the current list ("Unnamed list 1" is made when they have none); with two or more lists a navy "Adding products to … Change ▾" bar above the search box switches it. The "My list (N)" link was removed.

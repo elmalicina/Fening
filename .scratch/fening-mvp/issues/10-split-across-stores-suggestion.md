@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] The price comparison module also returns the split suggestion (items per Store, total, saving)
-- [ ] Items no Store sells are listed as unavailable, never counted as 0
-- [ ] No suggestion is shown when splitting saves nothing
-- [ ] `node:test` covers the saving, ties and items missing everywhere
+- [x] The price comparison module also returns the split suggestion (items per Store, total, saving)
+- [x] Items no Store sells are listed as unavailable, never counted as 0
+- [x] No suggestion is shown when splitting saves nothing
+- [x] `node:test` covers the saving, ties and items missing everywhere
 - [ ] Manual test checklist included in the pull request

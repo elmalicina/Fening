@@ -10,9 +10,11 @@ import { buttonClass } from '../lib/buttonClass'
 import {
   compareStores,
   OUTDATED_AFTER_DAYS,
+  splitAcrossStores,
   type BreakdownLine,
   type CompareItem,
   type ListingPrice,
+  type SplitSuggestion,
   type Store,
   type StoreBreakdown,
 } from '../lib/compare'
@@ -134,9 +136,12 @@ function Compare() {
       ? `Compare: ${current?.savedList?.name ?? 'list'}`
       : 'Compare stores'
 
-  const results = current
-    ? compareStores({ items, prices: current.prices, stores: current.stores, today: localDate(new Date()) })
-    : []
+  const input = current
+    ? { items, prices: current.prices, stores: current.stores, today: localDate(new Date()) }
+    : null
+  const results = input ? compareStores(input) : []
+  // The split suggestion (ticket 10) is for a whole list; one product cannot be split.
+  const split = input && !single ? splitAcrossStores(input) : null
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
@@ -189,6 +194,7 @@ function Compare() {
               </li>
             ))}
           </ol>
+          {split && <SplitCard split={split} />}
           <p className="text-sm text-muted">
             Missing items are never counted as free, so a store with missing items is listed after the
             complete ones. Prices checked more than {OUTDATED_AFTER_DAYS} days ago may be outdated.
@@ -271,6 +277,70 @@ function StoreCard({ breakdown, openAtStart }: { breakdown: StoreBreakdown; open
         {verifiedAt && <p className="mt-3 text-xs text-muted">Last verified: {formatDate(verifiedAt)}</p>}
       </div>
     </details>
+  )
+}
+
+// The split suggestion: how much buying each item at its cheapest Store saves,
+// and what to buy where. Only shown when splitting really saves something.
+function SplitCard({ split }: { split: SplitSuggestion }) {
+  return (
+    <section aria-labelledby="split-title" className="rounded-xl border-2 border-blue bg-surface">
+      <div className="px-4 py-3">
+        <h2 id="split-title" className="font-heading text-lg font-semibold">
+          {split.saving === null ? 'Split across stores' : 'Save more by splitting'}
+        </h2>
+        {split.saving !== null && (
+          <p className="mt-1 font-price text-2xl font-semibold text-blue">Save {formatKM(split.saving)}</p>
+        )}
+        {split.saving === null && (
+          <p className="mt-1 text-sm text-muted">
+            No single store has all your items. Buying at these stores gets you everything that is for sale.
+          </p>
+        )}
+        <dl className="mt-3 flex flex-col gap-1">
+          {split.baseStore && split.baseTotal !== null && (
+            <div className="flex items-baseline justify-between gap-3 text-muted">
+              <dt>
+                Buying at {split.baseStore.name}
+                <span className="block text-xs">the cheapest single store</span>
+              </dt>
+              <dd className="font-price text-lg">{formatKM(split.baseTotal)}</dd>
+            </div>
+          )}
+          <div className="flex items-baseline justify-between gap-3">
+            <dt className="font-heading text-lg font-semibold">Splitting across stores</dt>
+            <dd className="font-price text-xl font-bold text-navy">{formatKM(split.total)}</dd>
+          </div>
+        </dl>
+      </div>
+
+      <ul className="divide-y divide-line border-t border-line">
+        {split.stores.map(({ store, lines, subtotal }) => (
+          <li key={store.id} className="px-4 py-3">
+            <p className="flex items-baseline justify-between gap-3 rounded-lg bg-page px-3 py-2">
+              <span className="font-heading font-semibold">Buy at {store.name}</span>
+              <span className="font-price font-semibold text-blue">{formatKM(subtotal)}</span>
+            </p>
+            <ul className="divide-y divide-line">
+              {lines.map((line) => (
+                <LineRow key={line.productId} line={line} />
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+
+      {split.unavailable.length > 0 && (
+        <div className="border-t border-line px-4 py-3">
+          <p className="text-sm font-semibold text-warning">Not sold by any store (not counted):</p>
+          <ul className="mt-1 list-inside list-disc text-sm text-muted">
+            {split.unavailable.map((item) => (
+              <li key={item.productId}>{item.name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
   )
 }
 
