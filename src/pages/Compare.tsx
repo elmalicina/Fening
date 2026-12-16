@@ -194,7 +194,7 @@ function Compare() {
             {results.map((breakdown, index) => (
               // each Store slides in a little after the one above it
               <li key={breakdown.store.id} className="animate-rise" style={{ animationDelay: `${index * 80}ms` }}>
-                <StoreCard breakdown={breakdown} openAtStart={index === 0} maxTotal={maxTotal} />
+                <StoreCard breakdown={breakdown} openAtStart={index === 0} maxTotal={maxTotal} canSubmit={!!session} />
               </li>
             ))}
           </ol>
@@ -225,10 +225,12 @@ function StoreCard({
   breakdown,
   openAtStart,
   maxTotal,
+  canSubmit,
 }: {
   breakdown: StoreBreakdown
   openAtStart: boolean
   maxTotal: number
+  canSubmit: boolean // logged in: missing items get a "Submit a price" link (ticket 14)
 }) {
   const { store, lines, missing, total, complete, cheapest, verifiedAt } = breakdown
   const hasPrices = lines.length > 0
@@ -299,7 +301,20 @@ function StoreCard({
             <p className="text-sm font-semibold text-warning">Not available at {store.name}:</p>
             <ul className="mt-1 list-inside list-disc text-sm text-muted">
               {missing.map((item) => (
-                <li key={item.productId}>{item.name}</li>
+                <li key={item.productId}>
+                  {item.name}
+                  {canSubmit && (
+                    <>
+                      {' · '}
+                      <Link
+                        to={`/submit?product=${item.productId}&store=${store.id}`}
+                        className="font-semibold text-blue hover:underline"
+                      >
+                        Know the price? Submit it
+                      </Link>
+                    </>
+                  )}
+                </li>
               ))}
             </ul>
           </div>
