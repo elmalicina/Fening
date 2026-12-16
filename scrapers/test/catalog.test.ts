@@ -48,11 +48,46 @@ describe('water', () => {
     assert.equal(water('Voda prirodna mineralna 1,5l Sara'), 'negazirana, bez okusa');
     assert.equal(water('Voda prirodna gazirana 1,5 l Olimpija'), 'gazirana / mineralna, bez okusa');
     assert.equal(water('Voda gazirana kruska Remix 0,5 l Knjaz'), 'gazirana / mineralna, aromatizirana');
-    assert.equal(water('Voda vitamin imuno 0,5 l Jana'), 'nepoznato, aromatizirana');
+    assert.equal(water('Voda vitamin imuno 0,5 l Jana'), 'negazirana, aromatizirana');
+  });
+
+  it('treats a water that does not say as still, and a kiseljak as mineral', () => {
+    assert.equal(water('Voda Leda 1,5l'), 'negazirana, bez okusa');
+    assert.equal(water('Voda Tesanjski kiseljak 1,5 L PET Oaza'), 'gazirana / mineralna, bez okusa');
+    assert.equal(water('Knjaz Milos 1,50 l PET voda'), 'gazirana / mineralna, bez okusa');
   });
 
   it('does not count juices as water', () => {
     assert.equal(water('Sok gazirani voda Exotic kruska 0,25 l'), undefined);
+  });
+});
+
+describe('products that only mention a category', () => {
+  const category = (name: string, query = '') => classify(name, 'tropic', query)?.id;
+
+  it('keeps other products out of rice, sugar, coffee and pasta', () => {
+    assert.equal(category('HRANA ZA PSE RIBA I RIŽA 3kg', 'riza'), undefined);
+    assert.equal(category('Cokolada riza 200 g Kandit', 'riza'), undefined);
+    assert.equal(category('DOZER ZA ŠEĆER', 'secer'), undefined);
+    assert.equal(category('Kafa mljevena 400g+ secer', 'secer'), 'kafa');
+    assert.equal(category('Bjelilo za kafu 200g', 'kafa'), undefined);
+    assert.equal(category('Kasica djecija tjestenina/mrkva 220 g Bebivita', 'tjestenina'), undefined);
+  });
+
+  it('still recognises the real ones', () => {
+    assert.equal(category('Riza basmati 1kg,Pansari', 'riza'), 'riza');
+    assert.equal(category('Imperijal kocka šećer lomljena 750g', 'secer'), 'secer');
+    assert.equal(category('SMEĐI ŠEĆER DEMERARA 500g', 'secer'), 'secer');
+  });
+
+  it('groups cold coffee, fruit yogurt and powdered milk on their own', () => {
+    const attr = (name: string, key: string) => classify(name, 'tropic', '')?.attrs[key]?.(name);
+    assert.equal(attr('HLADNA KAFA LATTE 250ml NESCAFE', 'oblik'), 'hladna');
+    assert.equal(attr('Instant kafa 18 g stapic Ice Coffe Jacobs', 'oblik'), 'instant');
+    assert.equal(attr('Jogurt vocni bobica 330g Dukat', 'dodaci'), 'voćni');
+    assert.equal(category('Bombone jagoda jogurt 100g'), undefined);
+    assert.equal(attr('Mlijeko u prahu 250 g Topingo', 'oblik'), 'u prahu');
+    assert.equal(attr('COK  MLIJEKO CRNA  COKOLADA 0.5L D', 'okus'), 'čokoladno');
   });
 });
 

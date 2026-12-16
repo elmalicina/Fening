@@ -7,14 +7,18 @@
 // The FIRST matching rule wins, so the order matters: for example "keks" comes
 // before "cokolada", so a chocolate biscuit is a biscuit.
 const RULES: [type: string, pattern: RegExp][] = [
-  ['Neprehrambeni proizvodi', /^aparat|blender|\bfen za|pegla|toster|trimer|usisivac|stilizator|sjeckalica|mjerac|ispitivac|kasika|\blego\b|anthurium|kalanchoa|bozicna zvijezda/],
+  ['Hrana za ljubimce', /hrana za (pse|mack)/],
+  ['Dječija hrana', /^ka.ica|kasa djecij|djecij[ai] (desert|kasa)/],
+  ['Neprehrambeni proizvodi', /^aparat|blender|\bfen za|pegla|toster|trimer|usisivac|stilizator|sjeckalica|mjerac|ispitivac|lampice|maska za|dozer|secernica|^sito|kutija za|^set (za|kutija)|piling|depilacij|posipac|kasika|\blego\b|anthurium|kalanchoa|bozicna zvijezda/],
   ['Bombone i žvake', /bombon|pastile|zvake/],
   ['Pahuljice i musli', /pahuljice|corn ?flakes|musli/],
   ['Keksi, kolači i peciva', /\bkeks\b|kolac|kroasan|pecivo|dvopek|hurmasica|brownie/],
   ['Čokoladno i aromatizirano mlijeko', /cokoladno mlijeko|mlijeko cokoladno|^cok mlijeko|mlijeko sa ukusom/],
   ['Čokolada', /^(mlijecna )?cokolada/],
   ['Biljni napici', /biljni napitak|bio napitak|napitak (badem|od kokos|sojin|zobeni)|(bademovo|kokosovo|zobeno) mlijeko|mlijeko (zob|biljno)|prahu biljno/],
-  ['Vrhnje, kondenzovano i mlijeko u prahu', /vrhnje|kondenzovano|mlijeko u prahu/],
+  ['Vrhnje i kondenzovano mlijeko', /vrhnje|kondenzovano/],
+  ['Dodaci za kafu', /bjelilo|dodatak za kafu|zamjena za kafu|cikorij/],
+  ['Kakao i topla čokolada', /topla cokolada|cokolada vruca|napitak kakao|kakao napitak|instant napitak|boni quick|quick milk|nesqu|^kakao/],
   ['Proteinski i mliječni napici', /milk ?shake|protein shake|napitak (mlije|protein|ledeni)|proteinski napitak|mlijecni napitak/],
   ['Jogurt, kefir i surutka', /jogurt|kefir|skyr|surutka|b[.-]aktiv/],
   ['Kafa i kafeni napici', /\bkafa\b|nescafe|doncafe|omcafe|grand gold|black.?n.?easy|instagrand|frappuccino|cappuc+ino|doubleshot/],
@@ -22,11 +26,10 @@ const RULES: [type: string, pattern: RegExp][] = [
   ['Vanilin šećer i limuntos', /vanilin|vanilija burbon|burbon vanilij?n?a?|limuntos/],
   ['Med i voćni namazi', /^med |vocni namaz/],
   ['Namazi i margarin', /namaz|margarin|^margo |^biljna mrs|maslac|hummus/],
-  ['Dječija hrana', /^kasica/],
   ['Griz, palenta i žitarice', /^griz|palenta|gerslo|rizaclassic/],
   ['Tjestenina i gotova jela', /tjestenina|^rezanci|^supa|tarhana|krompir pire|cufte|salata/],
   ['Ocat', /^ocat/],
-  ['Sokovi', /^sok /],
+  ['Sokovi i sirupi', /^sok |^sirup|caj ledeni/],
   ['Meso i riba', /juneca|^pureci|^purece|girice|patelina/],
   ['Voće, povrće i sjemenke', /^banane|krompir|sjemenke bundeve/],
 ]
