@@ -19,3 +19,4 @@ Approved technical and team decisions, with the reason.
 - [OCR engine](ocr-engine.md): PaddleOCR in the browser replaces Tesseract.js
 - [Design system](design-system.md): colours, fonts, shapes, light and dark mode, and the two home pages; mobile and desktop
 - [Guest list lasts one session](guest-list-session.md): `sessionStorage`, deleted when the tab closes
+- [Price submissions and Admin review](price-submissions.md): Users submit, Admins approve in one database function; scraped prices win

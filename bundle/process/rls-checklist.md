@@ -23,7 +23,7 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 | `match_review_items` | yes | Only Admins. | Only the match command (insert, delete when the list is refreshed). | Partly, see below |
 | `shopping_lists` | yes | A logged-in user reads only their own lists. Guests and Admins read nobody else's. | The owner only: create, rename (`name` column only), delete. `user_id` is set from the login, never by the app. | Partly, see below |
 | `shopping_list_items` | yes | Only the owner of the list. | The owner of the list only: add, change `quantity`, remove. Deleted with their list. | Partly, see below |
-| `price_submissions` | yes | A User reads only their own submissions; Admins read all. Guests read nothing. | Users add only for themselves, status `pending`, date not in the future, and only when the Store has no scraped price for the Product. Only Admins approve or reject, through `review_submission()` (runs with the Admin's own rights). Nobody deletes from the app. | No, see below |
+| `price_submissions` | yes | A User reads only their own submissions; Admins read all. Guests read nothing. | Users add only for themselves, status `pending`, date not in the future, and only when the Store has no scraped price for the Product. Only Admins approve or reject, through `review_submission()` (runs with the Admin's own rights). Nobody deletes from the app. | Partly, see below |
 
 ## How to test `profiles`
 1. Logged out, reading `profiles` returns no rows or a permission error.
@@ -50,12 +50,14 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 4. Deleting a list also deletes its items. Not yet tried by hand.
 
 ## How to test `price_submissions` (ticket 14)
-1. Logged out, reading or adding submissions is refused.
+1. Logged out, reading or adding submissions is refused. Done 2026-12-16 on the shared database (reading, adding and `review_submission` all "permission denied").
 2. User A submits a price; logged in as user B, A's submission does not show up.
 3. As a User, submitting for a Store that has a scraped price for the Product is refused (also when sent directly, not through the form).
 4. As a User, calling `review_submission`, changing a submission's status or adding a Price directly is refused.
-5. As an Admin, all pending submissions show up; approving adds a Price with source `submission` (and a Listing with `origin` = `submission` if the Store had none); rejecting changes no Price or Listing.
+5. As an Admin, all pending submissions show up; approving adds a Price with source `submission` (and a Listing with `origin` = `submission` if the Store had none); rejecting changes no Price or Listing. Done 2026-12-16 by the user in the browser (2 approved, 3 rejected).
 6. Approving or rejecting the same submission twice is refused.
+
+All six were also checked on 2026-12-16 on PGlite with every migration (32 checks, throwaway test, not kept); 2 to 4 and 6 are not yet tried on the shared database.
 
 ## Known choices
 - Sign-up says when an email already has an account. This lets anyone check whether an email is registered (accepted for the MVP).

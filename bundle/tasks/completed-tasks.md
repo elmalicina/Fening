@@ -1,10 +1,10 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 11, full scraping, macOS check, design system)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 11 and 14, full scraping, macOS check, design system)
 description: What has been finished and approved so far.
-source: ["ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
-verified: 2026-12-15
-timestamp: 2026-12-15
+source: ["ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
+verified: 2026-12-16
+timestamp: 2026-12-16
 tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, milestone-m3, design]
 ---
 # Completed tasks
@@ -108,7 +108,7 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M3: ticket 09, compare the list across Stores (2026-12-15)
 
-23. **Ticket 09 done**, on branch `feature/compare-stores` (commit and pull request left to the user). Done on macOS.
+23. **Ticket 09 merged** (pull request #14). Done on macOS.
     - Built: `src/lib/compare.ts` (pure comparison module, no Supabase or React), `src/lib/prices.ts` (reads Stores, Listings and `latest_prices`), the `/compare` page (whole list) and `/compare?product=<id>` ("Compare this product"), a "Compare stores" button on the list and "Compare prices" in search. No database change, no new dependency.
     - Rules (approved by the user): missing prices never count as 0 and are listed; only the exact Product, never a substitute; complete Stores first by total, cheapest marked (ties: all); incomplete Stores by fewest missing items, then total (total alone would put a Store with no prices first); active sale price used, the regular price after `sale_valid_to`; out-of-stock (online) Listings still count, labelled, because online stock is not the shelf; two Listings of one Product in one Store: the cheapest in stock; a scraped price's age comes from the Listing's `last_checked_at` (a Price row is only added on change); "may be outdated" when older than 7 days (`OUTDATED_AFTER_DAYS`, exactly 7 is fresh); "Last verified" is the oldest item date of the Store.
     - Money is added in cents; dates are `YYYY-MM-DD` in the user's time zone.
@@ -118,7 +118,7 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M3: ticket 10, split-across-Stores suggestion (2026-12-15)
 
-24. **Ticket 10 done**, on branch `feature/cheapest-across-al-stores` (commit and pull request left to the user). Windows.
+24. **Ticket 10 merged** (pull request #16). Windows.
     - Built: `splitAcrossStores` in `src/lib/compare.ts` (same input as `compareStores`, reuses its price rules) and a "Save more by splitting" block on `/compare`, under the Store cards, for the whole list only. No database change, no new dependency.
     - Rules (approved by the user): items no Store sells are listed as unavailable and never counted; the saving is measured against the cheapest Store that sells every available item; a price tie goes to that base Store, otherwise the first Store A-Z; no suggestion when splitting saves nothing, for a single item, for an empty list or when nothing is sold anywhere; **if no single Store sells everything, the split is still shown, without a saving** (buying at several Stores is then the only way); money is added in cents.
     - Tests: written test first with the `tdd` skill, seam = `splitAcrossStores`; `npm test` gives 33/33 (9 new). Lint and build pass. The user tried the block in the browser on real data. Three of the new tests (alphabetical tie, one item or empty list, exact cents) passed the first time because earlier code already followed those rules.
@@ -126,7 +126,7 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M2: ticket 11, named lists for Users (2026-12-15)
 
-25. **Ticket 11 done**, on branch `feature/user-lists` (commit and pull request left to the user). Done on Windows.
+25. **Ticket 11 merged** (pull request #17). Done on Windows.
     - Database: tables `shopping_lists` and `shopping_list_items` with RLS, owner only (see the [RLS checklist](../process/rls-checklist.md)). Migration `20261215120000_create_shopping_lists.sql` applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md).
     - Built: `src/lib/namedLists.ts` (lists and items through Supabase), `listNames.ts` ("Unnamed list N"), `currentList.ts` (the list chosen last, per account, in `localStorage`), `validateListName` (1 to 60 characters); pages `/lists` (newest first, "+ New list") and `/lists/:id` (rename, delete, quantities, "Compare stores"); `RequireLogin` and `SignInPrompt` (a `<dialog>`).
     - Search: "Add to list" stays on search. A User's product goes to the current list ("Unnamed list 1" is made when they have none); with two or more lists a navy "Adding products to … Change ▾" bar above the search box switches it. The "My list (N)" link was removed.
@@ -134,3 +134,11 @@ Phase 0 (project setup), all on 2026-12-04:
     - Guests: the Guest list now lasts until the tab closes ([decision](../decisions/guest-list-session.md)). "New list" and "Rename" buttons open a sign-in window.
     - Tests: `npm test` 38/38 (14 new: list names and the name check), lint and build pass. In the browser as a Guest: the sign-in window, the temporary list and its notice, Guest reads and writes refused by RLS. The user tested as a logged-in User: lists, names, search and the chooser, compare, and another user's list not found.
     - Not done: RLS checks 3 and 4 not tried by hand; saving the Guest list into a named list after login is ticket 12.
+
+## Milestone M3: ticket 14, price submissions and Admin review (2026-12-16)
+
+26. **Ticket 14 done**, on branch `feature/price-submission` (pull request left to the user). Done on macOS. Rules and reasons: [price submissions](../decisions/price-submissions.md).
+    - Database: migration `20261216182959_create_price_submissions.sql` (made with `npx supabase migration new`) applied by the user with the Supabase CLI v3 (`db push --remote`, after a dry run that listed only this file). Before that, all six migrations and 32 RLS checks passed on PGlite in a throwaway folder (two rules broken on purpose in a copy made the test fail).
+    - Matcher: `scrapers/match.ts` reads only `origin` = `scraper` Listings (`scrapedListingsOnly`, with a test).
+    - App: `/submit?product=<id>` form (store, price, date), `/submissions` ("My submissions", nav item "Prices"), "Submit a price" in search and "Know the price? Submit it" for missing items on the compare page, Admin area with Waiting and History tabs. New `src/lib/submissions.ts`, `src/lib/review.ts`, `src/components/StatusBadge.tsx`.
+    - Tests: `npm test` 66/66 (19 new: price and date checks, price warning), `test:scrapers` 104/104, lint and build pass. On the real database a Guest is refused reading, inserting and `review_submission`. The user tested in the browser as a User and as an Admin: submitting, statuses, rejecting (two clearly wrong prices and one test price) and approving two real Bingo prices (Grand Gold coffee 200 g 6.95 KM, Meggle milk 3.2% 1 l 2.25 KM), and the Admin History tab showing all five submissions with their status.
