@@ -27,6 +27,7 @@ import {
   productDataChanged,
   reviewDiff,
   reviewRows,
+  scrapedListingsOnly,
   type DecisionRow,
   type ProductData,
   type ProductGroup,
@@ -66,6 +67,7 @@ interface ListingRow {
   barcode: string | null;
   queries: string[];
   product_id: number | null;
+  origin: string; // 'scraper', 'submission' or 'admin' (ticket 14)
 }
 type StoredProduct = ProductData & { id: number };
 
@@ -78,8 +80,11 @@ async function main() {
   console.log(`Matching Listings in Supabase${dryRun ? '  (dry run: nothing is written)' : ''}`);
 
   // 1. Read Listings and their newest price (the matcher skips Listings without a price).
-  const listings = await readAll<ListingRow>('listings', (from, to) =>
-    db.from('listings').select('id, store_id, external_id, name, unit_of_measurement, barcode, queries, product_id').order('id').range(from, to),
+  //    Only scraped Listings: those from approved submissions keep their Product.
+  const listings = scrapedListingsOnly(
+    await readAll<ListingRow>('listings', (from, to) =>
+      db.from('listings').select('id, store_id, external_id, name, unit_of_measurement, barcode, queries, product_id, origin').order('id').range(from, to),
+    ),
   );
   const prices = await readAll<{ listing_id: number; price: number }>('latest prices', (from, to) =>
     db.from('latest_prices').select('listing_id, price').order('listing_id').range(from, to),

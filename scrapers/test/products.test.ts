@@ -10,6 +10,7 @@ import {
   productDataChanged,
   reviewDiff,
   reviewRows,
+  scrapedListingsOnly,
   type DecisionRow,
   type ProductData,
   type ProductGroup,
@@ -159,5 +160,20 @@ describe('importing confirmed.json', () => {
     const { rows, missing } = mappingsToDecisions({ sameAs: [{ listing: 'amko:1', sameAs: 'tropic:999' }], notSame: [] }, idOf);
     assert.deepEqual(rows, []);
     assert.deepEqual(missing, ['amko:1 / tropic:999']);
+  });
+});
+
+describe('listings the matcher reads (ticket 14)', () => {
+  it('keeps only scraped Listings, so approved submissions keep their Product', () => {
+    const listings = [
+      { id: 1, origin: 'scraper' },
+      { id: 2, origin: 'submission' },
+      { id: 3, origin: 'admin' },
+      { id: 4, origin: 'scraper' },
+    ];
+    assert.deepEqual(
+      scrapedListingsOnly(listings).map((l) => l.id),
+      [1, 4],
+    );
   });
 });
