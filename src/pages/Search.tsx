@@ -342,6 +342,15 @@ function Search() {
                         >
                           Compare prices
                         </Link>
+                        {/* ticket 14: logged-in Users can report a price they saw */}
+                        {session && (
+                          <Link
+                            to={`/submit?product=${product.id}`}
+                            className="text-center text-xs font-semibold text-blue hover:underline"
+                          >
+                            Submit a price
+                          </Link>
+                        )}
                       </div>
                     </li>
                   )

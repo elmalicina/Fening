@@ -9,7 +9,7 @@ import ThemeToggle from './ThemeToggle'
 type NavItem = { to: string; label: string; icon: NavIconName }
 
 // Which links to show depends on who is using the app.
-// Only pages that exist are listed: Submit comes with its ticket.
+// Only pages that exist are listed.
 function useNavItems(): NavItem[] {
   const session = useSession()
   const role = useRole()
@@ -20,6 +20,8 @@ function useNavItems(): NavItem[] {
     // Users: their named lists; Guests: the one list kept in the browser
     { to: session ? '/lists' : '/list', label: 'List', icon: 'list' },
   ]
+  // Users: the prices they submitted (ticket 14)
+  if (session) items.push({ to: '/submissions', label: 'Prices', icon: 'store' })
   if (session === null) items.push({ to: '/login', label: 'Log in', icon: 'login' })
   if (role === 'admin') items.push({ to: '/admin', label: 'Admin', icon: 'admin' })
   return items

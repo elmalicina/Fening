@@ -8,9 +8,11 @@ import GuestList from './pages/GuestList.tsx'
 import Home from './pages/Home.tsx'
 import Login from './pages/Login.tsx'
 import MyLists from './pages/MyLists.tsx'
+import MySubmissions from './pages/MySubmissions.tsx'
 import NamedList from './pages/NamedList.tsx'
 import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
+import SubmitPrice from './pages/SubmitPrice.tsx'
 
 function App() {
   return (
@@ -32,6 +34,23 @@ function App() {
           }
         />
         <Route path="/compare" element={<Compare />} />
+        {/* ticket 14: price submissions are for logged-in Users only */}
+        <Route
+          path="/submit"
+          element={
+            <RequireLogin message="Log in to submit a price you saw in a store.">
+              <SubmitPrice />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/submissions"
+          element={
+            <RequireLogin message="Log in to see the prices you submitted.">
+              <MySubmissions />
+            </RequireLogin>
+          }
+        />
         <Route
           path="/admin"
           element={

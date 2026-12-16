@@ -12,6 +12,15 @@ import type { ConfirmedMappings, ReviewItem } from './matching.ts';
 /** "store:shopProductId", the id the matcher uses for a Listing, e.g. "amko:115779". */
 export const listingKey = (store: string, externalId: string) => `${store}:${externalId}`;
 
+/**
+ * Only the Listings the scraper found. Listings created by an approved price
+ * submission (ticket 14) or by an Admin (ticket 16) have another origin; the
+ * matcher must leave them alone, or a run could move them to another Product.
+ */
+export function scrapedListingsOnly<T extends { origin: string }>(listings: T[]): T[] {
+  return listings.filter((listing) => listing.origin === 'scraper');
+}
+
 /** A pair of Listing ids in database order (smaller id first), as "a|b". */
 export const pairKey = (x: number, y: number) => (x < y ? `${x}|${y}` : `${y}|${x}`);
 
