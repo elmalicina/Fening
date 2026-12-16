@@ -2,16 +2,10 @@
 // newest first, with their status: waiting, approved or rejected.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import StatusBadge from '../components/StatusBadge'
 import { buttonClass } from '../lib/buttonClass'
-import { loadMySubmissions, type Submission, type SubmissionStatus } from '../lib/submissions'
+import { loadMySubmissions, type Submission } from '../lib/submissions'
 import { useSession } from '../lib/useSession'
-
-// How each status looks: a short word and its colour
-const STATUS: Record<SubmissionStatus, { label: string; className: string }> = {
-  pending: { label: 'Waiting for review', className: 'border-line-strong text-muted' },
-  approved: { label: 'Approved', className: 'border-navy bg-navy text-white' },
-  rejected: { label: 'Rejected', className: 'border-danger text-danger' },
-}
 
 function MySubmissions() {
   const session = useSession()
@@ -76,9 +70,7 @@ function MySubmissions() {
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-price font-semibold">{submission.price.toFixed(2)} KM</span>
-                <span className={`border px-2 py-0.5 text-xs font-semibold ${STATUS[submission.status].className}`}>
-                  {STATUS[submission.status].label}
-                </span>
+                <StatusBadge status={submission.status} />
               </div>
             </li>
           ))}

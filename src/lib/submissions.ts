@@ -95,3 +95,95 @@ export async function loadMySubmissions(userId: string): Promise<Submission[]> {
     createdAt: row.created_at,
   }))
 }
+
+// ---- Admin review ----------------------------------------------------------
+
+// One submission as the Admin area shows it (queue and history).
+export type AdminSubmission = {
+  id: number
+  productId: number
+  productName: string
+  productDetails: string // brand · size, e.g. "Meggle · 1 l"
+  storeId: string
+  storeName: string
+  price: number
+  seenOn: string // 'YYYY-MM-DD'
+  createdAt: string
+  status: SubmissionStatus
+  reviewedAt: string | null // null while pending
+  userId: string // who sent it (shown only as "you" or not)
+  reviewedBy: string | null // which Admin decided
+}
+
+// The queue uses the same shape.
+export type PendingSubmission = AdminSubmission
+
+const ADMIN_COLUMNS =
+  'id, product_id, store_id, price, seen_on, created_at, status, reviewed_at, user_id, reviewed_by, products(name, brand, size_label), stores(name)'
+
+// One Product and one Store per submission (see loadMySubmissions), so we
+// describe the real shape the library cannot guess.
+type AdminRow = {
+  id: number
+  product_id: number
+  store_id: string
+  price: number | string
+  seen_on: string
+  created_at: string
+  status: SubmissionStatus
+  reviewed_at: string | null
+  user_id: string
+  reviewed_by: string | null
+  products: { name: string; brand: string | null; size_label: string | null } | null
+  stores: { name: string } | null
+}
+
+function toAdminSubmission(row: AdminRow): AdminSubmission {
+  return {
+    id: row.id,
+    productId: row.product_id,
+    productName: row.products?.name ?? 'Unknown product',
+    productDetails: [row.products?.brand, row.products?.size_label].filter(Boolean).join(' · '),
+    storeId: row.store_id,
+    storeName: row.stores?.name ?? row.store_id,
+    price: Number(row.price), // numeric columns can arrive as text
+    seenOn: row.seen_on,
+    createdAt: row.created_at,
+    status: row.status,
+    reviewedAt: row.reviewed_at,
+    userId: row.user_id,
+    reviewedBy: row.reviewed_by,
+  }
+}
+
+// Every pending submission, oldest first (the one waiting longest on top).
+// Only Admins get everyone's rows: for anyone else RLS returns only their own.
+export async function loadPendingSubmissions(): Promise<PendingSubmission[]> {
+  const { data, error } = await supabase
+    .from('price_submissions')
+    .select(ADMIN_COLUMNS)
+    .eq('status', 'pending')
+    .order('created_at')
+  if (error) throw new Error(error.message)
+  return (data as unknown as AdminRow[]).map(toAdminSubmission)
+}
+
+// The history: every submission of every User, newest first, whatever its
+// status. Decisions are never deleted, so this is the full record.
+export async function loadAllSubmissions(): Promise<AdminSubmission[]> {
+  const { data, error } = await supabase
+    .from('price_submissions')
+    .select(ADMIN_COLUMNS)
+    .order('created_at', { ascending: false })
+  if (error) throw new Error(error.message)
+  return (data as unknown as AdminRow[]).map(toAdminSubmission)
+}
+
+// Approve (adds the Price, and the Listing if the Store had none) or reject
+// (changes nothing public). Everything happens in one database function,
+// review_submission(), so it is all saved or nothing is.
+// Throws the database's message, e.g. "This store now has an online price…".
+export async function reviewSubmission(id: number, approve: boolean): Promise<void> {
+  const { error } = await supabase.rpc('review_submission', { submission_id: id, approve })
+  if (error) throw new Error(error.message)
+}
