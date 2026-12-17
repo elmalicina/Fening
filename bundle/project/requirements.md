@@ -66,6 +66,6 @@ Approved stack in `CLAUDE.md` plus [stack additions](../decisions/stack-addition
 
 - Konzum source not found; admin and user prices until then.
 - Work split: the team decides later.
-- Ticket details to confirm: declining "Save this list as…" lets the user keep or clear the Guest list (ticket 12); the optional barcode is checked for a valid check digit (ticket 15).
+- Ticket details to confirm: the optional barcode is checked for a valid check digit (ticket 15).
 - Terms and `robots.txt` of eshop.tropic.ba, amkoshop.ba, bingotuzla.ba not yet checked.
 - Receipt OCR quality unknown until the M1 spike.

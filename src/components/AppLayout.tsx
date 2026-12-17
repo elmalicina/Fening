@@ -4,6 +4,7 @@ import { buttonClass } from '../lib/buttonClass'
 import { useRole } from '../lib/useRole'
 import { useSession } from '../lib/useSession'
 import NavIcon, { type NavIconName } from './NavIcon'
+import { SaveGuestListOffer } from './SaveGuestList'
 import ThemeToggle from './ThemeToggle'
 
 type NavItem = { to: string; label: string; icon: NavIconName }
@@ -86,6 +87,9 @@ function AppLayout({ children }: { children: ReactNode }) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 lg:px-8 lg:pt-10 lg:pb-12">
         {children}
       </main>
+
+      {/* ticket 12: after login, offer to save the temporary list */}
+      <SaveGuestListOffer />
 
       <nav
         aria-label="Main"
