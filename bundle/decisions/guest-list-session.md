@@ -2,9 +2,9 @@
 type: Decision
 title: The Guest list lasts one session
 description: The Guest list is kept in sessionStorage and deleted when the tab closes; Guests are told to log in to keep a list.
-source: ["user choice during ticket 11, 2026-12-15", "src/lib/guestList.ts", "src/pages/GuestList.tsx"]
-verified: 2026-12-15
-timestamp: 2026-12-15
+source: ["user choice during ticket 11, 2026-12-15", "src/lib/guestList.ts", "src/components/SaveGuestList.tsx", "src/pages/GuestList.tsx"]
+verified: 2026-12-17
+timestamp: 2026-12-17
 tags: [guest-list, frontend, decision]
 ---
 # The Guest list lasts one session
@@ -17,4 +17,4 @@ tags: [guest-list, frontend, decision]
 
 **Why:** the user wanted a Guest's list to end with their session, and Guests to be told that logging in keeps it. The user chose "until the tab closes" over a time limit (for example 24 hours in `localStorage`), because it is simpler and matches what a session means to most people.
 
-**Open:** after login, the Guest list is not yet copied into a named list; that is ticket 12. It stays in the tab until the tab is closed.
+**After login (ticket 12, 2026-12-17):** if the temporary list has items, the User is offered "Save this list as…". Saving makes a named list and clears the temporary one; "Not now" keeps it in the tab (with a reminder on "My lists"); "Delete" removes it. Because the list belongs to one tab, the offer appears in the tab where the list was made.

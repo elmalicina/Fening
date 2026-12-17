@@ -67,9 +67,18 @@ export function loadGuestList(): GuestListItem[] {
   }
 }
 
+// The name of the message sent when the list in this tab changed.
+export const CHANGED_EVENT = 'fening:guest-list-changed'
+
+// Saves the list and tells the other parts of the page that it changed. When
+// nothing is different it does nothing, so two parts of the page that keep
+// telling each other about the list cannot go round in circles.
 export function saveGuestList(items: GuestListItem[]): void {
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(items))
+    const text = JSON.stringify(items)
+    if (sessionStorage.getItem(STORAGE_KEY) === text) return
+    sessionStorage.setItem(STORAGE_KEY, text)
+    window.dispatchEvent(new Event(CHANGED_EVENT))
   } catch {
     // Storage is full or blocked by the browser: the list still works until
     // the page is closed, it is only not remembered.

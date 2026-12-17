@@ -89,6 +89,30 @@ export async function renameList(id: number, name: string): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
+// Saves a whole list at once, with the same Products, quantities and order
+// (ticket 12). If the items cannot be saved, the new list is deleted again, so
+// no half-empty list is left behind.
+export async function createListWithItems(
+  name: string,
+  items: { productId: number; quantity: number }[],
+): Promise<NamedList> {
+  const list = await createList(name)
+  const now = Date.now()
+  const { error } = await supabase.from('shopping_list_items').insert(
+    items.map((item, index) => ({
+      list_id: list.id,
+      product_id: item.productId,
+      quantity: item.quantity,
+      added_at: new Date(now + index).toISOString(), // keeps the order
+    })),
+  )
+  if (error) {
+    await deleteList(list.id)
+    throw new Error(error.message)
+  }
+  return { ...list, itemCount: items.length }
+}
+
 // Its items are deleted with it (on delete cascade in the database).
 export async function deleteList(id: number): Promise<void> {
   const { error } = await supabase.from('shopping_lists').delete().eq('id', id)

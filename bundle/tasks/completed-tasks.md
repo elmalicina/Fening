@@ -1,10 +1,10 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 11 and 14, full scraping, macOS check, design system)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 12 and 14, full scraping, macOS check, design system)
 description: What has been finished and approved so far.
-source: ["ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
-verified: 2026-12-16
-timestamp: 2026-12-16
+source: ["ticket 12 done, 2026-12-17", "ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
+verified: 2026-12-17
+timestamp: 2026-12-17
 tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, milestone-m3, design]
 ---
 # Completed tasks
@@ -142,3 +142,10 @@ Phase 0 (project setup), all on 2026-12-04:
     - Matcher: `scrapers/match.ts` reads only `origin` = `scraper` Listings (`scrapedListingsOnly`, with a test).
     - App: `/submit?product=<id>` form (store, price, date), `/submissions` ("My submissions", nav item "Prices"), "Submit a price" in search and "Know the price? Submit it" for missing items on the compare page, Admin area with Waiting and History tabs. New `src/lib/submissions.ts`, `src/lib/review.ts`, `src/components/StatusBadge.tsx`.
     - Tests: `npm test` 66/66 (19 new: price and date checks, price warning), `test:scrapers` 104/104, lint and build pass. On the real database a Guest is refused reading, inserting and `review_submission`. The user tested in the browser as a User and as an Admin: submitting, statuses, rejecting (two clearly wrong prices and one test price) and approving two real Bingo prices (Grand Gold coffee 200 g 6.95 KM, Meggle milk 3.2% 1 l 2.25 KM), and the Admin History tab showing all five submissions with their status.
+
+## Milestone M3: ticket 12, save the Guest list after login (2026-12-17)
+
+27. **Ticket 12 done**, on branch `feature/save-guest-list` (commit and pull request left to the user). Done on Windows.
+    - Built: `src/components/SaveGuestList.tsx` (the "Save this list as…" window and a reminder on "My lists"), `createListWithItems` in `src/lib/namedLists.ts` (same Products, quantities and order; the list is deleted again if its items cannot be saved), and a "changed" message in `guestList.ts` / `useGuestList.ts` so all parts of the page see the same list. No database change, no new dependency.
+    - Rules: the window appears after login only when the temporary list has items; "Save" clears the temporary list and opens the new one; "Not now" keeps it until the next login, with a reminder on "My lists"; "Delete the temporary list" throws it away.
+    - Tests: lint and build pass, `npm test` 66/66 (none of them covers the new window). The user tested in the browser and reported that everything works.

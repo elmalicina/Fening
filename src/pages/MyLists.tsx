@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import Button from '../components/Button'
+import { SaveGuestListReminder } from '../components/SaveGuestList'
 import SignInPrompt from '../components/SignInPrompt'
 import { nextUnnamedName } from '../lib/listNames'
 import { createList, loadLists, type NamedList } from '../lib/namedLists'
@@ -78,6 +79,8 @@ function MyLists() {
           {creating ? 'Creating…' : '+ New list'}
         </Button>
       </div>
+
+      <SaveGuestListReminder />
 
       {createError && (
         <p role="alert" className="text-danger">
