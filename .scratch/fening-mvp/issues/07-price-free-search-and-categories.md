@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (Sign up, log in, log out, with roles), 05 (Matching into Supabase)
 
-**Status:** ready-for-agent
+**Status:** done without the product details page (pull requests #10 and #11 merged)
 
 - [ ] Search finds Products by general name or brand
 - [ ] Search ignores diacritics (č, ć, š, ž, đ) in both query and names

@@ -4,7 +4,7 @@
 
 **Blocked by:** 08 (Guest list)
 
-**Status:** ready-for-agent
+**Status:** done (pull request #14 merged)
 
 - [ ] A pure price comparison module takes list items, current Prices, Stores, today's date and the outdated limit, and returns breakdowns and ranking
 - [ ] Missing prices are never counted as 0; selected Products are never substituted

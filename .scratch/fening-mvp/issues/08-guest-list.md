@@ -4,7 +4,7 @@
 
 **Blocked by:** 07 (Price-free search, categories and product details)
 
-**Status:** ready-for-agent
+**Status:** done (pull request #12 merged)
 
 - [ ] "Add to list" adds the exact Product with quantity 1, or increases the quantity if already there
 - [ ] Quantity can be changed and an item removed

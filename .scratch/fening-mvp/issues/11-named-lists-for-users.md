@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (Sign up, log in, log out, with roles), 08 (Guest list)
 
-**Status:** ready-for-agent
+**Status:** done (pull request #17 merged)
 
 - [ ] Tables exist for shopping lists and list items (exact Product and quantity)
 - [ ] A User can create, rename and delete lists, and add, change and remove items

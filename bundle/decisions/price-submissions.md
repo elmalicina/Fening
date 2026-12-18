@@ -4,7 +4,7 @@ title: Price submissions and Admin review
 description: How Users submit prices for existing Products and how Admins approve or reject them (ticket 14).
 source: ["ticket 14 plan approved by the user, 2026-12-16", "supabase/migrations/20261216182959_create_price_submissions.sql", "src/lib/submissions.ts", "src/pages/Admin.tsx"]
 verified: 2026-12-16
-timestamp: 2026-12-16
+timestamp: 2026-12-18
 tags: [submissions, admin, rls, supabase, decision]
 ---
 # Price submissions and Admin review
@@ -20,4 +20,4 @@ tags: [submissions, admin, rls, supabase, decision]
 
 **Why:** the spec says nothing a User sends is public until an Admin approves it, and a scraped price wins. One `security invoker` function keeps the approval in one transaction without skipping RLS, which the Supabase skill advises against. Showing who submitted would need access to `auth.users`; the user decided names are not needed.
 
-**Open:** ticket 15 (new Products) and 16 (Admin price entry) build on this table and `listings.origin`.
+**Open:** ticket 16 (Admin price entry) builds on this table and `listings.origin`. Ticket 15 (new Products) uses the same table: see [new Product submissions](new-product-submissions.md).

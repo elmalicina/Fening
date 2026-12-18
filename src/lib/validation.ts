@@ -1,6 +1,8 @@
 // Form checks. Each function returns what is wrong (or null / an empty list
 // when everything is fine). They are plain functions, so they are easy to
 // read, test and reuse on other pages.
+import { checkBarcode } from '../../scrapers/lib/barcode.ts'
+import { CATEGORIES } from './categories.ts'
 
 export function validateEmail(email: string): string | null {
   const value = email.trim()
@@ -81,4 +83,78 @@ export function validateSeenOn(seenOn: string, today: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(seenOn)) return 'Enter a valid date.'
   if (seenOn > today) return 'The date cannot be in the future.'
   return null
+}
+
+// ---- New Product submissions (ticket 15) -----------------------------------
+// The limits are the same as the database rules on price_submissions
+// (supabase/migrations/20261218160000_new_product_submissions.sql).
+
+export const MAX_PRODUCT_NAME_LENGTH = 120
+export const MAX_BRAND_LENGTH = 60
+export const MAX_SIZE = 100000
+export const UNITS = ['g', 'kg', 'ml', 'l', 'kom'] as const // kom = pieces
+export type Unit = (typeof UNITS)[number] // 'g' | 'kg' | 'ml' | 'l' | 'kom'
+
+// Required text with a maximum length. [...value] counts real characters,
+// like the database (see validateListName).
+function validateRequiredText(text: string, label: string, max: number): string | null {
+  const value = text.trim()
+  if (!value) return `${label} is required.`
+  if ([...value].length > max) return `${label} must be at most ${max} characters.`
+  return null
+}
+
+export function validateProductName(name: string): string | null {
+  return validateRequiredText(name, 'Product name', MAX_PRODUCT_NAME_LENGTH)
+}
+
+export function validateBrand(brand: string): string | null {
+  return validateRequiredText(brand, 'Brand', MAX_BRAND_LENGTH)
+}
+
+export function validateCategory(categoryId: string): string | null {
+  if (!categoryId) return 'Choose a category.'
+  if (!CATEGORIES.some((category) => category.id === categoryId)) return 'Choose a category from the list.'
+  return null
+}
+
+// Reads a package size the way people type it: "0,5", "0.5" or "500".
+// Up to 3 decimals, like the database column (numeric(10, 3)).
+export function parseSize(text: string): number | null {
+  const value = text.trim().replace(',', '.')
+  if (!/^\d+(\.\d{1,3})?$/.test(value)) return null
+  return Number(value)
+}
+
+export function validateSize(text: string): string | null {
+  if (!text.trim()) return 'Package size is required.'
+  const size = parseSize(text)
+  if (size === null) return 'Enter the size as a number, for example 0,5 or 500.'
+  if (size <= 0) return 'Package size must be more than 0.'
+  if (size >= MAX_SIZE) return `Package size must be less than ${MAX_SIZE}.`
+  return null
+}
+
+export function validateUnit(unit: string): string | null {
+  if (!unit) return 'Choose a unit.'
+  if (!(UNITS as readonly string[]).includes(unit)) return 'Choose a unit from the list.'
+  return null
+}
+
+// The barcode is optional. When it is typed, it must be a real EAN/GTIN
+// barcode: the right length and a correct check digit (the last digit is
+// worked out from the others, so a typo is almost always caught).
+// The check itself is the scraper's (scrapers/lib/barcode.ts), so the app
+// and the scraper accept exactly the same barcodes.
+export function validateBarcode(text: string): string | null {
+  if (!text.trim()) return null // empty is fine
+  const check = checkBarcode(text)
+  if (check.valid) return null
+  if (check.reason === 'contains non-digits') return 'A barcode has only digits.'
+  if (check.reason.startsWith('wrong length')) return 'A barcode has 8, 12, 13 or 14 digits.'
+  if (check.reason === 'wrong check digit') return 'This barcode is not valid. Check that every digit is right.'
+  if (check.reason.startsWith('store-internal')) {
+    return 'This is a store’s own code (for example on weighed food), not a product barcode. Leave it empty.'
+  }
+  return 'This barcode is not valid.'
 }

@@ -12,6 +12,7 @@ import MySubmissions from './pages/MySubmissions.tsx'
 import NamedList from './pages/NamedList.tsx'
 import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
+import SubmitNewProduct from './pages/SubmitNewProduct.tsx'
 import SubmitPrice from './pages/SubmitPrice.tsx'
 
 function App() {
@@ -40,6 +41,15 @@ function App() {
           element={
             <RequireLogin message="Log in to submit a price you saw in a store.">
               <SubmitPrice />
+            </RequireLogin>
+          }
+        />
+        {/* ticket 15: a Product that is not in Fening yet */}
+        <Route
+          path="/submit/new"
+          element={
+            <RequireLogin message="Log in to submit a product that is not in Fening yet.">
+              <SubmitNewProduct />
             </RequireLogin>
           }
         />

@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (Sign up, log in, log out, with roles), 07 (Price-free search, categories and product details)
 
-**Status:** ready-for-agent
+**Status:** done (pull request #19 merged)
 
 - [ ] A Submission items table exists with status pending, approved or rejected, reviewer and review date
 - [ ] Users cannot submit for a Listing that has a scraped price

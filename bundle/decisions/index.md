@@ -20,3 +20,4 @@ Approved technical and team decisions, with the reason.
 - [Design system](design-system.md): colours, fonts, shapes, light and dark mode, and the two home pages; mobile and desktop
 - [Guest list lasts one session](guest-list-session.md): `sessionStorage`, deleted when the tab closes
 - [Price submissions and Admin review](price-submissions.md): Users submit, Admins approve in one database function; scraped prices win
+- [New Product submissions](new-product-submissions.md): Users submit a missing Product, Admins create it or link it to an existing one

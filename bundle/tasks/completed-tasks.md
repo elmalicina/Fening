@@ -1,10 +1,10 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 12 and 14, full scraping, macOS check, design system)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 15, full scraping, macOS check, design system)
 description: What has been finished and approved so far.
-source: ["ticket 12 done, 2026-12-17", "ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
-verified: 2026-12-17
-timestamp: 2026-12-17
+source: ["ticket 15 done, 2026-12-18", "pull requests #21 and #22 merged, gh, 2026-12-18", "ticket 13 commit 3c44059", "ticket 12 done, 2026-12-17", "ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
+verified: 2026-12-18
+timestamp: 2026-12-18
 tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, milestone-m3, design]
 ---
 # Completed tasks
@@ -145,7 +145,24 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M3: ticket 12, save the Guest list after login (2026-12-17)
 
-27. **Ticket 12 done**, on branch `feature/save-guest-list` (commit and pull request left to the user). Done on Windows.
+27. **Ticket 12 merged** (pull request #21). Done on Windows.
     - Built: `src/components/SaveGuestList.tsx` (the "Save this list as…" window and a reminder on "My lists"), `createListWithItems` in `src/lib/namedLists.ts` (same Products, quantities and order; the list is deleted again if its items cannot be saved), and a "changed" message in `guestList.ts` / `useGuestList.ts` so all parts of the page see the same list. No database change, no new dependency.
     - Rules: the window appears after login only when the temporary list has items; "Save" clears the temporary list and opens the new one; "Not now" keeps it until the next login, with a reminder on "My lists"; "Delete the temporary list" throws it away.
     - Tests: lint and build pass, `npm test` 66/66 (none of them covers the new window). The user tested in the browser and reported that everything works.
+
+## Milestone M3: ticket 13, Admin match review screen (2026-12-18)
+
+28. **Ticket 13 merged** (pull request #22).
+    - Database: migration `20261218120000_admin_match_review.sql`, applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md). New function `resolve_match_review(item_id, same)` (runs with the Admin's own rights): saves the decision in the Admin's name, removes the pair from the review list and, on "same", moves the Listings of the smaller Product to the bigger one straight away, so nobody has to run `npm run match` first.
+    - App: "Product matches" tab in the Admin area (`src/components/MatchReview.tsx`, `src/lib/matchReview.ts`).
+    - Known issue: the Product emptied by a merge is not deleted, and shopping list items that point to it are not moved (left for a later ticket).
+    - Tests: the results were not recorded in the wiki. The RLS checks 6 and 7 for ticket 13 are still marked "not yet tried by hand" in the [RLS checklist](../process/rls-checklist.md).
+
+## Milestone M3: ticket 15, submit a new Product, plus Admin create-or-link (2026-12-18)
+
+29. **Ticket 15 done**, on branch `feature/submit-new-product` (pull request not opened yet). Done on Windows. Rules and reasons: [new Product submissions](../decisions/new-product-submissions.md).
+    - Database: migration `20261218160000_new_product_submissions.sql` applied with the Supabase CLI (`db push --remote`, after a dry run that listed only this file). It adds the new-Product columns to `price_submissions`, lets Admins add Products, adds `review_new_product(submission_id, link_to)` and makes `review_submission` refuse to approve a new Product.
+    - App: `/submit/new` form (`src/pages/SubmitNewProduct.tsx`) with the link "Submit a new product" under search results; checks in `src/lib/validation.ts` (the barcode uses `scrapers/lib/barcode.ts`); a "New product" card in the Admin queue with up to five likely existing Products (`src/lib/likelyProducts.ts`), "Link to this", "Create new product" and "Reject"; "new product" shown in the Admin history and in "My submissions". No new dependency.
+    - Tests: `npm test` 88/88 (22 new: form checks and the ranking of likely Products), lint and build pass. In the browser: empty form and a wrong barcode show their errors without calling the database; two test submissions for Konzum were sent (as an Admin) and rejected in the Admin area; the likely Products were sensible (the right Grand Gold 200 g coffee came first); search found no new Product afterwards. As a regular User: no Admin area, and the database refused `review_new_product`, adding a Product, a submission with both kinds of values and one with a missing unit; the User read no one else's submissions.
+    - The user tested create and link with real products: "Create new product" made Polimark mustard 300 g (Amko, 3.00 KM, with a barcode) with its Listing and Price; "Link to this" added a Konzum price (1.35 KM) to the existing Dukat milk 0.5% 1 l, with no duplicate. Checked in the database the same day.
+    - Not yet tested: the duplicate-barcode check, and linking to a Product whose Store has a scraped price. See the [RLS checklist](../process/rls-checklist.md).

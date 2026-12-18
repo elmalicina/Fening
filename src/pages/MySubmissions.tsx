@@ -1,5 +1,6 @@
 // My submissions (ticket 14): /submissions. The prices this User sent in,
 // newest first, with their status: waiting, approved or rejected.
+// New Products (ticket 15) are marked "new product".
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import StatusBadge from '../components/StatusBadge'
@@ -37,7 +38,7 @@ function MySubmissions() {
       <div>
         <h1 className="text-2xl sm:text-3xl">My submissions</h1>
         <p className="mt-1 text-sm text-muted">
-          Prices you sent in. An approved price shows up in comparisons.
+          Prices and new products you sent in. An approved price shows up in comparisons.
         </p>
       </div>
 
@@ -52,7 +53,8 @@ function MySubmissions() {
       ) : current.submissions.length === 0 ? (
         <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
           <p role="status">
-            You haven’t sent any prices yet. Find a product in search and click “Submit a price”.
+            You haven’t sent any prices yet. Find a product in search and click “Submit a price”, or submit a
+            product that is not in Fening yet.
           </p>
           <Link to="/search" className={buttonClass('primary')}>
             Search products
@@ -66,6 +68,7 @@ function MySubmissions() {
                 <p className="font-medium break-words">{submission.productName}</p>
                 <p className="text-sm text-muted">
                   {submission.storeName} · seen {formatDate(submission.seenOn)}
+                  {submission.isNewProduct && ' · new product'}
                 </p>
               </div>
               <div className="flex items-center gap-3">

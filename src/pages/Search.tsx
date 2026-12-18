@@ -360,6 +360,17 @@ function Search() {
           ))}
         </div>
       )}
+
+      {/* ticket 15: logged-in Users can report a Product that is missing.
+          Shown after every finished search, with or without results. */}
+      {session && current && !current.failed && (
+        <p className="text-sm text-muted">
+          Can’t find the product?{' '}
+          <Link to="/submit/new" className="font-semibold text-blue hover:underline">
+            Submit a new product
+          </Link>
+        </p>
+      )}
     </div>
   )
 }

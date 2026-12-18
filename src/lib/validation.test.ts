@@ -2,12 +2,22 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
+  MAX_BRAND_LENGTH,
   MAX_LIST_NAME_LENGTH,
+  MAX_PRODUCT_NAME_LENGTH,
+  MAX_SIZE,
   MAX_SUBMITTED_PRICE,
   parsePrice,
+  parseSize,
+  validateBarcode,
+  validateBrand,
+  validateCategory,
   validateListName,
+  validateProductName,
   validateSeenOn,
+  validateSize,
   validateSubmittedPrice,
+  validateUnit,
 } from './validation.ts'
 
 describe('validateListName', () => {
@@ -109,5 +119,98 @@ describe('validateSeenOn', () => {
 
   it('refuses text that is not a date', () => {
     assert.equal(validateSeenOn('16.12.2026', today), 'Enter a valid date.')
+  })
+})
+
+// Tests for the new-Product checks (ticket 15).
+describe('validateProductName and validateBrand', () => {
+  it('accept normal text, also with diacritics', () => {
+    assert.equal(validateProductName('Čokoladno mlijeko'), null)
+    assert.equal(validateBrand('Meggle'), null)
+  })
+
+  it('ask for a value when empty or only spaces', () => {
+    assert.equal(validateProductName('   '), 'Product name is required.')
+    assert.equal(validateBrand(''), 'Brand is required.')
+  })
+
+  it('accept the maximum length and refuse one character more', () => {
+    assert.equal(validateProductName('a'.repeat(MAX_PRODUCT_NAME_LENGTH)), null)
+    assert.match(validateProductName('a'.repeat(MAX_PRODUCT_NAME_LENGTH + 1)) ?? '', /at most 120/)
+    assert.equal(validateBrand('a'.repeat(MAX_BRAND_LENGTH)), null)
+    assert.match(validateBrand('a'.repeat(MAX_BRAND_LENGTH + 1)) ?? '', /at most 60/)
+  })
+})
+
+describe('validateCategory', () => {
+  it('accepts a category from the list', () => {
+    assert.equal(validateCategory('mlijeko'), null)
+    assert.equal(validateCategory('ostalo'), null)
+  })
+
+  it('refuses an empty or unknown category', () => {
+    assert.equal(validateCategory(''), 'Choose a category.')
+    assert.equal(validateCategory('pivo'), 'Choose a category from the list.')
+  })
+})
+
+describe('parseSize and validateSize', () => {
+  it('reads a comma or a dot, and up to 3 decimals', () => {
+    assert.equal(parseSize('0,5'), 0.5)
+    assert.equal(parseSize('0.125'), 0.125)
+    assert.equal(parseSize(' 500 '), 500)
+    assert.equal(parseSize('0.1234'), null)
+    assert.equal(parseSize('1 l'), null)
+  })
+
+  it('accepts a normal size', () => {
+    assert.equal(validateSize('1'), null)
+  })
+
+  it('asks for a size, explains the format and refuses 0', () => {
+    assert.equal(validateSize(''), 'Package size is required.')
+    assert.match(validateSize('big') ?? '', /for example 0,5/)
+    assert.equal(validateSize('0'), 'Package size must be more than 0.')
+  })
+
+  it('refuses the limit itself', () => {
+    assert.match(validateSize(String(MAX_SIZE)) ?? '', /less than/)
+  })
+})
+
+describe('validateUnit', () => {
+  it('accepts every unit from the list', () => {
+    for (const unit of ['g', 'kg', 'ml', 'l', 'kom']) assert.equal(validateUnit(unit), null)
+  })
+
+  it('refuses an empty or unknown unit', () => {
+    assert.equal(validateUnit(''), 'Choose a unit.')
+    assert.equal(validateUnit('dl'), 'Choose a unit from the list.')
+  })
+})
+
+describe('validateBarcode', () => {
+  it('accepts an empty barcode (it is optional)', () => {
+    assert.equal(validateBarcode(''), null)
+    assert.equal(validateBarcode('   '), null)
+  })
+
+  it('accepts real EAN-13 and EAN-8 barcodes, also with spaces', () => {
+    assert.equal(validateBarcode('4006381333931'), null)
+    assert.equal(validateBarcode('96385074'), null)
+    assert.equal(validateBarcode('4006381 333931'), null)
+  })
+
+  it('catches a typo through the check digit', () => {
+    assert.match(validateBarcode('4006381333932') ?? '', /not valid/)
+  })
+
+  it('refuses letters and a wrong length', () => {
+    assert.equal(validateBarcode('40063813339A1'), 'A barcode has only digits.')
+    assert.equal(validateBarcode('311407'), 'A barcode has 8, 12, 13 or 14 digits.') // a store article code
+  })
+
+  it('refuses a store’s own code for weighed food', () => {
+    assert.match(validateBarcode('2000000000008') ?? '', /store’s own code/)
   })
 })
