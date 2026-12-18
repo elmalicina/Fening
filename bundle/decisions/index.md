@@ -22,3 +22,4 @@ Approved technical and team decisions, with the reason.
 - [Price submissions and Admin review](price-submissions.md): Users submit, Admins approve in one database function; scraped prices win
 - [New Product submissions](new-product-submissions.md): Users submit a missing Product, Admins create it or link it to an existing one
 - [Two-level categories](category-hierarchy.md): main categories and subcategories shared by search, the form, the database and the scraper
+- [Admin price entry](admin-price-entry.md): Admins set a price directly, one hand-made Listing per Store and Product, scraped prices win

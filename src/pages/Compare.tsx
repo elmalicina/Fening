@@ -22,6 +22,7 @@ import { getList, loadListItems } from '../lib/namedLists'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
 import { getProduct } from '../lib/products'
 import { useGuestList } from '../lib/useGuestList'
+import { useRole } from '../lib/useRole'
 import { useSession } from '../lib/useSession'
 
 type Loaded = {
@@ -42,6 +43,7 @@ function Compare() {
   const { items: listItems } = useGuestList()
   const session = useSession() // a saved list needs a logged-in User
   const userId = session?.user.id
+  const isAdmin = useRole() === 'admin' // ticket 16: Admins set missing prices directly
 
   // Which Products to load prices for. As text, so the effect below only runs
   // again when the Products change (not on every render).
@@ -194,7 +196,7 @@ function Compare() {
             {results.map((breakdown, index) => (
               // each Store slides in a little after the one above it
               <li key={breakdown.store.id} className="animate-rise" style={{ animationDelay: `${index * 80}ms` }}>
-                <StoreCard breakdown={breakdown} openAtStart={index === 0} maxTotal={maxTotal} canSubmit={!!session} />
+                <StoreCard breakdown={breakdown} openAtStart={index === 0} maxTotal={maxTotal} canSubmit={!!session} isAdmin={isAdmin} />
               </li>
             ))}
           </ol>
@@ -226,11 +228,13 @@ function StoreCard({
   openAtStart,
   maxTotal,
   canSubmit,
+  isAdmin,
 }: {
   breakdown: StoreBreakdown
   openAtStart: boolean
   maxTotal: number
   canSubmit: boolean // logged in: missing items get a "Submit a price" link (ticket 14)
+  isAdmin: boolean // Admins get a "Set price" link instead (ticket 16)
 }) {
   const { store, lines, missing, total, complete, cheapest, verifiedAt } = breakdown
   const hasPrices = lines.length > 0
@@ -303,16 +307,28 @@ function StoreCard({
               {missing.map((item) => (
                 <li key={item.productId}>
                   {item.name}
-                  {canSubmit && (
+                  {isAdmin ? (
                     <>
                       {' · '}
                       <Link
-                        to={`/submit?product=${item.productId}&store=${store.id}`}
+                        to={`/admin/price?product=${item.productId}&store=${store.id}`}
                         className="font-semibold text-blue hover:underline"
                       >
-                        Know the price? Submit it
+                        Set price
                       </Link>
                     </>
+                  ) : (
+                    canSubmit && (
+                      <>
+                        {' · '}
+                        <Link
+                          to={`/submit?product=${item.productId}&store=${store.id}`}
+                          className="font-semibold text-blue hover:underline"
+                        >
+                          Know the price? Submit it
+                        </Link>
+                      </>
+                    )
                   )}
                 </li>
               ))}

@@ -3,6 +3,7 @@ import AppLayout from './components/AppLayout.tsx'
 import RequireAdmin from './components/RequireAdmin.tsx'
 import RequireLogin from './components/RequireLogin.tsx'
 import Admin from './pages/Admin.tsx'
+import AdminPrice from './pages/AdminPrice.tsx'
 import Compare from './pages/Compare.tsx'
 import GuestList from './pages/GuestList.tsx'
 import Home from './pages/Home.tsx'
@@ -66,6 +67,15 @@ function App() {
           element={
             <RequireAdmin>
               <Admin />
+            </RequireAdmin>
+          }
+        />
+        {/* ticket 16: Admins enter or correct a price directly */}
+        <Route
+          path="/admin/price"
+          element={
+            <RequireAdmin>
+              <AdminPrice />
             </RequireAdmin>
           }
         />

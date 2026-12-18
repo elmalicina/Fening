@@ -2,7 +2,7 @@
 type: Process
 title: RLS checklist
 description: One row per table, showing who can read and write it and how that was tested by hand.
-source: ["ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql"]
+source: ["ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql", "ticket 16", "supabase/migrations/20261218190000_admin_price_entry.sql"]
 verified: 2026-12-18
 timestamp: 2026-12-18
 tags: [rls, supabase, security, checklist]
@@ -15,8 +15,8 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 |---|---|---|---|---|
 | `profiles` | yes | A logged-in user reads only their own row. Guests read nothing. | Nobody from the app. Admin is set in the database. | Yes, all four checks below, by hand, 2026-12-10 |
 | `stores` | yes | Everyone, also Guests. | Nobody from the app. Rows are added by migrations. | Partly, see below |
-| `listings` | yes | Everyone, also Guests. | The scraper's secret key (insert, update). Admins add a Listing with `origin` = `submission` when they approve a price (ticket 14). Admins change only `product_id`, through `resolve_match_review()` (ticket 13). Never deleted. | Partly, see below |
-| `prices` | yes | Everyone, also Guests. | The scraper's secret key (insert only). Admins add Prices with source `submission`, only through approving (ticket 14). Never changed or deleted. | Partly, see below |
+| `listings` | yes | Everyone, also Guests. | The scraper's secret key (insert, update). Admins add a Listing with `origin` = `submission` when they approve a price (ticket 14), or `origin` = `admin` through `admin_set_price()` (ticket 16). Admins change only `product_id`, through `resolve_match_review()` (ticket 13). Never deleted. | Partly, see below |
+| `prices` | yes | Everyone, also Guests. | The scraper's secret key (insert only). Admins add Prices with source `submission`, only through approving (ticket 14), and source `admin` through `admin_set_price()` (ticket 16). Never changed or deleted. | Partly, see below |
 | `latest_prices` (view) | uses the reader's rules | Everyone, also Guests. | Not writable (it is a view). | Partly, see below |
 | `products` | yes | Everyone, also Guests. | The match command (secret key: insert, update). Admins add a Product when they approve a new-Product submission, through `review_new_product()` (ticket 15). Never deleted. | Partly, see below |
 | `match_decisions` | yes | Only Admins (`private.is_admin()` reads `profiles.role`). | The match command (insert). Admins insert, always in their own name (`decided_by`), through `resolve_match_review()` (ticket 13, runs with the Admin's own rights). Never changed or deleted. | Partly, see below |
@@ -72,3 +72,11 @@ All six were also checked on 2026-12-16 on PGlite with every migration (32 check
 ## Known choices
 - Sign-up says when an email already has an account. This lets anyone check whether an email is registered (accepted for the MVP).
 - The password rules are checked in the browser only. Supabase's own password settings are separate.
+
+## How to test Admin price entry (ticket 16)
+Done 2026-12-18 in a throwaway in-memory copy of the database (PGlite, all migrations): 28 of 28 checks passed. The test was also run against two broken copies of the migration, and it failed on both. Tested by the user in the browser the same day, after the migration was applied.
+1. Logged out or as a regular User, calling `admin_set_price` is refused (`42501`), and so is adding an `admin` Listing or Price directly.
+2. As an Admin, a Store with a scraped price for the Product is refused. So are prices of 0, 10000, with 3 decimals or empty, and unknown Products or Stores.
+3. As an Admin, adding a `scraper` Price or Listing directly is still refused.
+4. As an Admin, the first price creates one Listing (`origin` = `admin`). A correction adds a newer Price on the same Listing, and the newest is shown. Guests see it.
+5. After an Admin price, approving a User price or linking a new Product for the same Store and Product reuses that Listing, with no duplicate. An Admin price after an approval reuses the `submission` Listing.
