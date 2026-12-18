@@ -2,9 +2,9 @@
 type: Process
 title: RLS checklist
 description: One row per table, showing who can read and write it and how that was tested by hand.
-source: ["ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql"]
+source: ["ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql"]
 verified: 2026-12-16
-timestamp: 2026-12-16
+timestamp: 2026-12-18
 tags: [rls, supabase, security, checklist]
 ---
 # RLS checklist
@@ -15,12 +15,12 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 |---|---|---|---|---|
 | `profiles` | yes | A logged-in user reads only their own row. Guests read nothing. | Nobody from the app. Admin is set in the database. | Yes, all four checks below, by hand, 2026-12-10 |
 | `stores` | yes | Everyone, also Guests. | Nobody from the app. Rows are added by migrations. | Partly, see below |
-| `listings` | yes | Everyone, also Guests. | The scraper's secret key (insert, update). Admins add a Listing with `origin` = `submission` when they approve a price (ticket 14). Never deleted. | Partly, see below |
+| `listings` | yes | Everyone, also Guests. | The scraper's secret key (insert, update). Admins add a Listing with `origin` = `submission` when they approve a price (ticket 14). Admins change only `product_id`, through `resolve_match_review()` (ticket 13). Never deleted. | Partly, see below |
 | `prices` | yes | Everyone, also Guests. | The scraper's secret key (insert only). Admins add Prices with source `submission`, only through approving (ticket 14). Never changed or deleted. | Partly, see below |
 | `latest_prices` (view) | uses the reader's rules | Everyone, also Guests. | Not writable (it is a view). | Partly, see below |
 | `products` | yes | Everyone, also Guests. | Only the match command (secret key: insert, update). Never deleted. | Partly, see below |
-| `match_decisions` | yes | Only Admins (`private.is_admin()` reads `profiles.role`). | Only the match command for now (insert); Admins from the app in ticket 13. Never deleted. | Partly, see below |
-| `match_review_items` | yes | Only Admins. | Only the match command (insert, delete when the list is refreshed). | Partly, see below |
+| `match_decisions` | yes | Only Admins (`private.is_admin()` reads `profiles.role`). | The match command (insert). Admins insert, always in their own name (`decided_by`), through `resolve_match_review()` (ticket 13, runs with the Admin's own rights). Never changed or deleted. | Partly, see below |
+| `match_review_items` | yes | Only Admins. | The match command (insert, delete when the list is refreshed). Admins delete a pair when they decide it, through `resolve_match_review()` (ticket 13). | Partly, see below |
 | `shopping_lists` | yes | A logged-in user reads only their own lists. Guests and Admins read nobody else's. | The owner only: create, rename (`name` column only), delete. `user_id` is set from the login, never by the app. | Partly, see below |
 | `shopping_list_items` | yes | Only the owner of the list. | The owner of the list only: add, change `quantity`, remove. Deleted with their list. | Partly, see below |
 | `price_submissions` | yes | A User reads only their own submissions; Admins read all. Guests read nothing. | Users add only for themselves, status `pending`, date not in the future, and only when the Store has no scraped price for the Product. Only Admins approve or reject, through `review_submission()` (runs with the Admin's own rights). Nobody deletes from the app. | Partly, see below |
@@ -42,6 +42,8 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 3. Logged out, calling `set_listing_products` is refused. Done 2026-12-11.
 4. As a regular user, `match_review_items` returns 0 rows. Not yet tried by hand.
 5. As an Admin, `match_review_items` returns the review pairs (16 on 2026-12-11). Not yet tried by hand.
+6. Logged out or as a regular user, calling `resolve_match_review`, adding a `match_decisions` row, deleting a review item or changing a Listing's `product_id` is refused (ticket 13). Not yet tried by hand.
+7. As an Admin, Confirm saves a `same` decision in the Admin's name, removes the pair, and puts both Listings in one Product; Reject saves `not_same` and moves nothing. Deciding the same pair twice is refused (ticket 13). Not yet tried by hand.
 
 ## How to test `shopping_lists`, `shopping_list_items`
 1. Logged out, reading or adding to either table is refused. Done 2026-12-15 through the app's Supabase client in the browser ("permission denied" for reading both tables and adding a list).

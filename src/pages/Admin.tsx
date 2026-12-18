@@ -1,14 +1,17 @@
 // Admin area (ticket 14): review submitted prices. Only Admins get here
 // (RequireAdmin in App.tsx), and the database checks it again.
 //
-// Two tabs:
-// - Waiting: each pending submission next to the same Product's current
+// Three tabs:
+// - Prices to review: each pending submission next to the same Product's current
 //   prices at the other Stores, so a wrong number stands out. Approve adds
 //   the Price; Reject changes nothing public.
-// - History: every submission of every User and its status, newest first
+// - Price history: every submission of every User and its status, newest first
 //   (read only: decisions are never changed or deleted).
+// - Product matches (ticket 13): pairs of Listings the matcher was not sure about;
+//   see components/MatchReview.tsx.
 import { useEffect, useState } from 'react'
 import Button from '../components/Button'
+import MatchReview from '../components/MatchReview'
 import StatusBadge from '../components/StatusBadge'
 import { compareStores, type ListingPrice, type Store } from '../lib/compare'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
@@ -31,7 +34,7 @@ type Loaded = {
 }
 
 function Admin() {
-  const [tab, setTab] = useState<'waiting' | 'history'>('waiting')
+  const [tab, setTab] = useState<'waiting' | 'history' | 'matches'>('waiting')
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null) // the submission being decided
   const [errors, setErrors] = useState<Record<number, string>>({}) // per submission
@@ -94,13 +97,13 @@ function Admin() {
       <div>
         <h1 className="text-2xl sm:text-3xl">Admin area</h1>
         <p className="mt-1 text-sm text-muted">
-          Submitted prices wait here. Compare each one with the other stores, then approve or reject it.
+          Submitted prices and uncertain product matches wait here for an Admin’s decision.
         </p>
       </div>
 
-      {/* The two tabs. aria-pressed tells screen readers which one is open. */}
+      {/* The tabs. aria-pressed tells screen readers which one is open. */}
       <div className="flex gap-2 border-b border-line">
-        {(['waiting', 'history'] as const).map((name) => (
+        {(['waiting', 'history', 'matches'] as const).map((name) => (
           <button
             key={name}
             type="button"
@@ -108,19 +111,26 @@ function Admin() {
             aria-pressed={tab === name}
             className="-mb-px min-h-11 border-b-2 border-transparent px-3 font-semibold text-muted aria-pressed:border-navy aria-pressed:text-navy"
           >
-            {name === 'waiting' ? `Waiting${loaded && !loaded.failed ? ` (${loaded.submissions.length})` : ''}` : 'History'}
+            {name === 'waiting'
+              ? `Prices to review${loaded && !loaded.failed ? ` (${loaded.submissions.length})` : ''}`
+              : name === 'history'
+                ? 'Price history'
+                : 'Product matches'}
           </button>
         ))}
       </div>
 
-      {message && (
+      {/* Matches shows its own messages */}
+      {message && tab !== 'matches' && (
         <p role="status" className="border border-line bg-surface p-4">
           {message}
         </p>
       )}
 
-      {/* History is loaded each time the tab opens, so it shows the latest decisions */}
-      {tab === 'history' ? (
+      {/* History and Matches are loaded each time their tab opens, so they show the latest data */}
+      {tab === 'matches' ? (
+        <MatchReview />
+      ) : tab === 'history' ? (
         <SubmissionHistory />
       ) : !loaded ? (
         <p role="status" className="text-muted">
@@ -165,7 +175,7 @@ const FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: 'all', label: 'All' },
   { value: 'approved', label: 'Approved' },
   { value: 'rejected', label: 'Rejected' },
-  { value: 'pending', label: 'Waiting' },
+  { value: 'pending', label: 'Not reviewed yet' },
 ]
 
 // Every submission of every User, newest first, like "My submissions".
