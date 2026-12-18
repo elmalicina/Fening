@@ -13,7 +13,7 @@ Phase 1 (requirements) is approved. See [MVP requirements](../project/requiremen
 
 Next, with approval:
 - Ticket 15: commit, push and the pull request with the manual test checklist; a teammate approves it. Claude never merges. Create and link were tested by the user on 2026-12-18.
-- After ticket 15, agreed with the user: display-only category groups above the 14 categories (for example dairy, drinks) in search, on a new branch; the scraper, matching and database stay the same. Confirm the group list first.
+- Two-level categories are done on `feature/changing-scraper-categories` ([decision](../decisions/category-hierarchy.md)): the user commits and pushes, opens the pull request and a teammate approves it. The migration is already applied. Later, with approval: scrape the new subcategories (Sir first), one at a time, with the Store category ids looked up and a `npm run match -- --dry-run` before writing.
 - Ticket 15 checks not tried yet: a duplicate barcode is refused, and linking to a Product whose Store has a scraped price is refused ([RLS checklist](../process/rls-checklist.md)).
 - Ticket 13 known issue: a Product emptied by a merge stays, and shopping list items pointing to it are not moved.
 - **After ticket 14 is merged:** whoever runs `npm run match` next must `git pull` `main` first. Older copies of `scrapers/match.ts` also match Listings made by approvals and could move them to another Product.

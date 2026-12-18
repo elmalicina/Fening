@@ -21,3 +21,4 @@ Approved technical and team decisions, with the reason.
 - [Guest list lasts one session](guest-list-session.md): `sessionStorage`, deleted when the tab closes
 - [Price submissions and Admin review](price-submissions.md): Users submit, Admins approve in one database function; scraped prices win
 - [New Product submissions](new-product-submissions.md): Users submit a missing Product, Admins create it or link it to an existing one
+- [Two-level categories](category-hierarchy.md): main categories and subcategories shared by search, the form, the database and the scraper
