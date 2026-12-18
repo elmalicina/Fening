@@ -16,6 +16,6 @@ tags: [submissions, admin, products, barcode, rls, supabase, decision]
 - Barcodes: no Store shows them online, so they come only from Users, typed from the package. The form checks the length and the check digit with `scrapers/lib/barcode.ts` (the scraper's own check, imported by the app); the database checks only digits and length. Store article codes and store-internal codes (weighed food) are refused.
 - The Admin card lists up to five likely existing Products (`src/lib/likelyProducts.ts`): the same barcode first, then the most shared words of brand and name (diacritics folded), with a small bonus for the same size. Candidates are the Products of the same category plus any with the same barcode.
 - The Admin cannot edit what the User typed: a wrong submission is rejected. Linking does not copy the submitted barcode onto the existing Product.
-- The category list is written into the database check (the same ids as `src/lib/categories.ts`); a new category needs a new migration.
+- The category list is written into the database check (the same ids as `src/lib/categories.ts`); a new category needs a new migration (the list was widened to the two-level categories on 2026-12-18, see [two-level categories](category-hierarchy.md)).
 
 **Why:** the spec says nothing a User sends is public before an Admin approves it, and that approving a new Product either creates it or links it, so duplicates are avoided. Reusing the ticket 14 table and pattern kept the change small and the RLS rules in one place.
