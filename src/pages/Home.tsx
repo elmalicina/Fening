@@ -6,7 +6,7 @@ import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import NavIcon, { type NavIconName } from '../components/NavIcon'
 import { buttonClass } from '../lib/buttonClass'
-import { CATEGORIES, categoryName } from '../lib/categories'
+import { MAIN_CATEGORIES, categoryName } from '../lib/categories'
 import { findCurrentList, type NamedList } from '../lib/namedLists'
 import { getRecentSearch, recentSearchLink } from '../lib/recentSearch'
 import { supabase } from '../lib/supabase'
@@ -291,8 +291,8 @@ function CategoryTiles() {
           Search all products →
         </Link>
       </div>
-      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
-        {CATEGORIES.map(({ id, name }, index) => (
+      <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {MAIN_CATEGORIES.map(({ id, name }, index) => (
           <li
             key={id}
             className="animate-rise"
@@ -300,7 +300,7 @@ function CategoryTiles() {
             style={{ animationDelay: `${index * 30}ms` }}
           >
             <Link
-              to={`/search?category=${id}`}
+              to={`/search?group=${id}`}
               className="group flex min-h-20 flex-col justify-between rounded-card border border-line bg-surface p-4 transition hover:-translate-y-1 hover:border-blue"
             >
               <span className="font-heading text-lg font-semibold">{name}</span>

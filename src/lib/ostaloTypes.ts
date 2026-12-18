@@ -13,7 +13,6 @@ const RULES: [type: string, pattern: RegExp][] = [
   ['Bombone i žvake', /bombon|pastile|zvake/],
   ['Pahuljice i musli', /pahuljice|corn ?flakes|musli/],
   ['Keksi, kolači i peciva', /\bkeks\b|kolac|kroasan|pecivo|dvopek|hurmasica|brownie/],
-  ['Čokoladno i aromatizirano mlijeko', /cokoladno mlijeko|mlijeko cokoladno|^cok mlijeko|mlijeko sa ukusom/],
   ['Čokolada', /^(mlijecna )?cokolada/],
   ['Biljni napici', /biljni napitak|bio napitak|napitak (badem|od kokos|sojin|zobeni)|(bademovo|kokosovo|zobeno) mlijeko|mlijeko (zob|biljno)|prahu biljno/],
   ['Vrhnje i kondenzovano mlijeko', /vrhnje|kondenzovano/],
@@ -35,6 +34,9 @@ const RULES: [type: string, pattern: RegExp][] = [
 ]
 
 export const OTHER_TYPE = 'Razno' // no rule matched
+
+// Every type a product in "Ostalo" can get (used to check the category tree).
+export const OSTALO_TYPES = [...RULES.map(([type]) => type), OTHER_TYPE]
 
 export function ostaloType(foldedName: string): string {
   return RULES.find(([, pattern]) => pattern.test(foldedName))?.[0] ?? OTHER_TYPE

@@ -1,0 +1,53 @@
+// Tests for the two-level category tree (search page, forms). Run: npm test
+import assert from 'node:assert/strict'
+import { describe, it } from 'node:test'
+import {
+  CATEGORIES,
+  MAIN_CATEGORIES,
+  categoryName,
+  findSubcategory,
+  mainCategoryOf,
+  subcategoryOfCategory,
+} from './categories.ts'
+import { OSTALO_TYPES } from './ostaloTypes.ts'
+
+const subs = MAIN_CATEGORIES.flatMap((main) => main.subcategories)
+
+describe('category tree', () => {
+  it('has no subcategory id twice, and no category id twice', () => {
+    assert.equal(new Set(subs.map((sub) => sub.id)).size, subs.length)
+    assert.equal(new Set(MAIN_CATEGORIES.map((main) => main.id)).size, MAIN_CATEGORIES.length)
+    assert.equal(new Set(subs.map((sub) => sub.category)).size, subs.length)
+  })
+
+  it('has every type inside "Ostalo" exactly once, so no old product is unreachable', () => {
+    for (const type of OSTALO_TYPES) {
+      assert.equal(subs.filter((sub) => sub.legacyTypes.includes(type)).length, 1, type)
+    }
+    for (const sub of subs) {
+      for (const type of sub.legacyTypes) assert.ok(OSTALO_TYPES.includes(type), `${sub.id}: ${type}`)
+    }
+  })
+
+  it('has the standard supermarket subcategories, also those without products yet', () => {
+    assert.equal(mainCategoryOf('sir')?.id, 'mlijecni')
+    assert.equal(mainCategoryOf('kajmak')?.id, 'mlijecni')
+    assert.equal(mainCategoryOf('jaja')?.id, 'jaja') // eggs are a main category of their own
+    assert.equal(findSubcategory('jaja')?.name, 'Jaja')
+    assert.equal(mainCategoryOf('povrce')?.id, 'vocepovrce')
+  })
+
+  it('lists every saved category id once, and names them', () => {
+    assert.equal(CATEGORIES.length, subs.length)
+    assert.ok(CATEGORIES.some((category) => category.id === 'ostalo'))
+    assert.equal(categoryName('sir'), 'Sir')
+    assert.equal(categoryName('ostalo'), 'Ostalo')
+  })
+
+  it('finds a subcategory, and the subcategory of an old link', () => {
+    assert.equal(findSubcategory('sirce')?.legacyTypes[0], 'Ocat')
+    assert.equal(subcategoryOfCategory('riza')?.id, 'riza')
+    assert.equal(subcategoryOfCategory('ostalo'), undefined)
+    assert.equal(findSubcategory('nope'), undefined)
+  })
+})
