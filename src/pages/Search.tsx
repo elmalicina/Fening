@@ -34,6 +34,7 @@ import {
 } from '../lib/products'
 import { saveRecentSearch } from '../lib/recentSearch'
 import { useGuestList } from '../lib/useGuestList'
+import { useRole } from '../lib/useRole'
 import { useSession } from '../lib/useSession'
 
 // What search knows about a logged-in User's lists: all of them (for the
@@ -59,6 +60,7 @@ function Search() {
   const guestList = useGuestList()
   const session = useSession() // undefined = still checking, null = Guest
   const userId = session?.user.id
+  const isAdmin = useRole() === 'admin' // ticket 16: Admins set prices directly
 
   const [loadedLists, setLoadedLists] = useState<MyLists | null>(null)
   const [addingId, setAddingId] = useState<number | null>(null) // the Product being saved
@@ -397,14 +399,24 @@ function Search() {
                         >
                           Compare prices
                         </Link>
-                        {/* ticket 14: logged-in Users can report a price they saw */}
-                        {session && (
+                        {/* ticket 16: Admins set a price directly, without the queue */}
+                        {isAdmin ? (
                           <Link
-                            to={`/submit?product=${product.id}`}
+                            to={`/admin/price?product=${product.id}`}
                             className="text-center text-xs font-semibold text-blue hover:underline"
                           >
-                            Submit a price
+                            Set price
                           </Link>
+                        ) : (
+                          /* ticket 14: logged-in Users can report a price they saw */
+                          session && (
+                            <Link
+                              to={`/submit?product=${product.id}`}
+                              className="text-center text-xs font-semibold text-blue hover:underline"
+                            >
+                              Submit a price
+                            </Link>
+                          )
                         )}
                       </div>
                     </li>
