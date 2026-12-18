@@ -7,7 +7,7 @@ import { useEffect, useId, useState, type ReactNode, type SubmitEvent } from 're
 import { Link } from 'react-router'
 import Button from '../components/Button'
 import TextField from '../components/TextField'
-import { CATEGORIES } from '../lib/categories'
+import { MAIN_CATEGORIES } from '../lib/categories'
 import type { Store } from '../lib/compare'
 import { loadStores, localDate } from '../lib/prices'
 import { submitNewProduct } from '../lib/submissions'
@@ -193,10 +193,16 @@ function SubmitNewProduct() {
             error={errors.category}
           >
             <option value="">Choose a category</option>
-            {CATEGORIES.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
+            {/* every subcategory, grouped under its main category, also the ones
+                with no products yet; the saved value is the category id */}
+            {MAIN_CATEGORIES.map((main) => (
+              <optgroup key={main.id} label={main.name}>
+                {main.subcategories.map((sub) => (
+                  <option key={sub.id} value={sub.category}>
+                    {sub.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </SelectField>
 

@@ -1,7 +1,7 @@
 // Reading Products for search, category browsing and product details.
 // Only the products table is used here, so prices cannot show up, and
 // Listings that are not matched to a Product are never included.
-import { categoryName } from './categories'
+import { categoryName, type Subcategory } from './categories'
 import { OTHER_TYPE, ostaloType } from './ostaloTypes'
 import { supabase } from './supabase'
 
@@ -75,6 +75,19 @@ export async function productsInCategory(categoryId: string): Promise<Product[]>
       .order('id')
       .range(from, to),
   )
+}
+
+// The Products of one subcategory: the ones saved with its category, and the
+// older ones the scraper put into "Ostalo" that the word rules (ostaloTypes.ts)
+// place here. The word rules have no database query, so all of "Ostalo" is
+// read and the types are picked here.
+export async function productsInSubcategory(sub: Subcategory): Promise<Product[]> {
+  const own = sub.category === 'ostalo' ? [] : await productsInCategory(sub.category)
+  if (sub.legacyTypes.length === 0) return own
+  const leftovers = (await productsInCategory('ostalo')).filter((product) =>
+    sub.legacyTypes.includes(ostaloType(foldSearch(product.name))),
+  )
+  return [...own, ...leftovers]
 }
 
 // null = there is no Product with this id.

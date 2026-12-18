@@ -1,6 +1,8 @@
 // Search and category browsing, without prices. Works without logging in.
 // What is being looked for is kept in the address (/search?q=meggle or
-// /search?category=kafa), so the browser's Back button returns to the results.
+// /search?group=pica&sub=kafa), so the browser's Back button returns to the
+// results. Categories have two levels: a main category (group) and its
+// subcategory (sub). Old links like /search?category=kafa still work.
 //
 // "Add to list" puts the Product on the list the List page shows, and the
 // page stays on search so more products can be added:
@@ -13,7 +15,7 @@ import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import NavIcon from '../components/NavIcon'
 import ProductImage from '../components/ProductImage.tsx'
-import { CATEGORIES } from '../lib/categories'
+import { MAIN_CATEGORIES, findSubcategory, mainCategoryOf, subcategoryOfCategory } from '../lib/categories'
 import { setCurrentListId } from '../lib/currentList'
 import {
   addToCurrentList,
@@ -26,6 +28,7 @@ import {
   groupByComparisonGroup,
   productImage,
   productsInCategory,
+  productsInSubcategory,
   searchProducts,
   type Product,
 } from '../lib/products'
@@ -46,6 +49,10 @@ type MyLists = {
 function quantitiesOf(items: { productId: number; quantity: number }[]): Map<number, number> {
   return new Map(items.map((item) => [item.productId, item.quantity]))
 }
+
+// The look of a category chip; aria-pressed marks the chosen one
+const chipClass =
+  'min-h-10 border border-line bg-surface px-3 text-sm font-semibold transition-colors hover:border-navy aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-surface'
 
 function Search() {
   const [params, setParams] = useSearchParams()
@@ -139,11 +146,19 @@ function Search() {
   }
 
   const q = params.get('q') ?? ''
-  const category = params.get('category') ?? ''
+  // An old link (?category=kafa) is the same as choosing that subcategory.
+  // ?category=ostalo has no subcategory: it shows everything in "Ostalo".
+  const oldCategory = params.get('category') ?? ''
+  const chosenSub = findSubcategory(params.get('sub') ?? '') ?? subcategoryOfCategory(oldCategory)
+  const main =
+    (chosenSub && mainCategoryOf(chosenSub.id)) || MAIN_CATEGORIES.find((item) => item.id === params.get('group'))
+  // a main category with one subcategory (Jaja) has nothing to choose
+  const sub = chosenSub ?? (main?.subcategories.length === 1 ? main.subcategories[0] : undefined)
+  const wholeCategory = sub ? '' : oldCategory
 
   // The answer remembers which request it belongs to (requestKey), so an old
   // answer is never shown for a new search.
-  const requestKey = q || category ? `${q}|${category}` : ''
+  const requestKey = q ? `q:${q}` : sub ? `sub:${sub.id}` : wholeCategory ? `category:${wholeCategory}` : ''
   const [result, setResult] = useState<{
     requestKey: string
     products: Product[]
@@ -154,7 +169,11 @@ function Search() {
     if (!requestKey) return
     let cancelled = false // ignore the answer if the search changed meanwhile
 
-    const request = q ? searchProducts(q) : productsInCategory(category)
+    const request = q
+      ? searchProducts(q)
+      : sub
+        ? productsInSubcategory(sub)
+        : productsInCategory(wholeCategory)
     request.then(
       (products) => {
         if (!cancelled) setResult({ requestKey, products, failed: false })
@@ -167,13 +186,16 @@ function Search() {
     return () => {
       cancelled = true
     }
-  }, [requestKey, q, category])
+  }, [requestKey, q, sub, wholeCategory])
 
   // A logged-in User: remember this search for the home page ("Your latest search")
   useEffect(() => {
     if (!userId || !requestKey) return
-    saveRecentSearch(userId, q ? { kind: 'text', value: q } : { kind: 'category', value: category })
-  }, [userId, requestKey, q, category])
+    // "Your latest search" on the home page knows real categories only, so a
+    // type inside "Ostalo" is remembered as "Ostalo"
+    const categoryId = sub ? sub.category : wholeCategory
+    saveRecentSearch(userId, q ? { kind: 'text', value: q } : { kind: 'category', value: categoryId })
+  }, [userId, requestKey, q, sub, wholeCategory])
 
   const current = result?.requestKey === requestKey ? result : null
 
@@ -242,21 +264,52 @@ function Search() {
         </Button>
       </form>
 
-      <nav aria-label="Categories">
+      {/* Two levels: the main categories, and under the chosen one its
+          subcategories. The chosen chip of each level is highlighted. */}
+      <nav aria-label="Categories" className="flex flex-col gap-3">
         <ul className="flex flex-wrap gap-2">
-          {CATEGORIES.map(({ id, name }) => (
+          {MAIN_CATEGORIES.map(({ id, name }) => (
             <li key={id}>
               <button
                 type="button"
-                onClick={() => setParams({ category: id })}
-                aria-pressed={id === category}
-                className="min-h-10 border border-line bg-surface px-3 text-sm font-semibold transition-colors hover:border-navy aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-surface"
+                // clicking the chosen main category again goes back to all of them
+                onClick={() => setParams(id === main?.id ? {} : { group: id })}
+                aria-pressed={id === main?.id}
+                className={chipClass}
               >
                 {name}
               </button>
             </li>
           ))}
         </ul>
+        {main && (
+          <div className="flex flex-col gap-2 border-l-2 border-navy pl-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <button
+                type="button"
+                onClick={() => setParams({})}
+                className="min-h-10 text-sm font-semibold text-blue hover:underline"
+              >
+                ‹ All categories
+              </button>
+              <span className="font-heading font-semibold">{main.name}</span>
+            </div>
+            <ul className={`flex flex-wrap gap-2 ${main.subcategories.length > 1 ? '' : 'hidden'}`}>
+              {main.subcategories.map(({ id, name }) => (
+                <li key={id}>
+                  <button
+                    type="button"
+                    onClick={() => setParams({ group: main.id, sub: id })}
+                    aria-pressed={id === sub?.id}
+                    className={chipClass}
+                  >
+                    {name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </nav>
 
       {/* after an add by a logged-in User: which list it went to */}
@@ -267,7 +320,9 @@ function Search() {
       )}
 
       {!requestKey ? (
-        <p className="text-muted">Search for a product or brand, or pick a category.</p>
+        <p className="text-muted">
+          {main ? 'Pick a subcategory to see its products.' : 'Search for a product or brand, or pick a category.'}
+        </p>
       ) : !current ? (
         <p role="status" className="text-muted">
           Loading…
