@@ -9,16 +9,24 @@
 //   (read only: decisions are never changed or deleted).
 // - Product matches (ticket 13): pairs of Listings the matcher was not sure about;
 //   see components/MatchReview.tsx.
+//
+// A submitted new Product (ticket 15) shows in "Prices to review" with the
+// existing Products it may be the same as: the Admin links it to one of them,
+// creates a new Product, or rejects it.
 import { useEffect, useState } from 'react'
+import { categoryName } from '../lib/categories'
 import Button from '../components/Button'
 import MatchReview from '../components/MatchReview'
 import StatusBadge from '../components/StatusBadge'
 import { compareStores, type ListingPrice, type Store } from '../lib/compare'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
+import { rankLikelyProducts, type CandidateProduct } from '../lib/likelyProducts'
 import { priceWarning } from '../lib/review'
 import {
   loadAllSubmissions,
+  loadLinkCandidates,
   loadPendingSubmissions,
+  reviewNewProduct,
   reviewSubmission,
   type AdminSubmission,
   type PendingSubmission,
@@ -46,7 +54,8 @@ function Admin() {
     async function load() {
       const submissions = await loadPendingSubmissions()
       // The current prices of every Product in the queue, in one go
-      const productIds = [...new Set(submissions.map((s) => s.productId))]
+      // (a new Product has no id yet, so it has no prices to show)
+      const productIds = [...new Set(submissions.flatMap((s) => (s.productId === null ? [] : [s.productId])))]
       const [stores, prices] = await Promise.all([loadStores(), loadPrices(productIds)])
       return { submissions, stores, prices, failed: false }
     }
@@ -64,8 +73,36 @@ function Admin() {
     }
   }, [])
 
-  async function decide(submission: PendingSubmission, approve: boolean) {
-    setBusyId(submission.id) // disables both buttons, so it is decided only once
+  // An existing Product: approve or reject
+  function decide(submission: PendingSubmission, approve: boolean) {
+    return runDecision(
+      submission,
+      () => reviewSubmission(submission.id, approve),
+      approve
+        ? `Approved: ${submission.productName} at ${submission.storeName} now shows ${formatKM(submission.price)}.`
+        : `Rejected: ${submission.productName} at ${submission.storeName}. Nothing public changed.`,
+    )
+  }
+
+  // A new Product (ticket 15): link it to an existing one, create it, or reject it
+  function decideNew(submission: PendingSubmission, choice: NewProductChoice) {
+    if (choice.kind === 'reject') return decide(submission, false)
+    const linkTo = choice.kind === 'link' ? choice.product.id : null
+    return runDecision(
+      submission,
+      async () => {
+        await reviewNewProduct(submission.id, linkTo)
+      },
+      choice.kind === 'link'
+        ? `Linked to ${choice.product.name}: ${submission.storeName} now shows ${formatKM(submission.price)}.`
+        : `Created ${submission.productName}: ${submission.storeName} shows ${formatKM(submission.price)}.`,
+    )
+  }
+
+  // Runs one decision: the card's buttons are disabled meanwhile, and on
+  // success the submission leaves the queue.
+  async function runDecision(submission: PendingSubmission, work: () => Promise<void>, success: string) {
+    setBusyId(submission.id) // disables the buttons, so it is decided only once
     setMessage(null)
     setErrors((current) => {
       // clear this card's old error (a copy, so React sees the change)
@@ -74,16 +111,12 @@ function Admin() {
       return next
     })
     try {
-      await reviewSubmission(submission.id, approve)
+      await work()
       // Decided: take it off the queue
       setLoaded((current) =>
         current && { ...current, submissions: current.submissions.filter((s) => s.id !== submission.id) },
       )
-      setMessage(
-        approve
-          ? `Approved: ${submission.productName} at ${submission.storeName} now shows ${formatKM(submission.price)}.`
-          : `Rejected: ${submission.productName} at ${submission.storeName}. Nothing public changed.`,
-      )
+      setMessage(success)
     } catch (error) {
       // The database explains what went wrong (e.g. the Store got an online price)
       setErrors((current) => ({ ...current, [submission.id]: (error as Error).message }))
@@ -152,14 +185,23 @@ function Admin() {
           <ul className="flex flex-col gap-3">
             {loaded.submissions.map((submission) => (
               <li key={submission.id}>
-                <SubmissionCard
-                  submission={submission}
-                  stores={loaded.stores}
-                  prices={loaded.prices}
-                  busy={busyId === submission.id}
-                  error={errors[submission.id]}
-                  onDecide={(approve) => decide(submission, approve)}
-                />
+                {submission.newProduct ? (
+                  <NewProductCard
+                    submission={submission}
+                    busy={busyId === submission.id}
+                    error={errors[submission.id]}
+                    onDecide={(choice) => decideNew(submission, choice)}
+                  />
+                ) : (
+                  <SubmissionCard
+                    submission={submission}
+                    stores={loaded.stores}
+                    prices={loaded.prices}
+                    busy={busyId === submission.id}
+                    error={errors[submission.id]}
+                    onDecide={(approve) => decide(submission, approve)}
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -249,7 +291,9 @@ function SubmissionHistory() {
               <div className="min-w-0">
                 <p className="font-medium break-words">{submission.productName}</p>
                 <p className="text-sm text-muted">
-                  {[submission.productDetails, submission.storeName].filter(Boolean).join(' · ')}
+                  {[submission.productDetails, submission.storeName, submission.newProduct && 'new product']
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
                 <p className="text-xs text-muted">
                   Seen {formatDate(submission.seenOn)} · sent {formatDate(submission.createdAt.slice(0, 10))}
@@ -290,7 +334,7 @@ function SubmissionCard({
   // The same rules as the compare page (sales, cheapest Listing, outdated),
   // for this one Product at every other Store.
   const others = compareStores({
-    items: [{ productId: submission.productId, name: submission.productName, quantity: 1 }],
+    items: [{ productId: submission.productId ?? 0, name: submission.productName, quantity: 1 }], // always set here: new Products use NewProductCard
     prices,
     stores: stores.filter((store) => store.id !== submission.storeId),
     today: localDate(new Date()),
@@ -354,6 +398,118 @@ function SubmissionCard({
           {busy ? 'Saving…' : 'Approve'}
         </Button>
         <Button variant="secondary" type="button" onClick={() => onDecide(false)} disabled={busy}>
+          Reject
+        </Button>
+      </div>
+    </article>
+  )
+}
+
+type NewProductChoice =
+  | { kind: 'link'; product: CandidateProduct }
+  | { kind: 'create' }
+  | { kind: 'reject' }
+
+// A new Product someone submitted (ticket 15). The existing Products it may
+// be the same as are listed first: linking to one avoids a duplicate.
+function NewProductCard({
+  submission,
+  busy,
+  error,
+  onDecide,
+}: {
+  submission: PendingSubmission
+  busy: boolean
+  error: string | undefined
+  onDecide: (choice: NewProductChoice) => void
+}) {
+  const product = submission.newProduct! // this card is only used for new Products
+  const [likely, setLikely] = useState<{ products: CandidateProduct[]; failed: boolean } | null>(null)
+
+  useEffect(() => {
+    let cancelled = false // ignore the answer if the card is gone meanwhile
+    loadLinkCandidates(product).then(
+      (candidates) => {
+        if (!cancelled) setLikely({ products: rankLikelyProducts(product, candidates), failed: false })
+      },
+      () => {
+        if (!cancelled) setLikely({ products: [], failed: true })
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [product])
+
+  return (
+    <article className="flex flex-col gap-4 border border-line bg-surface p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold tracking-wide text-blue uppercase">New product</p>
+          <p className="font-heading text-lg font-semibold break-words">{product.name}</p>
+          <p className="text-sm text-muted">
+            {[product.brand, product.sizeLabel, categoryName(product.category)].join(' · ')}
+          </p>
+          <p className="text-sm text-muted">Barcode: {product.barcode ?? 'not given'}</p>
+          <p className="mt-1 text-sm">
+            <span className="font-semibold">{submission.storeName}</span> · seen {formatDate(submission.seenOn)} ·
+            sent {formatDate(submission.createdAt.slice(0, 10))}
+          </p>
+        </div>
+        <span className="font-price text-2xl font-semibold">{formatKM(submission.price)}</span>
+      </div>
+
+      <div>
+        <p className="text-sm font-medium">Is it one of these existing products?</p>
+        {!likely ? (
+          <p role="status" className="text-sm text-muted">
+            Looking for similar products…
+          </p>
+        ) : likely.failed ? (
+          <p role="alert" className="text-sm text-danger">
+            Couldn’t look for similar products. Try again later.
+          </p>
+        ) : likely.products.length === 0 ? (
+          <p className="text-sm text-muted">No similar product found.</p>
+        ) : (
+          <ul className="mt-1 divide-y divide-line border-t border-line text-sm">
+            {likely.products.map((candidate) => (
+              <li key={candidate.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="block font-medium break-words">{candidate.name}</span>
+                  <span className="block text-xs text-muted">
+                    {[candidate.brand, candidate.size_label].filter(Boolean).join(' · ')}
+                    {product.barcode && candidate.barcode === product.barcode && (
+                      <span className="ml-2 font-semibold text-blue">Same barcode</span>
+                    )}
+                  </span>
+                </span>
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick={() => onDecide({ kind: 'link', product: candidate })}
+                  disabled={busy}
+                  className="px-3 text-sm"
+                >
+                  Link to this
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
+
+      <div className="flex flex-wrap gap-3">
+        <Button type="button" onClick={() => onDecide({ kind: 'create' })} disabled={busy}>
+          {busy ? 'Saving…' : 'Create new product'}
+        </Button>
+        <Button variant="secondary" type="button" onClick={() => onDecide({ kind: 'reject' })} disabled={busy}>
           Reject
         </Button>
       </div>

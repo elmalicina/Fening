@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** done (waiting for the pull request)
+**Status:** done (pull request #9 merged)
 
 - [x] Real receipts are photographed (card numbers covered). Reduced from 10 receipts from three Stores, then from 3 Amko and Bingo receipts, to 2 receipts (Bingo, Konzum) by team decision because more were not available; Amko and other Stores are untested
 - [x] Each is read in the browser: Tesseract.js (Bosnian/Croatian data) first, then PaddleOCR, which was chosen

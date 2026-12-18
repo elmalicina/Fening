@@ -4,10 +4,10 @@
 
 **Blocked by:** 14 (Submit a price for an existing Product, plus Admin review)
 
-**Status:** ready-for-agent
+**Status:** done on branch `feature/submit-new-product` (tested on 2026-12-18; commit and pull request are up to the user)
 
-- [ ] The new-Product form requires Store, category, brand, name, size and unit, price and date; barcode is optional and checked for a valid check digit
-- [ ] The Admin sees likely existing Products to link to before creating a new one
-- [ ] Approve-as-new creates Product, Listing and Price; approve-as-link creates Listing and Price for the chosen Product
-- [ ] Reject changes no public data
+- [x] The new-Product form requires Store, category, brand, name, size and unit, price and date; barcode is optional and checked for a valid check digit
+- [x] The Admin sees likely existing Products to link to before creating a new one
+- [x] Approve-as-new creates Product, Listing and Price; approve-as-link creates Listing and Price for the chosen Product
+- [x] Reject changes no public data
 - [ ] Manual test checklist included in the pull request

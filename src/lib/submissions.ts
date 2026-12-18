@@ -5,6 +5,7 @@
 // The database checks every rule again (RLS in
 // supabase/migrations/20261216182959_create_price_submissions.sql), so the
 // checks on the screen are only there to explain problems early.
+import type { CandidateProduct } from './likelyProducts'
 import { supabase } from './supabase'
 
 export type SubmissionStatus = 'pending' | 'approved' | 'rejected'
@@ -12,7 +13,8 @@ export type SubmissionStatus = 'pending' | 'approved' | 'rejected'
 // One submission, as "My submissions" shows it.
 export type Submission = {
   id: number
-  productId: number
+  productId: number | null // null: a new Product that is not approved yet (ticket 15)
+  isNewProduct: boolean // the User submitted it as a new Product (ticket 15)
   productName: string
   storeName: string
   price: number
@@ -59,13 +61,42 @@ export async function submitPrice(submission: {
   if (error) throw new Error(error.message)
 }
 
+// Sends one submission for a Product that is not in Fening yet (ticket 15).
+// It waits for an Admin, who creates the Product or links it to an existing
+// one. The database fills in who sent it and the status (pending).
+export async function submitNewProduct(submission: {
+  storeId: string
+  category: string
+  brand: string
+  name: string
+  size: number
+  unit: string
+  barcode: string | null // already checked and without spaces, or null
+  price: number
+  seenOn: string
+}): Promise<void> {
+  const { error } = await supabase.from('price_submissions').insert({
+    store_id: submission.storeId,
+    new_category: submission.category,
+    new_brand: submission.brand.trim(),
+    new_name: submission.name.trim(),
+    new_size: submission.size,
+    new_unit: submission.unit,
+    new_barcode: submission.barcode,
+    price: submission.price,
+    seen_on: submission.seenOn,
+  })
+  if (error) throw new Error(error.message)
+}
+
 // The logged-in User's own submissions, newest first. RLS returns only
 // their own rows (an Admin would get everyone's, so we also filter by user).
 export async function loadMySubmissions(userId: string): Promise<Submission[]> {
   const { data, error } = await supabase
     .from('price_submissions')
     // products(name) and stores(name): the names come along in the same request
-    .select('id, product_id, price, seen_on, status, created_at, products(name), stores(name)')
+    // new_name: the name the User typed for a new Product (ticket 15)
+    .select('id, product_id, new_name, price, seen_on, status, created_at, products(name), stores(name)')
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) throw new Error(error.message)
@@ -75,7 +106,8 @@ export async function loadMySubmissions(userId: string): Promise<Submission[]> {
   // guesses a list, so we describe the real shape here.
   const rows = data as unknown as {
     id: number
-    product_id: number
+    product_id: number | null
+    new_name: string | null
     price: number | string
     seen_on: string
     status: SubmissionStatus
@@ -87,7 +119,10 @@ export async function loadMySubmissions(userId: string): Promise<Submission[]> {
   return rows.map((row) => ({
     id: row.id,
     productId: row.product_id,
-    productName: row.products?.name ?? 'Unknown product',
+    isNewProduct: row.new_name !== null,
+    // Approved: the real Product's name (it may be an existing Product the
+    // Admin linked to). Before that, a new Product shows the typed name.
+    productName: row.products?.name ?? row.new_name ?? 'Unknown product',
     storeName: row.stores?.name ?? 'Unknown store',
     price: Number(row.price), // numeric columns can arrive as text
     seenOn: row.seen_on,
@@ -101,7 +136,8 @@ export async function loadMySubmissions(userId: string): Promise<Submission[]> {
 // One submission as the Admin area shows it (queue and history).
 export type AdminSubmission = {
   id: number
-  productId: number
+  productId: number | null // null: a new Product that is not approved yet (ticket 15)
+  newProduct: NewProduct | null // what the User typed for a new Product; null for an existing one
   productName: string
   productDetails: string // brand · size, e.g. "Meggle · 1 l"
   storeId: string
@@ -118,14 +154,31 @@ export type AdminSubmission = {
 // The queue uses the same shape.
 export type PendingSubmission = AdminSubmission
 
+// A new Product as the User submitted it (ticket 15)
+export type NewProduct = {
+  name: string
+  brand: string
+  category: string
+  sizeLabel: string // e.g. "0.5 l", written the same way as the database does
+  barcode: string | null
+}
+
 const ADMIN_COLUMNS =
-  'id, product_id, store_id, price, seen_on, created_at, status, reviewed_at, user_id, reviewed_by, products(name, brand, size_label), stores(name)'
+  'id, product_id, store_id, price, seen_on, created_at, status, reviewed_at, user_id, reviewed_by, ' +
+  'new_name, new_brand, new_category, new_size, new_unit, new_barcode, ' +
+  'products(name, brand, size_label), stores(name)'
 
 // One Product and one Store per submission (see loadMySubmissions), so we
 // describe the real shape the library cannot guess.
 type AdminRow = {
   id: number
-  product_id: number
+  product_id: number | null
+  new_name: string | null
+  new_brand: string | null
+  new_category: string | null
+  new_size: number | string | null // numeric columns can arrive as text
+  new_unit: string | null
+  new_barcode: string | null
   store_id: string
   price: number | string
   seen_on: string
@@ -139,11 +192,26 @@ type AdminRow = {
 }
 
 function toAdminSubmission(row: AdminRow): AdminSubmission {
+  const newProduct: NewProduct | null =
+    row.new_name === null
+      ? null
+      : {
+          name: row.new_name,
+          brand: row.new_brand ?? '',
+          category: row.new_category ?? '',
+          // Number() drops extra zeros ("0.500" → 0.5), like trim_scale in the database
+          sizeLabel: `${Number(row.new_size)} ${row.new_unit}`,
+          barcode: row.new_barcode,
+        }
+  // Once a new Product is approved, the row points to the real Product, so
+  // its name is shown; before that, the name the User typed.
+  const product = row.products ?? (newProduct && { name: newProduct.name, brand: newProduct.brand, size_label: newProduct.sizeLabel })
   return {
     id: row.id,
     productId: row.product_id,
-    productName: row.products?.name ?? 'Unknown product',
-    productDetails: [row.products?.brand, row.products?.size_label].filter(Boolean).join(' · '),
+    newProduct,
+    productName: product?.name ?? 'Unknown product',
+    productDetails: [product?.brand, product?.size_label].filter(Boolean).join(' · '),
     storeId: row.store_id,
     storeName: row.stores?.name ?? row.store_id,
     price: Number(row.price), // numeric columns can arrive as text
@@ -186,4 +254,35 @@ export async function loadAllSubmissions(): Promise<AdminSubmission[]> {
 export async function reviewSubmission(id: number, approve: boolean): Promise<void> {
   const { error } = await supabase.rpc('review_submission', { submission_id: id, approve })
   if (error) throw new Error(error.message)
+}
+
+// Approve a new-Product submission (ticket 15):
+//   linkTo null:   create a new Product from what the User typed
+//   linkTo set:    use that existing Product instead (no duplicate)
+// Either way the Price is added, all in one database function. Rejecting a
+// new Product is done with reviewSubmission(id, false), like any submission.
+// Returns the id of the created or linked Product.
+export async function reviewNewProduct(id: number, linkTo: number | null): Promise<number> {
+  const { data, error } = await supabase.rpc('review_new_product', { submission_id: id, link_to: linkTo })
+  if (error) throw new Error(error.message)
+  return data as number
+}
+
+// Existing Products a new-Product submission may be the same as: every
+// Product in its category, plus any Product with the same barcode (it may
+// be filed under another category). likelyProducts.ts picks the best ones.
+export async function loadLinkCandidates(newProduct: NewProduct): Promise<CandidateProduct[]> {
+  const columns = 'id, name, brand, size_label, barcode'
+  const inCategory = await supabase.from('products').select(columns).eq('category', newProduct.category).limit(1000)
+  if (inCategory.error) throw new Error(inCategory.error.message)
+  const candidates: CandidateProduct[] = inCategory.data
+
+  if (newProduct.barcode) {
+    const sameBarcode = await supabase.from('products').select(columns).eq('barcode', newProduct.barcode)
+    if (sameBarcode.error) throw new Error(sameBarcode.error.message)
+    for (const product of sameBarcode.data) {
+      if (!candidates.some((c) => c.id === product.id)) candidates.push(product)
+    }
+  }
+  return candidates
 }

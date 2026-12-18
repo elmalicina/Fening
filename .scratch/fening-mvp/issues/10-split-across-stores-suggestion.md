@@ -4,7 +4,7 @@
 
 **Blocked by:** 09 (Compare a list across Stores)
 
-**Status:** ready-for-agent
+**Status:** done (pull request #16 merged)
 
 - [x] The price comparison module also returns the split suggestion (items per Store, total, saving)
 - [x] Items no Store sells are listed as unavailable, never counted as 0

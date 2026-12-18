@@ -4,7 +4,7 @@
 
 **Blocked by:** 11 (Named lists for Users)
 
-**Status:** done (tested by hand on 2026-12-17; commit and pull request from branch `feature/save-guest-list` are up to the user)
+**Status:** done (pull request #21 merged)
 
 - [x] The offer appears only when the temporary list has items
 - [x] Saving creates a named list with identical items and quantities

@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (Sign up, log in, log out, with roles), 05 (Matching into Supabase)
 
-**Status:** ready-for-agent
+**Status:** done (pull request #22 merged)
 
 - [ ] Only Admins can open the screen
 - [ ] Each pending pair shows both Listings' details and the score

@@ -2,8 +2,8 @@
 type: Process
 title: RLS checklist
 description: One row per table, showing who can read and write it and how that was tested by hand.
-source: ["ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql"]
-verified: 2026-12-16
+source: ["ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql"]
+verified: 2026-12-18
 timestamp: 2026-12-18
 tags: [rls, supabase, security, checklist]
 ---
@@ -18,12 +18,12 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 | `listings` | yes | Everyone, also Guests. | The scraper's secret key (insert, update). Admins add a Listing with `origin` = `submission` when they approve a price (ticket 14). Admins change only `product_id`, through `resolve_match_review()` (ticket 13). Never deleted. | Partly, see below |
 | `prices` | yes | Everyone, also Guests. | The scraper's secret key (insert only). Admins add Prices with source `submission`, only through approving (ticket 14). Never changed or deleted. | Partly, see below |
 | `latest_prices` (view) | uses the reader's rules | Everyone, also Guests. | Not writable (it is a view). | Partly, see below |
-| `products` | yes | Everyone, also Guests. | Only the match command (secret key: insert, update). Never deleted. | Partly, see below |
+| `products` | yes | Everyone, also Guests. | The match command (secret key: insert, update). Admins add a Product when they approve a new-Product submission, through `review_new_product()` (ticket 15). Never deleted. | Partly, see below |
 | `match_decisions` | yes | Only Admins (`private.is_admin()` reads `profiles.role`). | The match command (insert). Admins insert, always in their own name (`decided_by`), through `resolve_match_review()` (ticket 13, runs with the Admin's own rights). Never changed or deleted. | Partly, see below |
 | `match_review_items` | yes | Only Admins. | The match command (insert, delete when the list is refreshed). Admins delete a pair when they decide it, through `resolve_match_review()` (ticket 13). | Partly, see below |
 | `shopping_lists` | yes | A logged-in user reads only their own lists. Guests and Admins read nobody else's. | The owner only: create, rename (`name` column only), delete. `user_id` is set from the login, never by the app. | Partly, see below |
 | `shopping_list_items` | yes | Only the owner of the list. | The owner of the list only: add, change `quantity`, remove. Deleted with their list. | Partly, see below |
-| `price_submissions` | yes | A User reads only their own submissions; Admins read all. Guests read nothing. | Users add only for themselves, status `pending`, date not in the future, and only when the Store has no scraped price for the Product. Only Admins approve or reject, through `review_submission()` (runs with the Admin's own rights). Nobody deletes from the app. | Partly, see below |
+| `price_submissions` | yes | A User reads only their own submissions; Admins read all. Guests read nothing. | Users add only for themselves, status `pending`, date not in the future, and only when the Store has no scraped price for the Product. Only Admins approve or reject, through `review_submission()` (runs with the Admin's own rights). Users may also submit a new Product (ticket 15); only Admins approve it, through `review_new_product()` (create or link). Nobody deletes from the app. | Partly, see below |
 
 ## How to test `profiles`
 1. Logged out, reading `profiles` returns no rows or a permission error.
@@ -60,6 +60,14 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 6. Approving or rejecting the same submission twice is refused.
 
 All six were also checked on 2026-12-16 on PGlite with every migration (32 checks, throwaway test, not kept); 2 to 4 and 6 are not yet tried on the shared database.
+
+## How to test new-Product submissions (ticket 15)
+1. As a User, submitting a new Product (name, brand, category, size, unit, price, date) works; a submission with both a Product and new-Product values, or with a missing value, is refused. Done 2026-12-18 on the shared database: two submissions sent through the form (as an Admin, who has the same insert rule); as a regular User, both wrong submissions sent directly were refused by the check constraints.
+2. As a User, calling `review_new_product` or adding a Product directly is refused. Done 2026-12-18 as a regular User ("Only Admins can review submissions."; adding a Product broke the RLS policy). The User also read 0 submissions of other people.
+3. As an Admin, "create" adds a Product, a Listing with `origin` = `submission` and a Price with source `submission`, and the submission points to the new Product. Done 2026-12-18 by the user (Polimark mustard 300 g at Amko, 3.00 KM, with a barcode): one new Product, one Listing with `origin` = `submission`, one Price with source `submission`.
+4. As an Admin, "link" adds only the Listing (if the Store had none) and the Price for the chosen Product; it is refused if that Store has a scraped price for it. Linking done 2026-12-18 by the user (Dukat milk 0.5% 1 l at Konzum, 1.35 KM): a Konzum Listing and Price were added to the existing Product, no new Product. The refusal for a scraped price is not yet tried.
+5. Creating a Product with a barcode that another Product already has is refused. Not yet tried.
+6. Approving a new-Product submission with `review_submission` is refused; rejecting it changes no Product, Listing or Price. Rejecting done 2026-12-18 (two test submissions rejected in the Admin area; search finds no new Product). Approving through `review_submission` not yet tried.
 
 ## Known choices
 - Sign-up says when an email already has an account. This lets anyone check whether an email is registered (accepted for the MVP).
