@@ -6,6 +6,7 @@
 // `npm run match` never changes it, and the Product leaves this list.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import Button from './Button'
+import ZoomableImage from './ZoomableImage'
 import TextField from './TextField'
 import {
   PAGE_SIZE,
@@ -189,11 +190,14 @@ function ProductCard({
 
   return (
     <article className="flex flex-col gap-3 border border-line bg-surface p-4">
-      <div>
-        <p className="font-heading font-semibold break-words">{product.name}</p>
-        <p className="text-sm text-muted">
-          {[categoryName(product.category), product.sizeLabel].filter(Boolean).join(' · ')}
-        </p>
+      <div className="flex items-start gap-3">
+        <ZoomableImage url={product.imageUrl} name={product.name} />
+        <div className="min-w-0">
+          <p className="font-heading font-semibold break-words">{product.name}</p>
+          <p className="text-sm text-muted">
+            {[categoryName(product.category), product.sizeLabel].filter(Boolean).join(' · ')}
+          </p>
+        </div>
       </div>
 
       {suggestions.length > 0 && (

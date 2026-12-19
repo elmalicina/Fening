@@ -1,7 +1,7 @@
 // Tests for the brand suggestions in the Admin "Missing brands" tab (ticket 20). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { findBrand, suggestBrands, type Brand } from './brands.ts'
+import { checkNewSpelling, findBrand, suggestBrands, type Brand } from './brands.ts'
 
 const brand = (id: number, name: string, aliases: string[]): Brand => ({ id, name, aliases })
 const brands = [
@@ -46,5 +46,40 @@ describe('findBrand', () => {
   it('finds nothing for a new brand', () => {
     assert.equal(findBrand('Podravka', brands), undefined)
     assert.equal(findBrand('   ', brands), undefined)
+  })
+})
+
+describe('checkNewSpelling', () => {
+  const pomorze = brands[3]
+
+  it('accepts a new spelling and writes it the way names are compared', () => {
+    assert.deepEqual(checkNewSpelling('  Pomorzanka  Sir', pomorze, brands), { ok: true, spelling: 'pomorzanka sir' })
+    assert.deepEqual(checkNewSpelling('TEŠANJSKI', brands[2], brands), { ok: true, spelling: 'tesanjski' })
+  })
+
+  it('refuses an empty spelling, or one without letters or digits', () => {
+    assert.deepEqual(checkNewSpelling('   ', pomorze, brands), { ok: false, error: 'Type a spelling of at least 2 letters.' })
+    assert.deepEqual(checkNewSpelling('!!', pomorze, brands), { ok: false, error: 'Type a spelling of at least 2 letters.' })
+  })
+
+  it('refuses a spelling the brand already has, whatever the capitals', () => {
+    assert.deepEqual(checkNewSpelling('POMORZANKA', pomorze, brands), {
+      ok: false,
+      error: '“pomorzanka” is already a spelling of Pomorze.',
+    })
+    // the brand name itself counts too
+    assert.equal(checkNewSpelling('pomorze', pomorze, brands).ok, false)
+  })
+
+  it('refuses a spelling that belongs to another brand and names that brand', () => {
+    assert.deepEqual(checkNewSpelling('Dukatos', pomorze, brands), {
+      ok: false,
+      error: '“dukatos” already belongs to Dukat.',
+    })
+  })
+
+  it('refuses a spelling that is too long', () => {
+    const result = checkNewSpelling('a'.repeat(61), pomorze, brands)
+    assert.deepEqual(result, { ok: false, error: 'A spelling must be at most 60 characters.' })
   })
 })

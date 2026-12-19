@@ -16,9 +16,16 @@ export type BrandlessProduct = {
   name: string
   category: string
   sizeLabel: string | null
+  imageUrl: string | null // the first picture any of its Listings has
 }
 
-type BrandlessRow = { id: number; name: string; category: string; size_label: string | null }
+type BrandlessRow = {
+  id: number
+  name: string
+  category: string
+  size_label: string | null
+  listings: { image_url: string | null }[]
+}
 
 export async function loadBrands(): Promise<Brand[]> {
   const { data, error } = await supabase.from('brands').select('id, name, aliases').order('name')
@@ -36,7 +43,7 @@ export async function loadBrandlessProducts(
 ): Promise<{ rows: BrandlessProduct[]; total: number }> {
   let query = supabase
     .from('products')
-    .select('id, name, category, size_label', { count: 'exact' })
+    .select('id, name, category, size_label, listings(image_url)', { count: 'exact' })
     .is('brand', null)
     .eq('brand_source', 'auto')
   for (const word of foldSearch(filter).replace(/[%_*\\]/g, ' ').split(/\s+/).filter(Boolean)) {
@@ -50,6 +57,7 @@ export async function loadBrandlessProducts(
       name: row.name,
       category: row.category,
       sizeLabel: row.size_label,
+      imageUrl: row.listings.find((listing) => listing.image_url)?.image_url ?? null,
     })),
     total: count ?? 0,
   }
@@ -87,4 +95,25 @@ async function updateProduct(productId: number, values: { brand: string | null; 
   if (error) throw new Error(error.message)
   // Row Level Security does not give an error when it refuses: it changes 0 rows
   if (!data || data.length === 0) throw new Error('The brand was not saved. Are you logged in as an Admin?')
+}
+
+// About how many Products have this spelling in their name. It is only a
+// preview for the Admin, so it counts names that contain the letters (the
+// matcher compares whole words, so the real number can be a little lower).
+export async function countProductsWithSpelling(spelling: string): Promise<number> {
+  const safe = spelling.replace(/[%_*\\]/g, ' ').trim()
+  const { count, error } = await supabase
+    .from('products')
+    .select('id', { count: 'exact', head: true })
+    .ilike('search_text', `%${safe}%`)
+  if (error) throw new Error(error.message)
+  return count ?? 0
+}
+
+// Saves the full list of spellings of a brand. The next `npm run match` uses it.
+export async function saveSpellings(brandId: number, aliases: string[]): Promise<void> {
+  const { data, error } = await supabase.from('brands').update({ aliases }).eq('id', brandId).select('id')
+  if (error) throw new Error(error.message)
+  // Row Level Security does not give an error when it refuses: it changes 0 rows
+  if (!data || data.length === 0) throw new Error('The spelling was not saved. Are you logged in as an Admin?')
 }

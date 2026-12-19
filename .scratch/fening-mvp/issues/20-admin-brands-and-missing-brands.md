@@ -4,16 +4,16 @@
 
 **Blocked by:** 03 (Sign up, log in, log out, with roles), 05 (Matching into Supabase)
 
-**Status:** needs-triage
+**Status:** done (parts 1 and 2 merged, #28 and #29; part 3 on `feature/brand-spellings`)
 
-- [ ] A `brands` table holds every brand and its spellings, filled once from `brands.ts`
-- [ ] The matcher reads brands from the table and gives the same results as before
-- [ ] Only Admins can open the "Missing brands" tab, add brands or add spellings
-- [ ] Each Product without a brand appears in the tab until it gets a brand or is marked "no brand, on purpose"
-- [ ] The Admin picks a brand with suggestions and can add a new one if it's missing
-- [ ] A brand set by an Admin survives the next `npm run match`
-- [ ] Adding a spelling gives the brand to every matching product on the next match run
-- [ ] Explicit grants, RLS, and a row in `bundle/process/rls-checklist.md` for the new table
-- [ ] Manual test checklist included in the pull request
+- [x] A `brands` table holds every brand and its spellings, filled once from `brands.ts`
+- [x] The matcher reads brands from the table and gives the same results as before
+- [x] Only Admins can open the "Missing brands" tab, add brands or add spellings
+- [x] Each Product without a brand appears in the tab until it gets a brand or is marked "no brand, on purpose"
+- [x] The Admin picks a brand with suggestions and can add a new one if it's missing
+- [x] A brand set by an Admin survives the next `npm run match`
+- [x] Adding a spelling gives the brand to every matching product on the next match run
+- [x] Explicit grants, RLS, and a row in `bundle/process/rls-checklist.md` for the new table
+- [x] Manual test checklist included in the pull request
 
 Not blocked by ticket 13. Large: split it when building, for example (1) `brands` table and matcher reading it, (2) "Missing brands" tab, (3) adding spellings.
