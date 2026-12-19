@@ -1,6 +1,6 @@
 // Product name normalization: turns "MLIJEKO Dukat 3,8%mm 1l" into comparable pieces.
 
-import { BRANDS } from './brands.ts';
+import { BRANDS, type Brand } from './brands.ts';
 
 /** č/ć -> c, š -> s, ž -> z, đ -> dj (stores mix both spellings). */
 export function foldDiacritics(s: string): string {
@@ -34,11 +34,15 @@ const SIZE_PATTERNS = [
 // Filler words that say nothing about which product it is.
 const STOPWORDS = new Set(['m', 'mm', 'x', 'i', 's', 'sa', 'kom', 'komad', 'pak', 'kg']);
 
-/** Find a known brand in the name. Longest alias wins ("moja kravica" before "kravica"). */
-export function detectBrand(name: string): { name: string; alias: string } | null {
+/**
+ * Find a known brand in the name. Longest alias wins ("moja kravica" before "kravica").
+ * `brands` is the list to look in: `npm run match` passes the `brands` table, the
+ * local commands use the built-in list in brands.ts.
+ */
+export function detectBrand(name: string, brands: Brand[] = BRANDS): { name: string; alias: string } | null {
   const text = ` ${normalizeText(name)} `;
   let best: { name: string; alias: string } | null = null;
-  for (const brand of BRANDS) {
+  for (const brand of brands) {
     for (const alias of brand.aliases) {
       if (text.includes(` ${alias} `) && (!best || alias.length > best.alias.length)) best = { name: brand.name, alias };
     }
