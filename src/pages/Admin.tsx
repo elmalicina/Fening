@@ -1,7 +1,7 @@
 // Admin area (ticket 14): review submitted prices. Only Admins get here
 // (RequireAdmin in App.tsx), and the database checks it again.
 //
-// Three tabs:
+// Four tabs:
 // - Prices to review: each pending submission next to the same Product's current
 //   prices at the other Stores, so a wrong number stands out. Approve adds
 //   the Price; Reject changes nothing public.
@@ -9,6 +9,7 @@
 //   (read only: decisions are never changed or deleted).
 // - Product matches (ticket 13): pairs of Listings the matcher was not sure about;
 //   see components/MatchReview.tsx.
+// - Missing brands (ticket 20): Products without a brand; see components/MissingBrands.tsx.
 //
 // A submitted new Product (ticket 15) shows in "Prices to review" with the
 // existing Products it may be the same as: the Admin links it to one of them,
@@ -17,6 +18,7 @@ import { useEffect, useState } from 'react'
 import { categoryName } from '../lib/categories'
 import Button from '../components/Button'
 import MatchReview from '../components/MatchReview'
+import MissingBrands from '../components/MissingBrands'
 import StatusBadge from '../components/StatusBadge'
 import { compareStores, type ListingPrice, type Store } from '../lib/compare'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
@@ -42,7 +44,7 @@ type Loaded = {
 }
 
 function Admin() {
-  const [tab, setTab] = useState<'waiting' | 'history' | 'matches'>('waiting')
+  const [tab, setTab] = useState<'waiting' | 'history' | 'matches' | 'brands'>('waiting')
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null) // the submission being decided
   const [errors, setErrors] = useState<Record<number, string>>({}) // per submission
@@ -136,7 +138,7 @@ function Admin() {
 
       {/* The tabs. aria-pressed tells screen readers which one is open. */}
       <div className="flex gap-2 border-b border-line">
-        {(['waiting', 'history', 'matches'] as const).map((name) => (
+        {(['waiting', 'history', 'matches', 'brands'] as const).map((name) => (
           <button
             key={name}
             type="button"
@@ -148,20 +150,24 @@ function Admin() {
               ? `Prices to review${loaded && !loaded.failed ? ` (${loaded.submissions.length})` : ''}`
               : name === 'history'
                 ? 'Price history'
-                : 'Product matches'}
+                : name === 'matches'
+                  ? 'Product matches'
+                  : 'Missing brands'}
           </button>
         ))}
       </div>
 
-      {/* Matches shows its own messages */}
-      {message && tab !== 'matches' && (
+      {/* Matches and Missing brands show their own messages */}
+      {message && tab !== 'matches' && tab !== 'brands' && (
         <p role="status" className="border border-line bg-surface p-4">
           {message}
         </p>
       )}
 
       {/* History and Matches are loaded each time their tab opens, so they show the latest data */}
-      {tab === 'matches' ? (
+      {tab === 'brands' ? (
+        <MissingBrands />
+      ) : tab === 'matches' ? (
         <MatchReview />
       ) : tab === 'history' ? (
         <SubmissionHistory />

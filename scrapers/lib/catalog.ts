@@ -13,7 +13,7 @@ import { checkBarcode } from './barcode.ts';
 import { readJson, writeJson } from './io.ts';
 import { EMPTY_MAPPINGS, matchListings, type ConfirmedMappings, type MatchListing, type MatchMethod, type ReviewItem } from './matching.ts';
 import type { Brand } from './brands.ts';
-import { detectBrand, nameTokens } from './normalize.ts';
+import { detectBrand, nameTokens, normalizeText } from './normalize.ts';
 import { parseSize, sizeKey, type PackageSize } from './size.ts';
 
 export const CATALOG_SCHEMA_VERSION = 1;
@@ -89,6 +89,11 @@ export interface BuildInput {
   thresholds?: MatchThresholds;
   /** Known brands. Default: the built-in list in brands.ts; `npm run match` passes the `brands` table. */
   brands?: Brand[];
+  /**
+   * Brands an Admin chose (ticket 20), by listing id ("store:id"). A name is that brand;
+   * null is "no brand, on purpose". These win over what the name says.
+   */
+  brandOverrides?: Record<string, string | null>;
   generatedAt: string;
 }
 
@@ -150,7 +155,13 @@ export function buildCatalog(input: BuildInput): BuildOutput {
         }
       }
 
-      const brand = detectBrand(r.name, input.brands);
+      const forced = input.brandOverrides?.[id];
+      const brand =
+        forced === undefined
+          ? detectBrand(r.name, input.brands)
+          : forced === null
+            ? null
+            : { name: forced, alias: normalizeText(forced) };
       listings.push({
         id,
         store,

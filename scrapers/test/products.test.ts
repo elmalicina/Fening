@@ -4,6 +4,7 @@ import { buildCatalog } from '../lib/catalog.ts';
 import {
   assignProductIds,
   decisionsToMappings,
+  keepAdminBrands,
   listingChanges,
   mappingsToDecisions,
   pairKey,
@@ -194,5 +195,62 @@ describe('brands given to the matcher', () => {
   it('uses the built-in list when it gets none', () => {
     const agragold = { amko: [raw('amko', '1', 'Šećer sitni Agragold 1 kg')] };
     assert.equal(buildCatalog({ raw: agragold, stores, generatedAt: '' }).catalog.products[0].brand, 'Agragold');
+  });
+});
+
+describe('brands chosen by an Admin', () => {
+  const one = { amko: [raw('amko', '1', 'Šećer sitni Agragold 1 kg')] };
+  const brandOf = (brandOverrides: Record<string, string | null>) =>
+    buildCatalog({ raw: one, stores, brandOverrides, generatedAt: '' }).catalog.products[0].brand;
+
+  it('a chosen brand replaces what the name says', () => {
+    assert.equal(brandOf({ 'amko:1': 'Pomorze' }), 'Pomorze');
+  });
+
+  it('"no brand, on purpose" stays without a brand even when the name has a known one', () => {
+    assert.equal(brandOf({ 'amko:1': null }), null);
+  });
+
+  it('other listings still get the brand from their name', () => {
+    assert.equal(brandOf({ 'amko:99': 'Pomorze' }), 'Agragold');
+  });
+
+  it('a chosen brand lets two stores match, as a known brand does', () => {
+    const raw2 = {
+      amko: [raw('amko', '1', 'Šećer sitni Pomorze 5kg')],
+      tropic: [raw('tropic', '2', 'Secer sitni 5 kg')],
+    };
+    const products = (brandOverrides: Record<string, string>) =>
+      buildCatalog({ raw: raw2, stores, brands: [], brandOverrides, generatedAt: '' }).catalog.products.length;
+    assert.equal(products({}), 2); // the second name has no brand: not matched automatically
+    assert.equal(products({ 'amko:1': 'Pomorze', 'tropic:2': 'Pomorze' }), 1);
+  });
+});
+
+describe('a brand chosen by an Admin survives the next match run', () => {
+  const groups = [group('g1', [1]), group('g2', [2])].map((g) => ({ ...g, data: { ...g.data, brand: 'Detected' } }));
+  const assigned = new Map<string, number | null>([['g1', 10], ['g2', null]]);
+
+  it('keeps the stored brand of a product an Admin set', () => {
+    const stored = new Map([[10, { brand: 'Pomorze', brand_source: 'admin' }]]);
+    assert.equal(keepAdminBrands(groups, assigned, stored)[0].data.brand, 'Pomorze');
+  });
+
+  it('keeps "no brand, on purpose" (a stored null)', () => {
+    const stored = new Map([[10, { brand: null, brand_source: 'none' }]]);
+    assert.equal(keepAdminBrands(groups, assigned, stored)[0].data.brand, null);
+  });
+
+  it('lets the matcher set the brand of an ordinary product, and of a new one', () => {
+    const stored = new Map([[10, { brand: 'Old', brand_source: 'auto' }]]);
+    const result = keepAdminBrands(groups, assigned, stored);
+    assert.equal(result[0].data.brand, 'Detected');
+    assert.equal(result[1].data.brand, 'Detected');
+  });
+
+  it('does not change the groups it is given', () => {
+    const stored = new Map([[10, { brand: 'Pomorze', brand_source: 'admin' }]]);
+    keepAdminBrands(groups, assigned, stored);
+    assert.equal(groups[0].data.brand, 'Detected');
   });
 });

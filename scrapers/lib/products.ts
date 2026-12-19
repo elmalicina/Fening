@@ -112,6 +112,29 @@ export function listingChanges(
   return changes;
 }
 
+/** What the matcher needs to know about a stored product's brand (ticket 20). */
+export interface StoredBrand {
+  brand: string | null;
+  /** 'auto' = found by the matcher, 'admin' = chosen by an Admin, 'none' = "no brand, on purpose". */
+  brand_source: string;
+}
+
+/**
+ * A brand an Admin chose (or "no brand, on purpose") is never replaced by what the
+ * matcher finds in the name: the group takes the stored brand. Returns new groups.
+ */
+export function keepAdminBrands(
+  groups: ProductGroup[],
+  assigned: Map<string, number | null>,
+  stored: Map<number, StoredBrand>,
+): ProductGroup[] {
+  return groups.map((g) => {
+    const id = assigned.get(g.key);
+    const kept = id == null ? undefined : stored.get(id);
+    return kept && kept.brand_source !== 'auto' ? { ...g, data: { ...g.data, brand: kept.brand } } : g;
+  });
+}
+
 /** True when a stored product's fields differ from what the matcher computed now. */
 export function productDataChanged(stored: ProductData, next: ProductData): boolean {
   return (
