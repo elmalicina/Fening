@@ -14,6 +14,7 @@
 import { parseArgs } from 'node:util';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MAPPINGS_FILE } from './config.ts';
+import { brandsFromRows, type BrandRow } from './lib/brandRows.ts';
 import { buildCatalog, readMappings } from './lib/catalog.ts';
 import { readAll, secretClient } from './lib/db.ts';
 import { chunk } from './lib/ingest.ts';
@@ -112,6 +113,16 @@ async function main() {
   const decided = new Set(decisions.map((d) => pairKey(d.listing_a, d.listing_b)));
   console.log(`  ${decisions.length} match decisions read`);
 
+  // 3b. The known brands come from the `brands` table (ticket 20), so Admins can add
+  //     them. An empty list would remove the brand of every product, so stop instead.
+  const brands = brandsFromRows(
+    await readAll<BrandRow>('brands', (from, to) => db.from('brands').select('name, aliases').order('id').range(from, to)).catch(
+      (e: Error) => fail(`${e.message}. Has the migration *_add_brands_table.sql been applied?`),
+    ),
+  );
+  if (brands.length === 0) fail('the brands table is empty; the matcher would remove every brand.');
+  console.log(`  ${brands.length} brands read`);
+
   // 4. Run the existing matcher (the same code as `npm run scrape:build`).
   const raw: Record<string, RawProduct[]> = {};
   for (const l of listings) {
@@ -134,6 +145,7 @@ async function main() {
     raw,
     stores,
     mappings: decisionsToMappings(decisions, keyOf),
+    brands,
     generatedAt: new Date().toISOString(),
   });
   if (warnings.length) console.warn(`  ! ${warnings.length} matcher warning(s), first: ${warnings[0]}`);

@@ -24,6 +24,12 @@ describe('product name normalization', () => {
     assert.equal(detectBrand('Hljeb planinski'), null);
   });
 
+  it('uses the list of brands it is given instead of the built-in one', () => {
+    const brands = [{ name: 'Pomorze', aliases: ['pomorze', 'pomorzanka'] }];
+    assert.equal(detectBrand('Gouda Pomorzanka 200 g', brands)?.name, 'Pomorze');
+    assert.equal(detectBrand('Mlijeko Meggle 1l', brands), null); // Meggle is only in the built-in list
+  });
+
   it('extracts the same words whatever the word order, size or brand position', () => {
     const a = nameTokens('Tjestenina Fusilli 98 400 g Filiz', 'filiz');
     const b = nameTokens('Tjestenina Filiz 98 Fusilli 400 g', 'filiz');

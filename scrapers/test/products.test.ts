@@ -177,3 +177,22 @@ describe('listings the matcher reads (ticket 14)', () => {
     );
   });
 });
+
+describe('brands given to the matcher', () => {
+  const one = { amko: [raw('amko', '1', 'Šećer sitni Pomorze 1 kg')] };
+  const brandOf = (brands?: { name: string; aliases: string[] }[]) =>
+    buildCatalog({ raw: one, stores, brands, generatedAt: '' }).catalog.products[0].brand;
+
+  it('uses the list it gets (the brands table) instead of the built-in one', () => {
+    assert.equal(brandOf([{ name: 'Pomorze', aliases: ['pomorze'] }]), 'Pomorze');
+  });
+
+  it('knows no brand that is not in that list', () => {
+    assert.equal(brandOf([{ name: 'Agragold', aliases: ['agragold'] }]), null);
+  });
+
+  it('uses the built-in list when it gets none', () => {
+    const agragold = { amko: [raw('amko', '1', 'Šećer sitni Agragold 1 kg')] };
+    assert.equal(buildCatalog({ raw: agragold, stores, generatedAt: '' }).catalog.products[0].brand, 'Agragold');
+  });
+});

@@ -2,9 +2,9 @@
 type: Process
 title: RLS checklist
 description: One row per table, showing who can read and write it and how that was tested by hand.
-source: ["ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql", "ticket 16", "supabase/migrations/20261218190000_admin_price_entry.sql"]
-verified: 2026-12-18
-timestamp: 2026-12-18
+source: ["ticket 20", "supabase/migrations/20261219144303_add_brands_table.sql", "ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql", "ticket 16", "supabase/migrations/20261218190000_admin_price_entry.sql"]
+verified: 2026-12-19
+timestamp: 2026-12-19
 tags: [rls, supabase, security, checklist]
 ---
 # RLS checklist
@@ -24,6 +24,7 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 | `shopping_lists` | yes | A logged-in user reads only their own lists. Guests and Admins read nobody else's. | The owner only: create, rename (`name` column only), delete. `user_id` is set from the login, never by the app. | Partly, see below |
 | `shopping_list_items` | yes | Only the owner of the list. | The owner of the list only: add, change `quantity`, remove. Deleted with their list. | Partly, see below |
 | `price_submissions` | yes | A User reads only their own submissions; Admins read all. Guests read nothing. | Users add only for themselves, status `pending`, date not in the future, and only when the Store has no scraped price for the Product. Only Admins approve or reject, through `review_submission()` (runs with the Admin's own rights). Users may also submit a new Product (ticket 15); only Admins approve it, through `review_new_product()` (create or link). Nobody deletes from the app. | Partly, see below |
+| `brands` | yes | Only Admins. The match command (secret key) reads it too. | Admins add a brand and change its `aliases` (spellings) only (ticket 20). The name cannot be changed and nothing is deleted. The first rows come from the migration. | No, see below |
 
 ## How to test `profiles`
 1. Logged out, reading `profiles` returns no rows or a permission error.
@@ -68,6 +69,13 @@ All six were also checked on 2026-12-16 on PGlite with every migration (32 check
 4. As an Admin, "link" adds only the Listing (if the Store had none) and the Price for the chosen Product; it is refused if that Store has a scraped price for it. Linking done 2026-12-18 by the user (Dukat milk 0.5% 1 l at Konzum, 1.35 KM): a Konzum Listing and Price were added to the existing Product, no new Product. The refusal for a scraped price is not yet tried.
 5. Creating a Product with a barcode that another Product already has is refused. Not yet tried.
 6. Approving a new-Product submission with `review_submission` is refused; rejecting it changes no Product, Listing or Price. Rejecting done 2026-12-18 (two test submissions rejected in the Admin area; search finds no new Product). Approving through `review_submission` not yet tried.
+
+## How to test brands (ticket 20)
+1. As a Guest or a regular User, reading `brands` returns no rows (or a permission error), and adding or changing a brand is refused.
+2. As an Admin, reading `brands` returns the 72 brands; adding a new brand works; adding a brand with the same name in other letters is refused; changing `aliases` works; changing `name` is refused; deleting is refused.
+3. `npm run match -- --dry-run` reads the brands and shows 0 products updated (the list is the same as before the table existed).
+
+Not yet tried by hand. Parts 2 and 3 of the ticket (the Admin screens) are not built yet.
 
 ## Known choices
 - Sign-up says when an email already has an account. This lets anyone check whether an email is registered (accepted for the MVP).

@@ -12,6 +12,7 @@ import type { RawProduct } from '../stores/types.ts';
 import { checkBarcode } from './barcode.ts';
 import { readJson, writeJson } from './io.ts';
 import { EMPTY_MAPPINGS, matchListings, type ConfirmedMappings, type MatchListing, type MatchMethod, type ReviewItem } from './matching.ts';
+import type { Brand } from './brands.ts';
 import { detectBrand, nameTokens } from './normalize.ts';
 import { parseSize, sizeKey, type PackageSize } from './size.ts';
 
@@ -86,6 +87,8 @@ export interface BuildInput {
   stores: Record<string, { name: string; url: string }>;
   mappings?: ConfirmedMappings;
   thresholds?: MatchThresholds;
+  /** Known brands. Default: the built-in list in brands.ts; `npm run match` passes the `brands` table. */
+  brands?: Brand[];
   generatedAt: string;
 }
 
@@ -147,7 +150,7 @@ export function buildCatalog(input: BuildInput): BuildOutput {
         }
       }
 
-      const brand = detectBrand(r.name);
+      const brand = detectBrand(r.name, input.brands);
       listings.push({
         id,
         store,
