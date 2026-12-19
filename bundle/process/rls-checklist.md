@@ -18,7 +18,7 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 | `listings` | yes | Everyone, also Guests. | The scraper's secret key (insert, update). Admins add a Listing with `origin` = `submission` when they approve a price (ticket 14), or `origin` = `admin` through `admin_set_price()` (ticket 16). Admins change only `product_id`, through `resolve_match_review()` (ticket 13). Never deleted. | Partly, see below |
 | `prices` | yes | Everyone, also Guests. | The scraper's secret key (insert only). Admins add Prices with source `submission`, only through approving (ticket 14), and source `admin` through `admin_set_price()` (ticket 16). Never changed or deleted. | Partly, see below |
 | `latest_prices` (view) | uses the reader's rules | Everyone, also Guests. | Not writable (it is a view). | Partly, see below |
-| `products` | yes | Everyone, also Guests. | The match command (secret key: insert, update). Admins add a Product when they approve a new-Product submission, through `review_new_product()` (ticket 15). Never deleted. | Partly, see below |
+| `products` | yes | Everyone, also Guests. | The match command (secret key: insert, update). Admins add a Product when they approve a new-Product submission, through `review_new_product()` (ticket 15). Admins change only `brand` and `brand_source` (the "Missing brands" tab, ticket 20). Never deleted. | Partly, see below |
 | `match_decisions` | yes | Only Admins (`private.is_admin()` reads `profiles.role`). | The match command (insert). Admins insert, always in their own name (`decided_by`), through `resolve_match_review()` (ticket 13, runs with the Admin's own rights). Never changed or deleted. | Partly, see below |
 | `match_review_items` | yes | Only Admins. | The match command (insert, delete when the list is refreshed). Admins delete a pair when they decide it, through `resolve_match_review()` (ticket 13). | Partly, see below |
 | `shopping_lists` | yes | A logged-in user reads only their own lists. Guests and Admins read nobody else's. | The owner only: create, rename (`name` column only), delete. `user_id` is set from the login, never by the app. | Partly, see below |
@@ -75,7 +75,11 @@ All six were also checked on 2026-12-16 on PGlite with every migration (32 check
 2. As an Admin, reading `brands` returns the 72 brands; adding a new brand works; adding a brand with the same name in other letters is refused; changing `aliases` works; changing `name` is refused; deleting is refused.
 3. `npm run match -- --dry-run` reads the brands and shows 0 products updated (the list is the same as before the table existed).
 
-Not yet tried by hand. Parts 2 and 3 of the ticket (the Admin screens) are not built yet.
+4. As a Guest or regular User, updating a Product's `brand` or `brand_source` changes 0 rows (RLS says nothing, the row just stays the same).
+5. As an Admin, setting a brand (`brand_source` = `admin`) or "no brand, on purpose" (`none`, brand empty) works. A brand set with `brand_source` = `none`, or `admin` with an empty brand, is refused. Changing any other column of a Product (for example `name`) is refused.
+6. After `npm run match`, a Product with `brand_source` `admin` or `none` still has the Admin's choice, and ordinary Products are updated as before.
+
+Not yet tried by hand. Part 3 of the ticket (adding spellings in the Admin area) is not built yet.
 
 ## Known choices
 - Sign-up says when an email already has an account. This lets anyone check whether an email is registered (accepted for the MVP).

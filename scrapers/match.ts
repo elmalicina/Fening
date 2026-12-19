@@ -21,6 +21,7 @@ import { chunk } from './lib/ingest.ts';
 import {
   assignProductIds,
   decisionsToMappings,
+  keepAdminBrands,
   listingChanges,
   listingKey,
   mappingsToDecisions,
@@ -33,6 +34,7 @@ import {
   type ProductData,
   type ProductGroup,
   type ReviewRow,
+  type StoredBrand,
 } from './lib/products.ts';
 import type { RawProduct } from './stores/types.ts';
 
@@ -70,7 +72,7 @@ interface ListingRow {
   product_id: number | null;
   origin: string; // 'scraper', 'submission' or 'admin' (ticket 14)
 }
-type StoredProduct = ProductData & { id: number };
+type StoredProduct = ProductData & StoredBrand & { id: number };
 
 /** Throw on a Supabase error, with a short label. */
 function check(label: string, error: { message: string } | null) {
@@ -123,6 +125,19 @@ async function main() {
   if (brands.length === 0) fail('the brands table is empty; the matcher would remove every brand.');
   console.log(`  ${brands.length} brands read`);
 
+  // 3c. Brands an Admin chose (or "no brand, on purpose") are kept (ticket 20): they are
+  //     given to the matcher below, and never overwritten when the products are updated.
+  const storedProducts = await readAll<StoredProduct>('products', (from, to) =>
+    db.from('products').select('id, name, brand, brand_source, category, variant_key, attrs, size_label, barcode').order('id').range(from, to),
+  );
+  const storedById = new Map(storedProducts.map((p) => [p.id, p]));
+  const brandOverrides: Record<string, string | null> = {};
+  for (const l of listings) {
+    const product = l.product_id === null ? undefined : storedById.get(l.product_id);
+    if (product && product.brand_source !== 'auto') brandOverrides[listingKey(l.store_id, l.external_id)] = product.brand;
+  }
+  console.log(`  ${Object.keys(brandOverrides).length} listings with a brand chosen by an Admin`);
+
   // 4. Run the existing matcher (the same code as `npm run scrape:build`).
   const raw: Record<string, RawProduct[]> = {};
   for (const l of listings) {
@@ -146,11 +161,12 @@ async function main() {
     stores,
     mappings: decisionsToMappings(decisions, keyOf),
     brands,
+    brandOverrides,
     generatedAt: new Date().toISOString(),
   });
   if (warnings.length) console.warn(`  ! ${warnings.length} matcher warning(s), first: ${warnings[0]}`);
 
-  const groups: ProductGroup[] = catalog.products.map((p) => ({
+  const groupsFound: ProductGroup[] = catalog.products.map((p) => ({
     key: p.id,
     listingIds: p.listingIds.map((k) => idOf.get(k)!),
     data: {
@@ -166,11 +182,8 @@ async function main() {
 
   // 5. Keep product ids stable: each group keeps the product its Listings already have.
   const currentProductOf = new Map(listings.map((l) => [l.id, l.product_id]));
-  const assigned = assignProductIds(groups, currentProductOf);
-  const storedProducts = await readAll<StoredProduct>('products', (from, to) =>
-    db.from('products').select('id, name, brand, category, variant_key, attrs, size_label, barcode').order('id').range(from, to),
-  );
-  const storedById = new Map(storedProducts.map((p) => [p.id, p]));
+  const assigned = assignProductIds(groupsFound, currentProductOf);
+  const groups = keepAdminBrands(groupsFound, assigned, storedById);
 
   const newGroups = groups.filter((g) => assigned.get(g.key) === null);
   const changedGroups = groups.filter((g) => {
