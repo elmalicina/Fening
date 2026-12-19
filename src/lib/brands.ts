@@ -36,3 +36,25 @@ export function findBrand(typed: string, brands: Brand[]): Brand | undefined {
   const wanted = key(typed)
   return wanted ? brands.find((brand) => key(brand.name) === wanted) : undefined
 }
+
+export const MAX_SPELLING_LENGTH = 60
+
+export type SpellingCheck = { ok: true; spelling: string } | { ok: false; error: string }
+
+// Checks a spelling an Admin wants to add to `brand`. On success it gives the
+// spelling the way the matcher compares names (lowercase, no č, ć, š, ž, đ).
+// A spelling that another brand already has is refused, because two brands
+// with the same spelling could not be told apart.
+export function checkNewSpelling(typed: string, brand: Brand, brands: Brand[]): SpellingCheck {
+  const spelling = [...words(typed)].join(' ')
+  if (!spelling) return { ok: false, error: 'Type a spelling of at least 2 letters.' }
+  if ([...spelling].length > MAX_SPELLING_LENGTH)
+    return { ok: false, error: `A spelling must be at most ${MAX_SPELLING_LENGTH} characters.` }
+
+  const same = (text: string) => [...words(text)].join(' ') === spelling
+  const has = (item: Brand) => same(item.name) || item.aliases.some(same)
+  if (has(brand)) return { ok: false, error: `“${spelling}” is already a spelling of ${brand.name}.` }
+  const other = brands.find((item) => item.id !== brand.id && has(item))
+  if (other) return { ok: false, error: `“${spelling}” already belongs to ${other.name}.` }
+  return { ok: true, spelling }
+}
