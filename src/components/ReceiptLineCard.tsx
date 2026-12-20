@@ -1,11 +1,12 @@
 // Ticket 17: one line of the receipt. Closed it shows what OCR read; ticking
 // it opens the fields: the price, and which Product it is. For a line OCR read,
-// the most likely Products are suggested (ticket 18).
+// the most likely Products are suggested (ticket 18), and a Product approved for
+// the same name at this Store comes first (ticket 19).
 import { useMemo } from 'react'
 import type { Product } from '../lib/products'
 import type { LineDraft, LineErrors, NewProductDraft } from '../lib/receiptForm'
 import { fillNewProduct } from '../lib/receiptNewProduct'
-import { suggestProducts, type PreparedProduct } from '../lib/receiptSuggestions'
+import { suggestWithAlias, type PreparedProduct, type ReceiptAlias } from '../lib/receiptSuggestions'
 import ProductPicker from './ProductPicker'
 import { CategoryField, UnitField } from './SelectField'
 import TextField from './TextField'
@@ -14,6 +15,8 @@ function ReceiptLineCard({
   line,
   title,
   products,
+  storeId,
+  aliases,
   onRetryProducts,
   coveredBy,
   errors = {},
@@ -23,6 +26,8 @@ function ReceiptLineCard({
   line: LineDraft
   title: string
   products: PreparedProduct<Product>[] | 'loading' | 'failed' // for the suggestions
+  storeId: string // the receipt's Store ('' = not chosen yet)
+  aliases: ReceiptAlias[] // names approved before at this Store (ticket 19)
   onRetryProducts: () => void
   coveredBy: string | null // the Store's name if it already has an online price
   errors?: LineErrors
@@ -33,10 +38,12 @@ function ReceiptLineCard({
     onChange({ newProduct: { ...line.newProduct, ...changes } })
   // Only for an open line, and remembered, so typing a price does not rank again
   const { ticked, receiptName } = line
-  const suggestions = useMemo(() => {
+  const ranked = useMemo(() => {
     if (!ticked || !receiptName) return null // a line added by hand has no name to compare
-    return typeof products === 'string' ? products : suggestProducts(receiptName, products)
-  }, [ticked, receiptName, products])
+    return typeof products === 'string' ? products : suggestWithAlias(receiptName, storeId, products, aliases)
+  }, [ticked, receiptName, products, storeId, aliases])
+  const suggestions = ranked === null || typeof ranked === 'string' ? ranked : ranked.products
+  const fromAlias = ranked !== null && typeof ranked !== 'string' && ranked.fromAlias
   // "New product" starts with what the receipt says; a line added by hand has no name
   function changeKind(kind: LineDraft['kind']) {
     if (kind !== 'new' || !receiptName) return onChange({ kind })
@@ -104,6 +111,7 @@ function ReceiptLineCard({
             <ProductPicker
               picked={line.product}
               suggestions={suggestions}
+              fromAlias={fromAlias}
               onRetrySuggestions={onRetryProducts}
               onPick={(product) => onChange({ product })}
               error={errors.product}

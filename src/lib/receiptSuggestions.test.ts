@@ -3,7 +3,15 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
 import { readReceipt } from './receiptReader.ts'
-import { prepareProducts, suggestProducts, type SuggestionProduct } from './receiptSuggestions.ts'
+import {
+  aliasProductId,
+  prepareProducts,
+  receiptKey,
+  suggestProducts,
+  suggestWithAlias,
+  type ReceiptAlias,
+  type SuggestionProduct,
+} from './receiptSuggestions.ts'
 
 const product = (id: number, name: string, brand: string | null, size_label: string | null): SuggestionProduct => ({
   id,
@@ -104,3 +112,76 @@ describe('suggestProducts with the real samples', () => {
     assert.deepEqual(found[3], ['URECICA PE MALA', undefined]) // a bag, not a Product
   })
 })
+
+// Ticket 19: names an Admin approved earlier
+const alias = (storeId: string, receiptLine: string, productId: number, updatedAt = '2026-12-20T10:00:00Z'): ReceiptAlias => ({
+  storeId,
+  receiptLine,
+  productId,
+  updatedAt,
+})
+
+describe('receiptKey', () => {
+  it('ignores dots, spaces and capitals', () => {
+    assert.equal(receiptKey('MLIJ.DUK.2,8%1L'), receiptKey('mlij duk 2,8% 1l'))
+  })
+
+  it('keeps the package size apart', () => {
+    assert.notEqual(receiptKey('MILKA 100G'), receiptKey('MILKA 300G'))
+  })
+})
+
+describe('aliasProductId', () => {
+  it('finds the Product remembered for the same name at the same Store', () => {
+    assert.equal(aliasProductId('Mlij.Duk. 2,8% 1L', 'bingo', [alias('bingo', 'MLIJ.DUK.2,8%1L', 1)]), 1)
+  })
+
+  it('ignores a name remembered at another Store', () => {
+    assert.equal(aliasProductId('MLIJ.DUK.2,8%1L', 'konzum', [alias('bingo', 'MLIJ.DUK.2,8%1L', 1)]), null)
+  })
+
+  it('uses the newest approval when two spellings of one name were approved', () => {
+    const aliases = [
+      alias('bingo', 'MLIJ.DUK.2,8%1L', 1, '2026-12-20T10:00:00Z'),
+      alias('bingo', 'MLIJ DUK 2,8% 1L', 2, '2026-12-21T10:00:00Z'),
+    ]
+    assert.equal(aliasProductId('MLIJ.DUK.2,8%1L', 'bingo', aliases), 2)
+  })
+})
+
+describe('suggestWithAlias', () => {
+  const prepared = prepareProducts(shop)
+
+  it('puts the remembered Product first, even when its name looks different', () => {
+    // the name fits Dukat (1) best, but an Admin linked it to Meggle (2)
+    const result = suggestWithAlias('MLIJ.DUK.2,8%1L', 'bingo', prepared, [alias('bingo', 'MLIJ.DUK.2,8%1L', 2)])
+    assert.equal(result.fromAlias, true)
+    assert.equal(result.products[0].id, 2)
+    assert.equal(result.products.filter((p) => p.id === 2).length, 1) // not shown twice
+  })
+
+  it('shows a remembered Product that the name alone would not suggest', () => {
+    const result = suggestWithAlias('KOKICE XL', 'bingo', prepared, [alias('bingo', 'KOKICE XL', 10)])
+    assert.deepEqual(
+      result.products.map((p) => p.id),
+      [10],
+    )
+  })
+
+  it('keeps the usual suggestions without an alias, or with one from another Store', () => {
+    const usual = suggest('MLIJ.DUK.2,8%1L', shop)
+    const result = suggestWithAlias('MLIJ.DUK.2,8%1L', 'konzum', prepared, [alias('bingo', 'MLIJ.DUK.2,8%1L', 2)])
+    assert.equal(result.fromAlias, false)
+    assert.deepEqual(
+      result.products.map((p) => p.id),
+      usual,
+    )
+  })
+
+  it('stays within the limit', () => {
+    const result = suggestWithAlias('MLIJEKO 2,8% 1L', 'bingo', prepared, [alias('bingo', 'MLIJEKO 2,8% 1L', 9)], 2)
+    assert.equal(result.products.length, 2)
+    assert.equal(result.products[0].id, 9)
+  })
+})
+

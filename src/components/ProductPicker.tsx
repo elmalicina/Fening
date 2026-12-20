@@ -13,12 +13,14 @@ const SHOWN = 8 // more than this is too long inside one receipt line
 function ProductPicker({
   picked,
   suggestions,
+  fromAlias = false,
   onRetrySuggestions,
   onPick,
   error,
 }: {
   picked: PickedProduct | null
   suggestions: Product[] | 'loading' | 'failed' | null // most likely first; null = only the search
+  fromAlias?: boolean // the first suggestion was approved for this name before (ticket 19)
   onRetrySuggestions: () => void
   onPick: (product: PickedProduct | null) => void
   error?: string
@@ -104,6 +106,9 @@ function ProductPicker({
           ) : (
             <>
               <p className="font-medium">Is it one of these?</p>
+              {fromAlias && (
+                <p className="text-sm text-muted">The first one was chosen for this name on an earlier receipt from this store.</p>
+              )}
               <ProductChoices products={suggestions} disabled={busy} onPick={pick} />
               <p className="text-sm text-muted">If not, search below or choose “New product”.</p>
             </>
