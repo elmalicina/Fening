@@ -17,7 +17,7 @@ A ticked line that OCR read shows up to 5 Products ("Is it one of these?") above
 - **Ranking runs in the browser.** All Products (about 3200) are loaded once, when OCR has found a line. A database function would need a migration and could not use the scraper's code. While they load the line says so, and if loading fails it offers "Try again"; the search always works.
 - **Separate from the Admin's suggestions** (`likelyProducts.ts`, [new Product submissions](new-product-submissions.md)): those compare whole words inside one category, and a receipt line has shortened words and no category.
 
-**Known limits of the suggestions:** shortenings without vowels ("MLJ") are not recognised. A Product that Fening does not have can get a wrong suggestion: "SIR GAUDA 400G" offers "siroke" pasta. Remembering receipt names is ticket 19.
+**Known limits of the suggestions:** shortenings without vowels ("MLJ") are not recognised. A Product that Fening does not have can get a wrong suggestion: "SIR GAUDA 400G" offers "siroke" pasta. Remembering receipt names: see [receipt aliases](receipt-aliases.md) (ticket 19).
 
 ## Filling in "New product"
 

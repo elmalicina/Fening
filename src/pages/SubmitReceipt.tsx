@@ -30,14 +30,17 @@ import {
 import { readPhotoText, type OcrStep } from '../lib/receiptOcr'
 import { shrinkPhoto } from '../lib/receiptPhoto'
 import { readReceipt } from '../lib/receiptReader'
-import { prepareProducts, type PreparedProduct } from '../lib/receiptSuggestions'
-import { submitReceipt } from '../lib/submissions'
+import { prepareProducts, type PreparedProduct, type ReceiptAlias } from '../lib/receiptSuggestions'
+import { loadReceiptAliases, submitReceipt } from '../lib/submissions'
 import { useSession } from '../lib/useSession'
 import { validateSeenOn } from '../lib/validation'
 
 type Errors = { photo?: string; store?: string; date?: string; noLines?: string; lines: Record<number, LineErrors> }
 
 const NO_ERRORS: Errors = { lines: {} }
+
+// The same empty list every time, so the suggestions are not ranked again for nothing
+const NO_ALIASES: ReceiptAlias[] = []
 
 function SubmitReceipt() {
   const userId = useSession()?.user.id
@@ -47,6 +50,9 @@ function SubmitReceipt() {
   const [loadFailed, setLoadFailed] = useState(false)
   // For the suggestions. The search works without them.
   const [products, setProducts] = useState<PreparedProduct<Product>[] | 'loading' | 'failed'>('loading')
+  // Receipt names approved before at the chosen Store (ticket 19), with the
+  // Store they belong to, so a list for another Store is never used
+  const [aliases, setAliases] = useState<{ storeId: string; list: ReceiptAlias[] } | null>(null)
 
   // What the User is working on; it survives leaving this page
   const { photo, form, readResult, sending, sendError, sentCount } = useReceiptDraft()
@@ -91,6 +97,28 @@ function SubmitReceipt() {
       cancelled = true
     }
   }, [hasOcrLines, products])
+
+  // Ticket 19: the receipt names approved before at this Store, loaded when
+  // there are lines OCR read and the Store is chosen. Without them the
+  // suggestions still work, so a failure only leaves them out.
+  const aliasStore = hasOcrLines ? form.storeId : ''
+  useEffect(() => {
+    if (!aliasStore) return
+    let cancelled = false
+    loadReceiptAliases(aliasStore).then(
+      (list) => {
+        if (!cancelled) setAliases({ storeId: aliasStore, list })
+      },
+      (error) => {
+        console.error('Loading the remembered receipt names failed:', error)
+        if (!cancelled) setAliases({ storeId: aliasStore, list: [] })
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [aliasStore])
+  const storeAliases = aliases?.storeId === form.storeId ? aliases.list : NO_ALIASES
 
   // Leaving the page: stop the OCR, and do not show old messages again later
   useEffect(
@@ -372,6 +400,8 @@ function SubmitReceipt() {
                     line={line}
                     title={line.receiptName ?? `Line ${i + 1}`}
                     products={products}
+                    storeId={form.storeId}
+                    aliases={storeAliases}
                     onRetryProducts={() => setProducts('loading')}
                     coveredBy={
                       isCovered(line, form.storeId)

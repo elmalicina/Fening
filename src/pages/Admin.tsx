@@ -410,6 +410,7 @@ function SubmissionCard({
             <span className="font-semibold">{submission.storeName}</span> · seen {formatDate(submission.seenOn)} ·
             sent {formatDate(submission.createdAt.slice(0, 10))}
           </p>
+          <ReceiptLineNote submission={submission} />
         </div>
         <span className="font-price text-2xl font-semibold">{formatKM(submission.price)}</span>
       </div>
@@ -510,6 +511,7 @@ function NewProductCard({
             <span className="font-semibold">{submission.storeName}</span> · seen {formatDate(submission.seenOn)} ·
             sent {formatDate(submission.createdAt.slice(0, 10))}
           </p>
+          <ReceiptLineNote submission={submission} />
         </div>
         <span className="font-price text-2xl font-semibold">{formatKM(submission.price)}</span>
       </div>
@@ -569,6 +571,18 @@ function NewProductCard({
         </Button>
       </div>
     </article>
+  )
+}
+
+// Ticket 19: the name OCR read on the receipt. Approving remembers it, so the
+// same name at this Store suggests this Product first next time.
+function ReceiptLineNote({ submission }: { submission: AdminSubmission }) {
+  if (!submission.receiptLine) return null
+  return (
+    <p className="text-sm text-muted">
+      Receipt line: <span className="font-price font-semibold text-navy">{submission.receiptLine}</span>. Approving
+      remembers this name for {submission.storeName}.
+    </p>
   )
 }
 

@@ -6,6 +6,7 @@
 // supabase/migrations/20261216182959_create_price_submissions.sql), so the
 // checks on the screen are only there to explain problems early.
 import type { CandidateProduct } from './likelyProducts'
+import type { ReceiptAlias } from './receiptSuggestions'
 import type { ReceiptItem } from './receiptForm'
 import type { ReceiptInfo } from './review'
 import { supabase } from './supabase'
@@ -186,6 +187,7 @@ export type AdminSubmission = {
   userId: string // who sent it (shown only as "you" or not)
   reviewedBy: string | null // which Admin decided
   receipt: ReceiptInfo | null // null: sent without a receipt (ticket 17)
+  receiptLine: string | null // the name OCR read on the receipt (ticket 19)
 }
 
 // The queue uses the same shape.
@@ -202,7 +204,7 @@ export type NewProduct = {
 
 const ADMIN_COLUMNS =
   'id, product_id, store_id, price, seen_on, created_at, status, reviewed_at, user_id, reviewed_by, ' +
-  'new_name, new_brand, new_category, new_size, new_unit, new_barcode, ' +
+  'new_name, new_brand, new_category, new_size, new_unit, new_barcode, receipt_line, ' +
   'products(name, brand, size_label), stores(name), receipt_submissions(id, image_path)'
 
 // One Product and one Store per submission (see loadMySubmissions), so we
@@ -216,6 +218,7 @@ type AdminRow = {
   new_size: number | string | null // numeric columns can arrive as text
   new_unit: string | null
   new_barcode: string | null
+  receipt_line: string | null
   store_id: string
   price: number | string
   seen_on: string
@@ -263,6 +266,7 @@ function toAdminSubmission(row: AdminRow): AdminSubmission {
       id: row.receipt_submissions.id,
       photoPath: row.receipt_submissions.image_path,
     },
+    receiptLine: row.receipt_line,
   }
 }
 
@@ -381,3 +385,20 @@ export async function deleteFinishedReceiptPhotos(): Promise<number[]> {
   if (cleared.error) throw new Error(cleared.error.message)
   return cleared.data.map((receipt) => receipt.id as number)
 }
+
+// The receipt names an Admin approved for one Store (ticket 19). The app
+// compares them with the lines of a new receipt (receiptSuggestions.ts).
+export async function loadReceiptAliases(storeId: string): Promise<ReceiptAlias[]> {
+  const { data, error } = await supabase
+    .from('receipt_aliases')
+    .select('store_id, receipt_line, product_id, updated_at')
+    .eq('store_id', storeId)
+  if (error) throw new Error(error.message)
+  return data.map((row) => ({
+    storeId: row.store_id,
+    receiptLine: row.receipt_line,
+    productId: row.product_id,
+    updatedAt: row.updated_at,
+  }))
+}
+

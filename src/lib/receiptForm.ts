@@ -49,11 +49,14 @@ export type LineDraft = {
 export type LineErrors = Partial<Record<'price' | 'product' | keyof NewProductDraft, string>>
 
 // One line the way submit_receipt() in the database expects it
-// (supabase/migrations/20261220152737_receipt_submissions.sql)
+// (supabase/migrations/20261220152737_receipt_submissions.sql).
+// receipt_line is the name OCR read (ticket 19): when an Admin approves the
+// line, Fening remembers it for this Store. null for a line typed by hand.
 export type ReceiptItem =
-  | { price: number; product_id: number }
+  | { price: number; product_id: number; receipt_line: string | null }
   | {
       price: number
+      receipt_line: string | null
       new_category: string
       new_brand: string
       new_name: string
@@ -161,10 +164,12 @@ export function validateLines(lines: LineDraft[]): Record<number, LineErrors> {
 // Call validateLines first: the "!" below relies on it.
 export function toReceiptItem(line: LineDraft): ReceiptItem {
   const price = parsePrice(line.price)!
-  if (line.kind === 'existing') return { price, product_id: line.product!.id }
+  const receipt_line = line.receiptName
+  if (line.kind === 'existing') return { price, product_id: line.product!.id, receipt_line }
   const product = line.newProduct
   return {
     price,
+    receipt_line,
     new_category: product.category,
     new_brand: product.brand.trim(),
     new_name: product.name.trim(),

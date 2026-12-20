@@ -113,7 +113,11 @@ describe('validateLines', () => {
 
 describe('toReceiptItem', () => {
   it('sends only the id and price for an existing Product', () => {
-    assert.deepEqual(toReceiptItem(line()), { price: 1.89, product_id: 7 })
+    assert.deepEqual(toReceiptItem(line()), { price: 1.89, product_id: 7, receipt_line: null })
+  })
+
+  it('sends the name OCR read, so an approval can remember it (ticket 19)', () => {
+    assert.equal(toReceiptItem(line({ receiptName: 'MLIJ.DUK.2,8%1L' })).receipt_line, 'MLIJ.DUK.2,8%1L')
   })
 
   it('tidies the values of a new Product', () => {
@@ -122,6 +126,7 @@ describe('toReceiptItem', () => {
     assert.deepEqual(validateLines([draft]), {})
     assert.deepEqual(toReceiptItem(draft), {
       price: 1.89,
+      receipt_line: null,
       new_category: 'mlijeko',
       new_brand: 'Dukat',
       new_name: 'Svježe mlijeko',
