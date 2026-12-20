@@ -13,6 +13,7 @@ import TextField from '../components/TextField'
 import { buttonClass } from '../lib/buttonClass'
 import type { Store } from '../lib/compare'
 import { loadStores, localDate } from '../lib/prices'
+import { loadAllProducts, type Product } from '../lib/products'
 import { changeDraft, changeForm, clearDraft, getDraft, setDraftPhoto, useReceiptDraft } from '../lib/receiptDraft'
 import {
   addReadReceipt,
@@ -29,6 +30,7 @@ import {
 import { readPhotoText, type OcrStep } from '../lib/receiptOcr'
 import { shrinkPhoto } from '../lib/receiptPhoto'
 import { readReceipt } from '../lib/receiptReader'
+import { prepareProducts, type PreparedProduct } from '../lib/receiptSuggestions'
 import { submitReceipt } from '../lib/submissions'
 import { useSession } from '../lib/useSession'
 import { validateSeenOn } from '../lib/validation'
@@ -43,6 +45,8 @@ function SubmitReceipt() {
 
   const [stores, setStores] = useState<Store[] | null>(null) // null = still loading
   const [loadFailed, setLoadFailed] = useState(false)
+  // For the suggestions. The search works without them.
+  const [products, setProducts] = useState<PreparedProduct<Product>[] | 'loading' | 'failed'>('loading')
 
   // What the User is working on; it survives leaving this page
   const { photo, form, readResult, sending, sendError, sentCount } = useReceiptDraft()
@@ -67,6 +71,26 @@ function SubmitReceipt() {
       cancelled = true
     }
   }, [])
+
+  // All Products are loaded once, and only when OCR found a line to suggest for.
+  // If it fails, the lines offer "Try again", which sets it back to 'loading'.
+  const hasOcrLines = form.lines.some((line) => line.receiptName !== null)
+  useEffect(() => {
+    if (!hasOcrLines || products !== 'loading') return
+    let cancelled = false
+    loadAllProducts().then(
+      (loaded) => {
+        if (!cancelled) setProducts(prepareProducts(loaded))
+      },
+      (error) => {
+        console.error('Loading the products for the suggestions failed:', error)
+        if (!cancelled) setProducts('failed')
+      },
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [hasOcrLines, products])
 
   // Leaving the page: stop the OCR, and do not show old messages again later
   useEffect(
@@ -347,6 +371,8 @@ function SubmitReceipt() {
                     key={line.key}
                     line={line}
                     title={line.receiptName ?? `Line ${i + 1}`}
+                    products={products}
+                    onRetryProducts={() => setProducts('loading')}
                     coveredBy={
                       isCovered(line, form.storeId)
                         ? (stores.find((store) => store.id === form.storeId)?.name ?? 'This store')

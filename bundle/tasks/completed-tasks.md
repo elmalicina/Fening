@@ -1,8 +1,8 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 17 and 20, full scraping, macOS check, design system)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 18 and 20, full scraping, macOS check, design system)
 description: What has been finished and approved so far.
-source: ["ticket 17 done, 2026-12-20", "pull request #30 merged, git log, 2026-12-19", "ticket 20 done, 2026-12-19", "pull requests #28 and #29 merged, git log, 2026-12-19", "ticket 16 done, 2026-12-18", "pull requests #24 to #26 merged, gh, 2026-12-18", "two-level categories done, 2026-12-18", "pull request #20 merged, git log, 2026-12-17", "ticket 15 done, 2026-12-18", "pull requests #21 and #22 merged, gh, 2026-12-18", "ticket 13 commit 3c44059", "ticket 12 done, 2026-12-17", "ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
+source: ["ticket 18 done, tested by the user, 2026-12-20", "pull request #31 merged, git log, 2026-12-20", "ticket 17 done, 2026-12-20", "pull request #30 merged, git log, 2026-12-19", "ticket 20 done, 2026-12-19", "pull requests #28 and #29 merged, git log, 2026-12-19", "ticket 16 done, 2026-12-18", "pull requests #24 to #26 merged, gh, 2026-12-18", "two-level categories done, 2026-12-18", "pull request #20 merged, git log, 2026-12-17", "ticket 15 done, 2026-12-18", "pull requests #21 and #22 merged, gh, 2026-12-18", "ticket 13 commit 3c44059", "ticket 12 done, 2026-12-17", "ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
 verified: 2026-12-20
 timestamp: 2026-12-20
 tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, milestone-m3, design]
@@ -197,10 +197,17 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M4: ticket 17, receipt-assisted submission (2026-12-20)
 
-34. **Ticket 17 done** on branch `feature/receipt-submission` (not committed yet). Done on Windows. Rules and reasons: [receipt submissions](../decisions/receipt-submissions.md).
+34. **Ticket 17 done** on branch `feature/receipt-submission`, merged as pull request #31. Done on Windows. Rules and reasons: [receipt submissions](../decisions/receipt-submissions.md).
     - Database: migration `20261220152737_receipt_submissions.sql` (table `receipt_submissions`, `price_submissions.receipt_id`, private bucket `receipts`, functions `submit_receipt` and `receipt_photos_to_delete`), applied with the Supabase CLI after a dry run that listed only this file.
     - App: `/submit/receipt` page with separate "Take a photo" (touch devices) and "Choose a photo" buttons, OCR in a Web Worker, a draft that survives visiting other pages, and receipt groups with the photo in the Admin area.
     - Dependencies: `ppu-paddle-ocr` 6.11.0 and `onnxruntime-web` 1.31.1.
     - Moved here from ticket 18: the module that turns receipt text into lines.
     - Tests: `npm test` 138/138, lint and build pass. Both real receipt samples are read correctly. The database rules passed 58 of 58 checks in a throwaway copy. The user tested the whole flow with the real Supabase and reported that everything works.
     - Not confirmed separately: the camera button on a phone, an Amko receipt, and the remaining refusals in the [RLS checklist](../process/rls-checklist.md).
+
+## Milestone M4: ticket 18, Product suggestions for receipt lines (2026-12-20)
+
+35. **Ticket 18 done** on branch `feature/line-product-suggestions` (commit and pull request still to do). Done on Windows. Rules and reasons: [receipt suggestions](../decisions/receipt-suggestions.md).
+    - App: new `src/lib/receiptSuggestions.ts` (ranking); changed `src/lib/products.ts`, `src/pages/SubmitReceipt.tsx`, `src/components/ReceiptLineCard.tsx`, `src/components/ProductPicker.tsx` and `CLAUDE.md` section 14. No new dependency, no migration.
+    - Tests: `npm test` 149/149, `test:scrapers` 126/126, lint and build pass. The receipt samples are tested against made-up Products, because the scraper data of 2026-12-11 has no Snickers, Barni or Patos.
+    - The user tested it logged in with a photo of a made-up receipt and reported that everything works. In the first try no suggestions appeared and the page did not say why; the cause was not found. The page now shows "Looking for suggestions…", "Try again" or "No suggestions", and the second try worked.

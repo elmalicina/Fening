@@ -4,12 +4,12 @@
 
 **Blocked by:** 17 (Receipt-assisted submission)
 
-**Status:** ready-for-agent
+**Status:** done on branch `feature/line-product-suggestions` (tested on 2026-12-20; commit and pull request are up to the user)
 
 - [x] A pure receipt reading module turns OCR text into lines (name, quantity, unit price, line total, uncertainty flags) (done in ticket 17)
-- [ ] A pure module ranks Product suggestions per line
-- [ ] It reuses the scraper's name normalisation and similarity logic
+- [x] A pure module ranks Product suggestions per line
+- [x] It reuses the scraper's name normalisation and similarity logic
 - [x] Comma decimals and common receipt layouts from the spike are handled (done in ticket 17)
-- [ ] `node:test` uses the OCR samples from ticket 06 as fixtures (done for reading lines, still to do for suggestions)
-- [ ] The User can still search manually or choose "new Product"
+- [x] `node:test` uses the OCR samples from ticket 06 as fixtures
+- [x] The User can still search manually or choose "new Product"
 - [ ] Manual test checklist included in the pull request

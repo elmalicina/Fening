@@ -65,6 +65,11 @@ export async function searchProducts(text: string): Promise<Product[]> {
   })
 }
 
+// Every Product, for the suggestions on the receipt page (ticket 18).
+export async function loadAllProducts(): Promise<Product[]> {
+  return readAllPages(async (from, to) => supabase.from('products').select(COLUMNS).order('id').range(from, to))
+}
+
 export async function productsInCategory(categoryId: string): Promise<Product[]> {
   return readAllPages(async (from, to) =>
     supabase
