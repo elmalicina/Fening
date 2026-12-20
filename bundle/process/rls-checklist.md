@@ -2,9 +2,9 @@
 type: Process
 title: RLS checklist
 description: One row per table, showing who can read and write it and how that was tested by hand.
-source: ["ticket 20", "supabase/migrations/20261219144303_add_brands_table.sql", "ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql", "ticket 16", "supabase/migrations/20261218190000_admin_price_entry.sql"]
-verified: 2026-12-19
-timestamp: 2026-12-19
+source: ["ticket 17", "supabase/migrations/20261220152737_receipt_submissions.sql", "ticket 20", "supabase/migrations/20261219144303_add_brands_table.sql", "ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql", "ticket 16", "supabase/migrations/20261218190000_admin_price_entry.sql"]
+verified: 2026-12-20
+timestamp: 2026-12-20
 tags: [rls, supabase, security, checklist]
 ---
 # RLS checklist
@@ -23,8 +23,10 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 | `match_review_items` | yes | Only Admins. | The match command (insert, delete when the list is refreshed). Admins delete a pair when they decide it, through `resolve_match_review()` (ticket 13). | Partly, see below |
 | `shopping_lists` | yes | A logged-in user reads only their own lists. Guests and Admins read nobody else's. | The owner only: create, rename (`name` column only), delete. `user_id` is set from the login, never by the app. | Partly, see below |
 | `shopping_list_items` | yes | Only the owner of the list. | The owner of the list only: add, change `quantity`, remove. Deleted with their list. | Partly, see below |
-| `price_submissions` | yes | A User reads only their own submissions; Admins read all. Guests read nothing. | Users add only for themselves, status `pending`, date not in the future, and only when the Store has no scraped price for the Product. Only Admins approve or reject, through `review_submission()` (runs with the Admin's own rights). Users may also submit a new Product (ticket 15); only Admins approve it, through `review_new_product()` (create or link). Nobody deletes from the app. | Partly, see below |
+| `price_submissions` | yes | A User reads only their own submissions; Admins read all. Guests read nothing. | Users add only for themselves, status `pending`, date not in the future, and only when the Store has no scraped price for the Product. Only Admins approve or reject, through `review_submission()` (runs with the Admin's own rights). Users may also submit a new Product (ticket 15); only Admins approve it, through `review_new_product()` (create or link). A line may belong to a receipt (`receipt_id`), but only to the User's own, with the same Store and date (ticket 17). Nobody deletes from the app. | Partly, see below |
 | `brands` | yes | Only Admins. The match command (secret key) reads it too. | Admins add a brand and change its `aliases` (spellings) only (ticket 20). The name cannot be changed and nothing is deleted. The first rows come from the migration. | No, see below |
+| `receipt_submissions` | yes | A User reads only their own receipts; Admins read all. Guests read nothing. | Users add only for themselves, through `submit_receipt()`, with a photo they really uploaded. Admins only empty `image_path`, after the photo is gone. Nobody deletes from the app. | Partly, see below |
+| Storage bucket `receipts` (private) | yes (`storage.objects`) | A User reads only photos in their own folder (`<user id>/`); Admins read all. Guests read nothing. | Users upload only to their own folder (JPEG, at most 2 MB). Admins delete a photo only when no line of its receipt is pending. A photo without a receipt: its User may delete it, an Admin only after one day. Never replaced. | Partly, see below |
 
 ## How to test `profiles`
 1. Logged out, reading `profiles` returns no rows or a permission error.
@@ -92,3 +94,12 @@ Done 2026-12-18 in a throwaway in-memory copy of the database (PGlite, all migra
 3. As an Admin, adding a `scraper` Price or Listing directly is still refused.
 4. As an Admin, the first price creates one Listing (`origin` = `admin`). A correction adds a newer Price on the same Listing, and the newest is shown. Guests see it.
 5. After an Admin price, approving a User price or linking a new Product for the same Store and Product reuses that Listing, with no duplicate. An Admin price after an approval reuses the `submission` Listing.
+
+## How to test receipts (ticket 17)
+Checked 2026-12-20 in a throwaway in-memory copy of the database (PGlite, all migrations, a stand-in for Supabase Storage): 58 of 58 checks passed, and the test failed on two copies of the migration broken on purpose. Applied to the shared database the same day; a read-only query there shows the private bucket, its limits and all the rules. On the shared database, step 1 was tried, and the user reported on 2026-12-20 that sending a real receipt, reviewing it as Admin and the photo deletion after the last decision all work. The other refusals below are not tried there yet.
+1. Logged out, reading receipts and calling `submit_receipt` or `receipt_photos_to_delete` are refused, and listing the bucket shows no files. Done 2026-12-20 on the shared database (the bucket was still empty). Uploading a photo is refused too: not yet tried there.
+2. User A sends a receipt; logged in as user B, neither the receipt nor the photo can be read, and B cannot add a line to it.
+3. As a User, uploading to another User's folder is refused. So is a file that is not a JPEG or is over 2 MB (checked by Supabase Storage itself, not covered by the PGlite test).
+4. If one line is refused (for example the Store has a scraped price), no line and no receipt is saved. The same Product twice on one receipt is refused.
+5. As an Admin, deleting the photo while a line is pending deletes nothing. After the last decision it works, and the receipt and its lines stay.
+6. As a User, deleting the photo of a sent receipt deletes nothing.

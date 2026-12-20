@@ -15,6 +15,7 @@ import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
 import SubmitNewProduct from './pages/SubmitNewProduct.tsx'
 import SubmitPrice from './pages/SubmitPrice.tsx'
+import SubmitReceipt from './pages/SubmitReceipt.tsx'
 
 function App() {
   return (
@@ -51,6 +52,15 @@ function App() {
           element={
             <RequireLogin message="Log in to submit a product that is not in Fening yet.">
               <SubmitNewProduct />
+            </RequireLogin>
+          }
+        />
+        {/* ticket 17: several prices from one receipt, with a photo */}
+        <Route
+          path="/submit/receipt"
+          element={
+            <RequireLogin message="Log in to send prices from a receipt.">
+              <SubmitReceipt />
             </RequireLogin>
           }
         />

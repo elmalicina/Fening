@@ -6,6 +6,8 @@
 // supabase/migrations/20261216182959_create_price_submissions.sql), so the
 // checks on the screen are only there to explain problems early.
 import type { CandidateProduct } from './likelyProducts'
+import type { ReceiptItem } from './receiptForm'
+import type { ReceiptInfo } from './review'
 import { supabase } from './supabase'
 
 export type SubmissionStatus = 'pending' | 'approved' | 'rejected'
@@ -89,6 +91,40 @@ export async function submitNewProduct(submission: {
   if (error) throw new Error(error.message)
 }
 
+// Sends a receipt with all its lines (ticket 17). First the photo is uploaded
+// to the private bucket, then one database function saves the receipt and
+// every line together: either all of it is saved or nothing is.
+export async function submitReceipt(receipt: {
+  userId: string
+  photo: Blob // already shrunk (receiptPhoto.ts)
+  storeId: string
+  date: string
+  items: ReceiptItem[]
+}): Promise<void> {
+  const bucket = supabase.storage.from('receipts')
+  // Users may upload only to a folder named after their own id.
+  // The random part makes the file name unique and impossible to guess.
+  const random = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('')
+  const path = `${receipt.userId}/${random}.jpg`
+
+  // cacheControl 0: browsers keep no copy of the photo, so deleted is deleted
+  const upload = await bucket.upload(path, receipt.photo, { contentType: 'image/jpeg', cacheControl: '0' })
+  if (upload.error) throw new Error(upload.error.message)
+
+  const { error } = await supabase.rpc('submit_receipt', {
+    target_store: receipt.storeId,
+    bought_on: receipt.date,
+    photo_path: path,
+    items: receipt.items,
+  })
+  if (error) {
+    // Nothing was saved, so the photo must not stay behind. If this fails
+    // too, an Admin's browser removes it later (receipt_photos_to_delete).
+    await bucket.remove([path]).catch(() => {})
+    throw new Error(error.message)
+  }
+}
+
 // The logged-in User's own submissions, newest first. RLS returns only
 // their own rows (an Admin would get everyone's, so we also filter by user).
 export async function loadMySubmissions(userId: string): Promise<Submission[]> {
@@ -149,6 +185,7 @@ export type AdminSubmission = {
   reviewedAt: string | null // null while pending
   userId: string // who sent it (shown only as "you" or not)
   reviewedBy: string | null // which Admin decided
+  receipt: ReceiptInfo | null // null: sent without a receipt (ticket 17)
 }
 
 // The queue uses the same shape.
@@ -166,7 +203,7 @@ export type NewProduct = {
 const ADMIN_COLUMNS =
   'id, product_id, store_id, price, seen_on, created_at, status, reviewed_at, user_id, reviewed_by, ' +
   'new_name, new_brand, new_category, new_size, new_unit, new_barcode, ' +
-  'products(name, brand, size_label), stores(name)'
+  'products(name, brand, size_label), stores(name), receipt_submissions(id, image_path)'
 
 // One Product and one Store per submission (see loadMySubmissions), so we
 // describe the real shape the library cannot guess.
@@ -189,6 +226,7 @@ type AdminRow = {
   reviewed_by: string | null
   products: { name: string; brand: string | null; size_label: string | null } | null
   stores: { name: string } | null
+  receipt_submissions: { id: number; image_path: string | null } | null
 }
 
 function toAdminSubmission(row: AdminRow): AdminSubmission {
@@ -221,6 +259,10 @@ function toAdminSubmission(row: AdminRow): AdminSubmission {
     reviewedAt: row.reviewed_at,
     userId: row.user_id,
     reviewedBy: row.reviewed_by,
+    receipt: row.receipt_submissions && {
+      id: row.receipt_submissions.id,
+      photoPath: row.receipt_submissions.image_path,
+    },
   }
 }
 
@@ -232,6 +274,7 @@ export async function loadPendingSubmissions(): Promise<PendingSubmission[]> {
     .select(ADMIN_COLUMNS)
     .eq('status', 'pending')
     .order('created_at')
+    .order('id') // the lines of one receipt are sent at the same moment: keep their order
   if (error) throw new Error(error.message)
   return (data as unknown as AdminRow[]).map(toAdminSubmission)
 }
@@ -299,4 +342,42 @@ export async function setAdminPrice(entry: { productId: number; storeId: string;
     new_price: entry.price,
   })
   if (error) throw new Error(error.message)
+}
+
+// ---- Receipt photos (ticket 17) --------------------------------------------
+
+// Gets a receipt photo from the private bucket. There is no public address:
+// Storage checks that the person asking is its User or an Admin.
+export async function loadReceiptPhoto(path: string): Promise<Blob> {
+  const { data, error } = await supabase.storage.from('receipts').download(path)
+  if (error) throw new Error(error.message)
+  return data
+}
+
+// Deletes the photos of receipts with no line waiting, and photos that were
+// left without a receipt. The database makes the list and checks every
+// deletion again, so a photo that is still needed cannot be deleted.
+// Only the photo goes: the receipt and its lines stay.
+// Returns the ids of the receipts whose photo is gone now.
+export async function deleteFinishedReceiptPhotos(): Promise<number[]> {
+  const list = await supabase.rpc('receipt_photos_to_delete')
+  if (list.error) throw new Error(list.error.message)
+  const photos = list.data as { receipt_id: number | null; photo_path: string }[]
+  if (photos.length === 0) return []
+
+  // 1. The photos themselves. Already deleted ones are simply skipped.
+  const removed = await supabase.storage.from('receipts').remove(photos.map((photo) => photo.photo_path))
+  if (removed.error) throw new Error(removed.error.message)
+
+  // 2. Empty the path on their receipts. The database allows this only when
+  //    the photo is really gone; a receipt it refuses is on the next list.
+  const receiptIds = photos.flatMap((photo) => (photo.receipt_id === null ? [] : [photo.receipt_id]))
+  if (receiptIds.length === 0) return []
+  const cleared = await supabase
+    .from('receipt_submissions')
+    .update({ image_path: null })
+    .in('id', receiptIds)
+    .select('id')
+  if (cleared.error) throw new Error(cleared.error.message)
+  return cleared.data.map((receipt) => receipt.id as number)
 }

@@ -15,18 +15,23 @@
 // A submitted new Product (ticket 15) shows in "Prices to review" with the
 // existing Products it may be the same as: the Admin links it to one of them,
 // creates a new Product, or rejects it.
+//
+// Prices from one receipt (ticket 17) are shown together with its photo, but
+// still decided one by one. The photo is deleted after the last decision.
 import { useEffect, useState } from 'react'
 import { categoryName } from '../lib/categories'
 import Button from '../components/Button'
 import MatchReview from '../components/MatchReview'
 import BrandSpellings from '../components/BrandSpellings'
 import MissingBrands from '../components/MissingBrands'
+import ReceiptPhoto from '../components/ReceiptPhoto'
 import StatusBadge from '../components/StatusBadge'
 import { compareStores, type ListingPrice, type Store } from '../lib/compare'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
 import { rankLikelyProducts, type CandidateProduct } from '../lib/likelyProducts'
-import { priceWarning } from '../lib/review'
+import { groupByReceipt, priceWarning } from '../lib/review'
 import {
+  deleteFinishedReceiptPhotos,
   loadAllSubmissions,
   loadLinkCandidates,
   loadPendingSubmissions,
@@ -77,6 +82,13 @@ function Admin() {
     }
   }, [])
 
+  // A photo may be left from before, if deleting it failed or the Admin
+  // closed the page too early. So try again each time this page opens. If it
+  // fails now too, nothing is lost: the next visit tries again.
+  useEffect(() => {
+    deleteFinishedReceiptPhotos().catch(() => {})
+  }, [])
+
   // An existing Product: approve or reject
   function decide(submission: PendingSubmission, approve: boolean) {
     return runDecision(
@@ -121,11 +133,25 @@ function Admin() {
         current && { ...current, submissions: current.submissions.filter((s) => s.id !== submission.id) },
       )
       setMessage(success)
+      if (submission.receipt) await cleanUpPhoto(submission.receipt.id, success)
     } catch (error) {
       // The database explains what went wrong (e.g. the Store got an online price)
       setErrors((current) => ({ ...current, [submission.id]: (error as Error).message }))
     } finally {
       setBusyId(null)
+    }
+  }
+
+  // After a decision on a receipt line: if it was the last one, the photo is
+  // deleted. The decision itself is already saved, so a problem here is only
+  // mentioned; it is not shown as a failed decision.
+  async function cleanUpPhoto(receiptId: number, success: string) {
+    try {
+      const finished = await deleteFinishedReceiptPhotos()
+      if (finished.includes(receiptId))
+        setMessage(`${success} That was the last item of the receipt, so its photo was deleted.`)
+    } catch {
+      setMessage(`${success} The receipt photos could not be checked; this is tried again next time.`)
     }
   }
 
@@ -195,27 +221,44 @@ function Admin() {
             {loaded.submissions.length === 1 ? '1 submission waiting' : `${loaded.submissions.length} submissions waiting`}
           </h2>
           <ul className="flex flex-col gap-3">
-            {loaded.submissions.map((submission) => (
-              <li key={submission.id}>
-                {submission.newProduct ? (
-                  <NewProductCard
-                    submission={submission}
-                    busy={busyId === submission.id}
-                    error={errors[submission.id]}
-                    onDecide={(choice) => decideNew(submission, choice)}
-                  />
-                ) : (
-                  <SubmissionCard
-                    submission={submission}
-                    stores={loaded.stores}
-                    prices={loaded.prices}
-                    busy={busyId === submission.id}
-                    error={errors[submission.id]}
-                    onDecide={(approve) => decide(submission, approve)}
-                  />
-                )}
-              </li>
-            ))}
+            {groupByReceipt(loaded.submissions).map(({ receipt, submissions }) => {
+              const cards = submissions.map((submission) => (
+                <li key={submission.id}>
+                  {submission.newProduct ? (
+                    <NewProductCard
+                      submission={submission}
+                      busy={busyId === submission.id}
+                      error={errors[submission.id]}
+                      onDecide={(choice) => decideNew(submission, choice)}
+                    />
+                  ) : (
+                    <SubmissionCard
+                      submission={submission}
+                      stores={loaded.stores}
+                      prices={loaded.prices}
+                      busy={busyId === submission.id}
+                      error={errors[submission.id]}
+                      onDecide={(approve) => decide(submission, approve)}
+                    />
+                  )}
+                </li>
+              ))
+              // Sent without a receipt: just the card
+              if (!receipt) return cards
+              // Lines of one receipt share its Store and date, and one photo
+              return (
+                <li key={`receipt-${receipt.id}`}>
+                  <section className="flex flex-col gap-3 border border-line-strong bg-page p-3">
+                    <h3 className="text-base">
+                      Receipt · {submissions[0].storeName} · {formatDate(submissions[0].seenOn)} ·{' '}
+                      {submissions.length === 1 ? '1 item' : `${submissions.length} items`} waiting
+                    </h3>
+                    <ReceiptPhoto path={receipt.photoPath} />
+                    <ul className="flex flex-col gap-3">{cards}</ul>
+                  </section>
+                </li>
+              )
+            })}
           </ul>
         </>
       )}

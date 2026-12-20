@@ -3,18 +3,17 @@
 // price they saw. An Admin checks it: they create the Product or link it to
 // one that already exists, so there are no duplicates. Nothing is shown to
 // anyone else before that.
-import { useEffect, useId, useState, type ReactNode, type SubmitEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/Button'
+import { CategoryField, UnitField } from '../components/SelectField'
 import TextField from '../components/TextField'
-import { MAIN_CATEGORIES } from '../lib/categories'
 import type { Store } from '../lib/compare'
 import { loadStores, localDate } from '../lib/prices'
 import { submitNewProduct } from '../lib/submissions'
 import {
   parsePrice,
   parseSize,
-  UNITS,
   validateBarcode,
   validateBrand,
   validateCategory,
@@ -29,15 +28,6 @@ import {
 type Errors = Partial<
   Record<'store' | 'category' | 'brand' | 'name' | 'size' | 'unit' | 'price' | 'seenOn' | 'barcode', string>
 >
-
-// What the unit codes mean, for the dropdown
-const UNIT_NAMES: Record<string, string> = {
-  g: 'g (grams)',
-  kg: 'kg (kilograms)',
-  ml: 'ml (millilitres)',
-  l: 'l (litres)',
-  kom: 'kom (pieces)',
-}
 
 function SubmitNewProduct() {
   const today = localDate(new Date())
@@ -139,6 +129,9 @@ function SubmitNewProduct() {
           Can’t find a product in Fening? Tell us about it and the price you saw. An admin checks it before it is
           shown to anyone.
         </p>
+        <Link to="/submit/receipt" className="mt-2 inline-block text-sm font-semibold text-blue hover:underline">
+          Have a receipt? Send several prices at once ›
+        </Link>
       </div>
 
       {sent && (
@@ -186,25 +179,7 @@ function SubmitNewProduct() {
             )}
           </fieldset>
 
-          <SelectField
-            label="Category"
-            value={category}
-            onChange={setCategory}
-            error={errors.category}
-          >
-            <option value="">Choose a category</option>
-            {/* every subcategory, grouped under its main category, also the ones
-                with no products yet; the saved value is the category id */}
-            {MAIN_CATEGORIES.map((main) => (
-              <optgroup key={main.id} label={main.name}>
-                {main.subcategories.map((sub) => (
-                  <option key={sub.id} value={sub.category}>
-                    {sub.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </SelectField>
+          <CategoryField value={category} onChange={setCategory} error={errors.category} />
 
           <TextField
             label="Brand"
@@ -232,14 +207,7 @@ function SubmitNewProduct() {
               onChange={(e) => setSize(e.target.value)}
               errors={errors.size ? [errors.size] : []}
             />
-            <SelectField label="Unit" value={unit} onChange={setUnit} error={errors.unit}>
-              <option value="">Choose</option>
-              {UNITS.map((u) => (
-                <option key={u} value={u}>
-                  {UNIT_NAMES[u]}
-                </option>
-              ))}
-            </SelectField>
+            <UnitField value={unit} onChange={setUnit} error={errors.unit} />
           </div>
 
           <TextField
@@ -281,42 +249,6 @@ function SubmitNewProduct() {
         </form>
       )}
     </div>
-  )
-}
-
-// A labelled dropdown with its error right below it, styled like TextField.
-function SelectField({
-  label,
-  value,
-  onChange,
-  error,
-  children,
-}: {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  error?: string
-  children: ReactNode // the <option> elements
-}) {
-  const errorId = useId()
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="font-medium">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        aria-invalid={Boolean(error)}
-        aria-describedby={error ? errorId : undefined}
-        className="min-h-12 cursor-pointer border border-line-strong bg-surface px-3 text-navy transition-colors focus:border-navy aria-invalid:border-danger"
-      >
-        {children}
-      </select>
-      {error && (
-        <span id={errorId} role="alert" className="text-sm text-danger">
-          {error}
-        </span>
-      )}
-    </label>
   )
 }
 

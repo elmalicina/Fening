@@ -93,6 +93,9 @@ function SubmitPrice() {
         <p className="mt-1 text-sm text-muted">
           Saw a price in a store? Send it in. An admin checks it before it is shown to anyone.
         </p>
+        <Link to="/submit/receipt" className="mt-2 inline-block text-sm font-semibold text-blue hover:underline">
+          Have a receipt? Send several prices at once ›
+        </Link>
       </div>
 
       {!validId ? (

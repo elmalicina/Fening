@@ -21,3 +21,26 @@ export function priceWarning(submitted: number, others: number[]): PriceWarning 
   if (submitted > Math.max(...others) * TOO_HIGH_FACTOR) return 'much-higher'
   return null
 }
+
+// The receipt a submission came from (ticket 17)
+export type ReceiptInfo = {
+  id: number
+  photoPath: string | null // null once the photo is deleted
+}
+
+// What the review queue shows together: the lines of one receipt, or one
+// submission that was sent without a receipt.
+export type QueueGroup<S> = { receipt: ReceiptInfo | null; submissions: S[] }
+
+// Puts the lines of the same receipt together, so the Admin opens its photo
+// once. The order stays the same: a receipt takes the place of its first line.
+export function groupByReceipt<S extends { receipt: ReceiptInfo | null }>(submissions: S[]): QueueGroup<S>[] {
+  const groups: QueueGroup<S>[] = []
+  for (const submission of submissions) {
+    const { receipt } = submission
+    const group = receipt && groups.find((g) => g.receipt?.id === receipt.id)
+    if (group) group.submissions.push(submission)
+    else groups.push({ receipt, submissions: [submission] })
+  }
+  return groups
+}
