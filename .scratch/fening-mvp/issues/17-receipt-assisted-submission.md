@@ -4,7 +4,7 @@
 
 **Blocked by:** 06 (OCR spike), 15 (Submit a new Product, plus Admin create-or-link)
 
-**Status:** done on branch `feature/receipt-submission` (tested on 2026-12-20; not committed yet). The module that reads the receipt lines was moved here from ticket 18.
+**Status:** done (merged, #31). The module that reads the receipt lines was moved here from ticket 18.
 
 - [x] A Receipt submission table exists (User, Store, date, image path)
 - [x] A private Storage bucket: only the submitter and Admins can read an image

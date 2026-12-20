@@ -1,4 +1,5 @@
-// Ticket 17: finds one existing Product by search, for one receipt line.
+// Ticket 17: finds one existing Product for one receipt line, by search or from
+// the suggestions above the search (ticket 18).
 // Besides the Product it also loads which Stores have an online price for it,
 // because those cannot get a submitted price.
 import { useId, useState } from 'react'
@@ -11,10 +12,14 @@ const SHOWN = 8 // more than this is too long inside one receipt line
 
 function ProductPicker({
   picked,
+  suggestions,
+  onRetrySuggestions,
   onPick,
   error,
 }: {
   picked: PickedProduct | null
+  suggestions: Product[] | 'loading' | 'failed' | null // most likely first; null = only the search
+  onRetrySuggestions: () => void
   onPick: (product: PickedProduct | null) => void
   error?: string
 }) {
@@ -79,6 +84,32 @@ function ProductPicker({
 
   return (
     <div className="flex flex-col gap-1.5">
+      {/* search results take the place of the suggestions */}
+      {suggestions && !results && (
+        <div className="mb-3 flex flex-col gap-1.5">
+          {suggestions === 'loading' ? (
+            <p role="status" className="text-sm text-muted">
+              Looking for suggestions…
+            </p>
+          ) : suggestions === 'failed' ? (
+            <p role="alert" className="text-sm text-danger">
+              Couldn’t load the suggestions.{' '}
+              <button type="button" onClick={onRetrySuggestions} className="min-h-11 font-semibold underline">
+                Try again
+              </button>{' '}
+              or search below.
+            </p>
+          ) : suggestions.length === 0 ? (
+            <p className="text-sm text-muted">No suggestions for this name. Search below or choose “New product”.</p>
+          ) : (
+            <>
+              <p className="font-medium">Is it one of these?</p>
+              <ProductChoices products={suggestions} disabled={busy} onPick={pick} />
+              <p className="text-sm text-muted">If not, search below or choose “New product”.</p>
+            </>
+          )}
+        </div>
+      )}
       <label className="flex flex-col gap-1.5">
         <span className="font-medium">Find the product</span>
         <span className="flex gap-2">
@@ -121,23 +152,38 @@ function ProductPicker({
         </div>
       )}
       {results && results.length > 0 && (
-        <ul className="divide-y divide-line border border-line bg-surface">
-          {results.slice(0, SHOWN).map((product) => (
-            <li key={product.id}>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => pick(product)}
-                className="min-h-12 w-full px-3 py-2 text-left hover:bg-page"
-              >
-                <span className="block font-medium break-words">{product.name}</span>
-                <span className="block text-sm text-muted">{details(product)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <ProductChoices products={results.slice(0, SHOWN)} disabled={busy} onPick={pick} />
       )}
     </div>
+  )
+}
+
+// A list of Products; clicking one picks it
+function ProductChoices({
+  products,
+  disabled,
+  onPick,
+}: {
+  products: Product[]
+  disabled: boolean
+  onPick: (product: Product) => void
+}) {
+  return (
+    <ul className="divide-y divide-line border border-line bg-surface">
+      {products.map((product) => (
+        <li key={product.id}>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onPick(product)}
+            className="min-h-12 w-full px-3 py-2 text-left hover:bg-page"
+          >
+            <span className="block font-medium break-words">{product.name}</span>
+            <span className="block text-sm text-muted">{details(product)}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
 
