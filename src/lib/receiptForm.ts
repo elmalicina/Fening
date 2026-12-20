@@ -43,6 +43,7 @@ export type LineDraft = {
   kind: 'existing' | 'new'
   product: PickedProduct | null // for 'existing'
   newProduct: NewProductDraft // for 'new'
+  brandUnsure: boolean // the brand was filled in for the User, who has not changed it
 }
 
 export type LineErrors = Partial<Record<'price' | 'product' | keyof NewProductDraft, string>>
@@ -78,6 +79,7 @@ export function emptyLine(): LineDraft {
     kind: 'existing',
     product: null,
     newProduct: { category: '', brand: '', name: '', size: '', unit: '', barcode: '' },
+    brandUnsure: false,
   }
 }
 
