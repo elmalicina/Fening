@@ -4,6 +4,7 @@
 import { useMemo } from 'react'
 import type { Product } from '../lib/products'
 import type { LineDraft, LineErrors, NewProductDraft } from '../lib/receiptForm'
+import { fillNewProduct } from '../lib/receiptNewProduct'
 import { suggestProducts, type PreparedProduct } from '../lib/receiptSuggestions'
 import ProductPicker from './ProductPicker'
 import { CategoryField, UnitField } from './SelectField'
@@ -36,6 +37,14 @@ function ReceiptLineCard({
     if (!ticked || !receiptName) return null // a line added by hand has no name to compare
     return typeof products === 'string' ? products : suggestProducts(receiptName, products)
   }, [ticked, receiptName, products])
+  // "New product" starts with what the receipt says; a line added by hand has no name
+  function changeKind(kind: LineDraft['kind']) {
+    if (kind !== 'new' || !receiptName) return onChange({ kind })
+    // not loaded: the brand is then filled in only when it is a known one
+    const loaded = typeof products === 'string' ? [] : products
+    const newProduct = fillNewProduct(line.newProduct, receiptName, loaded)
+    onChange({ kind, newProduct, brandUnsure: line.brandUnsure || newProduct.brand !== line.newProduct.brand })
+  }
   const asList = (problem?: string) => (problem ? [problem] : [])
 
   return (
@@ -84,7 +93,7 @@ function ReceiptLineCard({
                   type="radio"
                   name={`kind-${line.key}`}
                   checked={line.kind === kind}
-                  onChange={() => onChange({ kind })}
+                  onChange={() => changeKind(kind)}
                 />
                 {kind === 'existing' ? 'Already in Fening' : 'New product'}
               </label>
@@ -101,18 +110,33 @@ function ReceiptLineCard({
             />
           ) : (
             <>
+              {receiptName && (
+                <p role="status" className="text-sm text-muted">
+                  Filled in from the receipt. Check every value.
+                </p>
+              )}
               <CategoryField
                 value={line.newProduct.category}
                 onChange={(category) => changeNew({ category })}
                 error={errors.category}
               />
-              <TextField
-                label="Brand"
-                placeholder="Meggle"
-                value={line.newProduct.brand}
-                onChange={(e) => changeNew({ brand: e.target.value })}
-                errors={asList(errors.brand)}
-              />
+              <div>
+                <TextField
+                  label="Brand"
+                  placeholder="Meggle"
+                  value={line.newProduct.brand}
+                  // once the User typed the brand themselves, it is no longer unsure
+                  onChange={(e) =>
+                    onChange({ newProduct: { ...line.newProduct, brand: e.target.value }, brandUnsure: false })
+                  }
+                  errors={asList(errors.brand)}
+                />
+                {line.brandUnsure && (
+                  <p className="mt-1.5 text-sm text-warning">
+                    This brand was filled in automatically and may be wrong. Please check it.
+                  </p>
+                )}
+              </div>
               <TextField
                 label="Product name"
                 placeholder="Trajno mlijeko 2,8%"

@@ -4,7 +4,7 @@
 
 **Blocked by:** 17 (Receipt-assisted submission)
 
-**Status:** done on branch `feature/line-product-suggestions` (tested on 2026-12-20; commit and pull request are up to the user)
+**Status:** done (merged, #32)
 
 - [x] A pure receipt reading module turns OCR text into lines (name, quantity, unit price, line total, uncertainty flags) (done in ticket 17)
 - [x] A pure module ranks Product suggestions per line
