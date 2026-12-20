@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (Sign up, log in, log out, with roles), 05 (Matching into Supabase)
 
-**Status:** done (parts 1 and 2 merged, #28 and #29; part 3 on `feature/brand-spellings`)
+**Status:** done (merged, #28 to #30)
 
 - [x] A `brands` table holds every brand and its spellings, filled once from `brands.ts`
 - [x] The matcher reads brands from the table and gives the same results as before

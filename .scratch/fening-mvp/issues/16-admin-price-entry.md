@@ -4,7 +4,7 @@
 
 **Blocked by:** 14 (Submit a price for an existing Product, plus Admin review)
 
-**Status:** ready-for-agent
+**Status:** done (merged, #27)
 
 - [ ] Only Admins can enter prices directly
 - [ ] Entry is refused for Listings that have a scraped price

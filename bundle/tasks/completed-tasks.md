@@ -1,10 +1,10 @@
 ---
 type: Event
-title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 16, full scraping, macOS check, design system)
+title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 17 and 20, full scraping, macOS check, design system)
 description: What has been finished and approved so far.
-source: ["ticket 20 done, 2026-12-19", "pull requests #28 and #29 merged, git log, 2026-12-19", "ticket 16 done, 2026-12-18", "pull requests #24 to #26 merged, gh, 2026-12-18", "two-level categories done, 2026-12-18", "pull request #20 merged, git log, 2026-12-17", "ticket 15 done, 2026-12-18", "pull requests #21 and #22 merged, gh, 2026-12-18", "ticket 13 commit 3c44059", "ticket 12 done, 2026-12-17", "ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
-verified: 2026-12-18
-timestamp: 2026-12-18
+source: ["ticket 17 done, 2026-12-20", "pull request #30 merged, git log, 2026-12-19", "ticket 20 done, 2026-12-19", "pull requests #28 and #29 merged, git log, 2026-12-19", "ticket 16 done, 2026-12-18", "pull requests #24 to #26 merged, gh, 2026-12-18", "two-level categories done, 2026-12-18", "pull request #20 merged, git log, 2026-12-17", "ticket 15 done, 2026-12-18", "pull requests #21 and #22 merged, gh, 2026-12-18", "ticket 13 commit 3c44059", "ticket 12 done, 2026-12-17", "ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
+verified: 2026-12-20
+timestamp: 2026-12-20
 tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, milestone-m3, design]
 ---
 # Completed tasks
@@ -188,9 +188,19 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M3: ticket 20, Admin brands and missing brands (2026-12-19)
 
-33. **Ticket 20 done** in three parts: part 1 (`brands` table) merged as pull request #28, part 2 (Missing brands tab) as #29, part 3 (spellings) on branch `feature/brand-spellings` (commit and pull request left to the user). Done on Windows. Rules and reasons: [brands and Admin brand tabs](../decisions/admin-brands.md).
+33. **Ticket 20 done** in three parts: part 1 (`brands` table) merged as pull request #28, part 2 (Missing brands tab) as #29, part 3 (spellings) as #30. Done on Windows. Rules and reasons: [brands and Admin brand tabs](../decisions/admin-brands.md).
     - Database: migration `20261219144303_add_brands_table.sql` (table `brands`, 72 brands filled from `brands.ts`, Admin-only RLS) and `20261219152223_product_brand_source.sql` (`products.brand_source`: auto, admin or none). Both applied by the user with the Supabase CLI (`db push --remote`, after a dry run that listed only the new file). Part 3 needs no migration.
     - Matcher: `npm run match` reads the brands from the table (`scrapers/lib/brandRows.ts`) and keeps Products whose brand an Admin chose or marked "no brand" (`keepAdminBrands`). Dry run after part 1: 72 brands read, 0 products updated.
     - App: Admin "Missing brands" tab (suggestions, new brand, "No brand, on purpose", filter, "Show more", product picture that enlarges on click) and Admin "Brands" tab (spellings, with the checks in `checkNewSpelling`, and a preview count). No new dependency.
     - Tests: `npm test` 105/105 (new `src/lib/brands.test.ts`), `test:scrapers` 125 pass and 1 skipped, `typecheck:scrapers`, lint and build pass. The user tested both tabs in the browser as Admin: adding a brand (Sante became brand 73), choosing an existing brand, the filter, "Show more", "No brand, on purpose", the duplicate-spelling error, adding a spelling and the enlarged picture.
     - Not yet tried: the Guest and regular-user checks in the [RLS checklist](../process/rls-checklist.md), and a real (not dry) `npm run match` that keeps the chosen brands. Teammates must pull `main` before running `npm run match`.
+
+## Milestone M4: ticket 17, receipt-assisted submission (2026-12-20)
+
+34. **Ticket 17 done** on branch `feature/receipt-submission` (not committed yet). Done on Windows. Rules and reasons: [receipt submissions](../decisions/receipt-submissions.md).
+    - Database: migration `20261220152737_receipt_submissions.sql` (table `receipt_submissions`, `price_submissions.receipt_id`, private bucket `receipts`, functions `submit_receipt` and `receipt_photos_to_delete`), applied with the Supabase CLI after a dry run that listed only this file.
+    - App: `/submit/receipt` page with separate "Take a photo" (touch devices) and "Choose a photo" buttons, OCR in a Web Worker, a draft that survives visiting other pages, and receipt groups with the photo in the Admin area.
+    - Dependencies: `ppu-paddle-ocr` 6.11.0 and `onnxruntime-web` 1.31.1.
+    - Moved here from ticket 18: the module that turns receipt text into lines.
+    - Tests: `npm test` 138/138, lint and build pass. Both real receipt samples are read correctly. The database rules passed 58 of 58 checks in a throwaway copy. The user tested the whole flow with the real Supabase and reported that everything works.
+    - Not confirmed separately: the camera button on a phone, an Amko receipt, and the remaining refusals in the [RLS checklist](../process/rls-checklist.md).

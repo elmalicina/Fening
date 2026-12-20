@@ -1,7 +1,7 @@
 // Tests for the price warning on the Admin review screen (ticket 14). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
-import { priceWarning } from './review.ts'
+import { groupByReceipt, priceWarning } from './review.ts'
 
 describe('priceWarning', () => {
   it('gives no warning when there is nothing to compare with', () => {
@@ -28,5 +28,33 @@ describe('priceWarning', () => {
   it('warns just past those limits', () => {
     assert.equal(priceWarning(0.99, [2.0, 3.0]), 'much-lower')
     assert.equal(priceWarning(6.01, [2.0, 3.0]), 'much-higher')
+  })
+})
+
+describe('groupByReceipt', () => {
+  const line = (id: number, receiptId: number | null) => ({
+    id,
+    receipt: receiptId === null ? null : { id: receiptId, photoPath: `photo-${receiptId}.jpg` },
+  })
+  const ids = (groups: ReturnType<typeof groupByReceipt<ReturnType<typeof line>>>) =>
+    groups.map((group) => [group.receipt?.id ?? null, group.submissions.map((s) => s.id)])
+
+  it('puts the lines of a receipt together, also when something is in between', () => {
+    assert.deepEqual(ids(groupByReceipt([line(1, 10), line(2, null), line(3, 10), line(4, 11)])), [
+      [10, [1, 3]],
+      [null, [2]],
+      [11, [4]],
+    ])
+  })
+
+  it('keeps every submission without a receipt on its own', () => {
+    assert.deepEqual(ids(groupByReceipt([line(1, null), line(2, null)])), [
+      [null, [1]],
+      [null, [2]],
+    ])
+  })
+
+  it('gives nothing for an empty queue', () => {
+    assert.deepEqual(groupByReceipt([]), [])
   })
 })

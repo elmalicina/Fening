@@ -15,6 +15,7 @@ Approved technical and team decisions, with the reason.
 - [Scraper reads every page](scraper-full-pagination.md): whole categories instead of 25 products, 50 per Tropic request
 - [Ingest then match](ingest-then-match.md): listings stored first in Supabase, matching never deletes them
 - [Receipt images](receipt-images-privacy.md): private bucket, deleted after review
+- [Receipt submissions](receipt-submissions.md): many prices from one photo, reviewed one by one, photo deleted by the Admin's browser
 - [Supabase CLI migrations](supabase-cli-migrations.md): `npx supabase db push`, the database keeps a migration history
 - [OCR engine](ocr-engine.md): PaddleOCR in the browser replaces Tesseract.js
 - [Design system](design-system.md): colours, fonts, shapes, light and dark mode, and the two home pages; mobile and desktop
