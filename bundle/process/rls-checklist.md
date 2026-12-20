@@ -2,7 +2,7 @@
 type: Process
 title: RLS checklist
 description: One row per table, showing who can read and write it and how that was tested by hand.
-source: ["ticket 17", "supabase/migrations/20261220152737_receipt_submissions.sql", "ticket 20", "supabase/migrations/20261219144303_add_brands_table.sql", "ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql", "ticket 16", "supabase/migrations/20261218190000_admin_price_entry.sql"]
+source: ["ticket 19", "supabase/migrations/20261220220604_receipt_aliases.sql", "ticket 17", "supabase/migrations/20261220152737_receipt_submissions.sql", "ticket 20", "supabase/migrations/20261219144303_add_brands_table.sql", "ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql", "ticket 16", "supabase/migrations/20261218190000_admin_price_entry.sql"]
 verified: 2026-12-20
 timestamp: 2026-12-20
 tags: [rls, supabase, security, checklist]
@@ -27,6 +27,7 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 | `brands` | yes | Only Admins. The match command (secret key) reads it too. | Admins add a brand and change its `aliases` (spellings) only (ticket 20). The name cannot be changed and nothing is deleted. The first rows come from the migration. | No, see below |
 | `receipt_submissions` | yes | A User reads only their own receipts; Admins read all. Guests read nothing. | Users add only for themselves, through `submit_receipt()`, with a photo they really uploaded. Admins only empty `image_path`, after the photo is gone. Nobody deletes from the app. | Partly, see below |
 | Storage bucket `receipts` (private) | yes (`storage.objects`) | A User reads only photos in their own folder (`<user id>/`); Admins read all. Guests read nothing. | Users upload only to their own folder (JPEG, at most 2 MB). Admins delete a photo only when no line of its receipt is pending. A photo without a receipt: its User may delete it, an Admin only after one day. Never replaced. | Partly, see below |
+| `receipt_aliases` | yes | Everyone, also Guests, except `approved_by`. | Only Admins, in their own name, and only inside the trigger that runs when a receipt line is approved (ticket 19). Nobody writes, changes or deletes an alias directly. | Partly, see below |
 
 ## How to test `profiles`
 1. Logged out, reading `profiles` returns no rows or a permission error.
@@ -103,3 +104,12 @@ Checked 2026-12-20 in a throwaway in-memory copy of the database (PGlite, all mi
 4. If one line is refused (for example the Store has a scraped price), no line and no receipt is saved. The same Product twice on one receipt is refused.
 5. As an Admin, deleting the photo while a line is pending deletes nothing. After the last decision it works, and the receipt and its lines stay.
 6. As a User, deleting the photo of a sent receipt deletes nothing.
+
+## How to test receipt aliases (ticket 19)
+Checked 2026-12-20 in a throwaway in-memory copy of the database (PGlite, all migrations, a stand-in for Supabase Storage): 20 of 20 checks passed. The test failed on three broken copies of the migration: without the trigger, without `pg_trigger_depth()`, and with `approved_by` readable. The user tested the receipt page and the Admin card in the browser the same day.
+1. A receipt saves each line's name, trimmed; a line typed by hand has none. A name on a submission without a receipt is refused.
+2. A Guest, a User and an Admin cannot add an alias directly. An Admin cannot change or delete one directly.
+3. Approving a receipt line saves an alias for its Store and Product, in the Admin's name. Approving a new Product (create) does too. Rejecting saves none.
+4. The same name approved later for another Product replaces the alias (still one row). The same name at another Store is its own alias.
+5. Guests and Users read aliases, but not `approved_by`.
+

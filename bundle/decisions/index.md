@@ -26,3 +26,4 @@ Approved technical and team decisions, with the reason.
 - [Two-level categories](category-hierarchy.md): main categories and subcategories shared by search, the form, the database and the scraper
 - [Brands table and Admin brand tabs](admin-brands.md): brands and spellings in a table, Admins fill in missing brands, the matcher keeps their choice
 - [Admin price entry](admin-price-entry.md): Admins set a price directly, one hand-made Listing per Store and Product, scraped prices win
+- [Receipt aliases](receipt-aliases.md): an approved receipt line teaches its Store's name for the Product, suggested first next time
