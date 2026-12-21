@@ -1,8 +1,9 @@
 // Reading Products for search, category browsing and product details.
 // Only the products table is used here, so prices cannot show up, and
 // Listings that are not matched to a Product are never included.
-import { categoryName, type Subcategory } from './categories'
+import { categoryName, subcategoryOfOstaloType, type Subcategory } from './categories'
 import { OTHER_TYPE, ostaloType } from './ostaloTypes'
+import { multiStoreCount, sortProductsByStores } from './productOrder'
 import { supabase } from './supabase'
 
 export type Product = {
@@ -14,7 +15,7 @@ export type Product = {
   attrs: Record<string, string>
   size_label: string | null
   barcode: string | null
-  listings: { image_url: string | null }[] // only used for the picture
+  listings: { image_url: string | null; store_id: string }[] // the picture, and which Stores sell it
 }
 
 export type ProductGroup = {
@@ -27,7 +28,7 @@ export type ProductGroup = {
 // "!inner" leaves out Products that no longer have any Listing (the matcher
 // never deletes a Product when its Listings move to another one).
 const COLUMNS =
-  'id, name, brand, category, variant_key, attrs, size_label, barcode, listings!inner(image_url)'
+  'id, name, brand, category, variant_key, attrs, size_label, barcode, listings!inner(image_url, store_id)'
 
 // The first picture any of the Product's Listings has, if there is one.
 export function productImage(product: Product): string | null {
@@ -146,18 +147,30 @@ export function groupByComparisonGroup(products: Product[]): ProductGroup[] {
   const groups = new Map<string, ProductGroup>()
   for (const product of products) {
     const type = product.category === 'ostalo' ? ostaloType(foldSearch(product.name)) : null
-    const key = type ? `ostalo|${type}` : product.variant_key
+    // An Ostalo product that belongs to a subcategory joins the group a User's
+    // Product in that subcategory has (its variant_key is the category id), so
+    // the subcategory shows one group, not two with the same name.
+    const owner = type ? subcategoryOfOstaloType(type) : undefined
+    const key = owner ? owner.category : type ? `ostalo|${type}` : product.variant_key
     let group = groups.get(key)
     if (!group) {
-      group = { key, title: type ?? groupTitle(product.variant_key), products: [] }
+      group = {
+        key,
+        title: owner ? categoryName(owner.category) : (type ?? groupTitle(product.variant_key)),
+        products: [],
+      }
       groups.set(key, group)
     }
     group.products.push(product)
   }
+  // Products sold by more Stores come first inside a group, and groups with more
+  // of them come first, so what can be compared is at the top.
+  for (const group of groups.values()) group.products = sortProductsByStores(group.products)
   return [...groups.values()].sort(
     (a, b) =>
       // the leftovers ("Razno") always come last
       Number(a.title === OTHER_TYPE) - Number(b.title === OTHER_TYPE) ||
+      multiStoreCount(b.products) - multiStoreCount(a.products) ||
       a.title.localeCompare(b.title, 'bs', { numeric: true }),
   )
 }

@@ -40,9 +40,14 @@ function MySubmissions() {
         <p className="mt-1 text-sm text-muted">
           Prices and new products you sent in. An approved price shows up in comparisons.
         </p>
-        <Link to="/submit/receipt" className={`${buttonClass('secondary')} mt-4`}>
-          Send prices from a receipt
-        </Link>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link to="/submit/receipt" className={buttonClass('secondary')}>
+            Send prices from a receipt
+          </Link>
+          <Link to="/submit/new" className={buttonClass('secondary')}>
+            Submit a new product
+          </Link>
+        </div>
       </div>
 
       {!current ? (

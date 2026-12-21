@@ -168,6 +168,13 @@ export function subcategoryOfCategory(categoryId: string): Subcategory | undefin
   return ALL_SUBCATEGORIES.find((item) => item.id === categoryId && item.category === categoryId)
 }
 
+// The subcategory that an "Ostalo" type (see ostaloTypes.ts) belongs to, or
+// undefined for "Razno", which stays in Ostalo. Search uses it to put such
+// a product in the same group as the Products Users submit to that subcategory.
+export function subcategoryOfOstaloType(type: string): Subcategory | undefined {
+  return ALL_SUBCATEGORIES.find((item) => item.category !== 'ostalo' && item.legacyTypes.includes(type))
+}
+
 export function mainCategoryOf(subId: string): MainCategory | undefined {
   return MAIN_CATEGORIES.find((main) => main.subcategories.some((item) => item.id === subId))
 }

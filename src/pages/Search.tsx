@@ -14,11 +14,13 @@ import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import NavIcon from '../components/NavIcon'
+import TextField from '../components/TextField'
 import ProductImage from '../components/ProductImage.tsx'
 import { MAIN_CATEGORIES, findSubcategory, mainCategoryOf, subcategoryOfCategory } from '../lib/categories'
 import { setCurrentListId } from '../lib/currentList'
 import {
   addToCurrentList,
+  createList,
   loadListItems,
   loadLists,
   pickCurrentList,
@@ -36,6 +38,7 @@ import { saveRecentSearch } from '../lib/recentSearch'
 import { useGuestList } from '../lib/useGuestList'
 import { useRole } from '../lib/useRole'
 import { useSession } from '../lib/useSession'
+import { validateListName } from '../lib/validation'
 
 // What search knows about a logged-in User's lists: all of them (for the
 // dropdown), which one products go to, and how many of each Product that
@@ -63,6 +66,11 @@ function Search() {
   const isAdmin = useRole() === 'admin' // ticket 16: Admins set prices directly
 
   const [loadedLists, setLoadedLists] = useState<MyLists | null>(null)
+  // The "New list" box above the results (a logged-in User makes and names a list here)
+  const [newListOpen, setNewListOpen] = useState(false)
+  const [newListName, setNewListName] = useState('')
+  const [newListError, setNewListError] = useState<string | null>(null)
+  const [creatingList, setCreatingList] = useState(false)
   const [addingId, setAddingId] = useState<number | null>(null) // the Product being saved
   const [addMessage, setAddMessage] = useState<{ text: string; failed: boolean } | null>(null)
 
@@ -112,6 +120,36 @@ function Search() {
     }
   }
 
+  // Makes a list with the typed name and sends the next products to it.
+  async function handleCreateList(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!userId || creatingList) return
+    const problem = validateListName(newListName)
+    if (problem) {
+      setNewListError(problem)
+      return
+    }
+    setCreatingList(true)
+    setNewListError(null)
+    try {
+      const list = await createList(newListName)
+      setCurrentListId(userId, list.id) // the List page and the next visit use it too
+      setLoadedLists((latest) => ({
+        userId,
+        lists: [list, ...(latest?.userId === userId ? latest.lists : [])], // newest first
+        currentId: list.id,
+        quantities: new Map(), // a new list is empty
+      }))
+      setNewListOpen(false)
+      setNewListName('')
+      setAddMessage({ text: `Created “${list.name}”. Products you add now go there.`, failed: false })
+    } catch {
+      setNewListError('Couldn’t create the list. Try again.')
+    } finally {
+      setCreatingList(false)
+    }
+  }
+
   async function handleAdd(product: Product, variant: string) {
     setAddMessage(null)
     if (!userId) {
@@ -145,6 +183,65 @@ function Search() {
     } finally {
       setAddingId(null)
     }
+  }
+
+  // One product card: picture, name, and the buttons. `variant` is the group title (kept on a Guest list).
+  function renderProduct(product: Product, variant: string) {
+    const quantity = quantityOnList(product.id)
+    return (
+      <li
+        key={product.id}
+        className="flex flex-col overflow-hidden rounded-card border border-line bg-surface transition hover:-translate-y-1 hover:border-blue"
+      >
+        <ProductImage url={productImage(product)} size="lg" />
+        <div className="flex flex-1 flex-col gap-1 p-3">
+          {/* line-clamp-2: long names stop after two lines with "…" (title shows all) */}
+          <p title={product.name} className="line-clamp-2 text-sm font-semibold break-words">
+            {product.name}
+          </p>
+          <p className="truncate text-xs text-muted">
+            {[product.brand, product.size_label].filter(Boolean).join(' · ')}
+          </p>
+          {/* mt-auto pushes the buttons to the bottom, so they line up across a row */}
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => handleAdd(product, variant)}
+            // still checking who is logged in, or this Product is being saved
+            disabled={session === undefined || addingId === product.id}
+            className="mt-auto w-full px-2 text-sm"
+          >
+            {addingId === product.id ? 'Adding…' : quantity > 0 ? `Add one more (${quantity} in list)` : 'Add to list'}
+          </Button>
+          {/* "Compare this product": the comparison page for just this one */}
+          <Link
+            to={`/compare?product=${product.id}`}
+            className="text-center text-xs font-semibold text-blue hover:underline"
+          >
+            Compare prices
+          </Link>
+          {/* ticket 16: Admins set a price directly, without the queue */}
+          {isAdmin ? (
+            <Link
+              to={`/admin/price?product=${product.id}`}
+              className="text-center text-xs font-semibold text-blue hover:underline"
+            >
+              Set price
+            </Link>
+          ) : (
+            /* ticket 14: logged-in Users can report a price they saw */
+            session && (
+              <Link
+                to={`/submit?product=${product.id}`}
+                className="text-center text-xs font-semibold text-blue hover:underline"
+              >
+                Submit a price
+              </Link>
+            )
+          )}
+        </div>
+      </li>
+    )
   }
 
   const q = params.get('q') ?? ''
@@ -211,11 +308,11 @@ function Search() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <h1 className="text-2xl sm:text-3xl">Search products</h1>
 
-      {/* Logged-in Users with two or more lists choose where products go,
-          before they search. (One list or none: nothing to choose. Guests:
+      {/* Logged-in Users choose where products go, or make a new list, before
+          they search. (No list yet: the first "Add to list" makes one. Guests:
           one temporary list.) A navy bar, like the "How it works" panel on
           the home page, so it stands out from the white search parts. */}
-      {myLists && myLists.lists.length > 1 && myLists.currentId !== null && (
+      {myLists && myLists.currentId !== null && (
         <div className="flex items-center gap-3 bg-navy py-2 pr-3 pl-4 text-white dark:border dark:border-line dark:bg-blue-wash">
           <span className="shrink-0 text-blue-light">
             <NavIcon name="list" />
@@ -247,7 +344,46 @@ function Search() {
               </span>
             </span>
           </label>
+          <button
+            type="button"
+            onClick={() => setNewListOpen((open) => !open)}
+            aria-expanded={newListOpen}
+            disabled={addingId !== null}
+            // self-end: level with the list name and "Change" (the small caption above them is skipped)
+            className="flex min-h-10 shrink-0 items-center self-end px-2 text-sm font-semibold text-blue-light underline underline-offset-2 hover:text-white disabled:opacity-60"
+          >
+            New list
+          </button>
         </div>
+      )}
+
+      {myLists && newListOpen && (
+        <form onSubmit={handleCreateList} className="flex flex-col gap-3 border border-line bg-surface p-4">
+          <TextField
+            label="Name of the new list"
+            value={newListName}
+            onChange={(e) => setNewListName(e.target.value)}
+            disabled={creatingList}
+            errors={newListError ? [newListError] : []}
+            autoFocus
+          />
+          <div className="flex gap-2">
+            <Button type="submit" disabled={creatingList}>
+              {creatingList ? 'Creating…' : 'Create list'}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={creatingList}
+              onClick={() => {
+                setNewListOpen(false)
+                setNewListError(null)
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
       )}
 
       <form onSubmit={handleSubmit} role="search" className="flex gap-2">
@@ -337,6 +473,13 @@ function Search() {
         <p role="status" className="text-muted">
           No products found.
         </p>
+      ) : q ? (
+        // A name search shows the products at once, without the group rows
+        <ul className="grid animate-fade grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {groupByComparisonGroup(current.products).flatMap((group) =>
+            group.products.map((product) => renderProduct(product, group.title)),
+          )}
+        </ul>
       ) : (
         <div className="flex flex-col gap-2">
           {groupByComparisonGroup(current.products).map((group) => (
@@ -361,67 +504,7 @@ function Search() {
               {/* small photo cards: 2 per row on phones, up to 5 on desktop, so about
                   three rows fit on one screen */}
               <ul className="grid animate-fade grid-cols-2 gap-3 border-t border-line p-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-                {group.products.map((product) => {
-                  const quantity = quantityOnList(product.id)
-                  return (
-                    <li
-                      key={product.id}
-                      className="flex flex-col overflow-hidden rounded-card border border-line bg-surface transition hover:-translate-y-1 hover:border-blue"
-                    >
-                      <ProductImage url={productImage(product)} size="lg" />
-                      <div className="flex flex-1 flex-col gap-1 p-3">
-                        {/* line-clamp-2: long names stop after two lines with "…" (title shows all) */}
-                        <p title={product.name} className="line-clamp-2 text-sm font-semibold break-words">
-                          {product.name}
-                        </p>
-                        <p className="truncate text-xs text-muted">
-                          {[product.brand, product.size_label].filter(Boolean).join(' · ')}
-                        </p>
-                        {/* mt-auto pushes the buttons to the bottom, so they line up across a row */}
-                        <Button
-                          variant="secondary"
-                          type="button"
-                          onClick={() => handleAdd(product, group.title)}
-                          // still checking who is logged in, or this Product is being saved
-                          disabled={session === undefined || addingId === product.id}
-                          className="mt-auto w-full px-2 text-sm"
-                        >
-                          {addingId === product.id
-                            ? 'Adding…'
-                            : quantity > 0
-                              ? `Add one more (${quantity} in list)`
-                              : 'Add to list'}
-                        </Button>
-                        {/* "Compare this product": the comparison page for just this one */}
-                        <Link
-                          to={`/compare?product=${product.id}`}
-                          className="text-center text-xs font-semibold text-blue hover:underline"
-                        >
-                          Compare prices
-                        </Link>
-                        {/* ticket 16: Admins set a price directly, without the queue */}
-                        {isAdmin ? (
-                          <Link
-                            to={`/admin/price?product=${product.id}`}
-                            className="text-center text-xs font-semibold text-blue hover:underline"
-                          >
-                            Set price
-                          </Link>
-                        ) : (
-                          /* ticket 14: logged-in Users can report a price they saw */
-                          session && (
-                            <Link
-                              to={`/submit?product=${product.id}`}
-                              className="text-center text-xs font-semibold text-blue hover:underline"
-                            >
-                              Submit a price
-                            </Link>
-                          )
-                        )}
-                      </div>
-                    </li>
-                  )
-                })}
+                {group.products.map((product) => renderProduct(product, group.title))}
               </ul>
             </details>
           ))}
@@ -429,8 +512,8 @@ function Search() {
       )}
 
       {/* ticket 15: logged-in Users can report a Product that is missing.
-          Shown after every finished search, with or without results. */}
-      {session && current && !current.failed && (
+          Always shown at the bottom of the page, also before a search. */}
+      {session && (
         <p className="text-sm text-muted">
           Can’t find the product?{' '}
           <Link to="/submit/new" className="font-semibold text-blue hover:underline">

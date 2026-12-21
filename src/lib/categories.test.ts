@@ -8,6 +8,7 @@ import {
   findSubcategory,
   mainCategoryOf,
   subcategoryOfCategory,
+  subcategoryOfOstaloType,
 } from './categories.ts'
 import { OSTALO_TYPES } from './ostaloTypes.ts'
 
@@ -49,5 +50,23 @@ describe('category tree', () => {
     assert.equal(subcategoryOfCategory('riza')?.id, 'riza')
     assert.equal(subcategoryOfCategory('ostalo'), undefined)
     assert.equal(findSubcategory('nope'), undefined)
+  })
+})
+
+describe('subcategoryOfOstaloType', () => {
+  it('finds the subcategory an "Ostalo" type belongs to, so its products join the same group as Users\' products', () => {
+    assert.equal(subcategoryOfOstaloType('Čokolada')?.category, 'cokolada')
+    assert.equal(subcategoryOfOstaloType('Dodaci za kafu')?.category, 'kafa')
+    assert.equal(subcategoryOfOstaloType('Neprehrambeni proizvodi')?.category, 'kucanstvo')
+  })
+
+  it('has none for "Razno", which really stays in Ostalo', () => {
+    assert.equal(subcategoryOfOstaloType('Razno'), undefined)
+  })
+
+  it('has one for every type except "Razno"', () => {
+    for (const type of OSTALO_TYPES.filter((item) => item !== 'Razno')) {
+      assert.ok(subcategoryOfOstaloType(type), type)
+    }
   })
 })
