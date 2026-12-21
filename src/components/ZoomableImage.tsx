@@ -4,11 +4,11 @@
 import { useRef } from 'react'
 import ProductImage from './ProductImage'
 
-function ZoomableImage({ url, name }: { url: string | null; name: string }) {
+function ZoomableImage({ url, name, size = 'sm' }: { url: string | null; name: string; size?: 'sm' | 'lg' }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   // No picture: nothing to enlarge
-  if (!url) return <ProductImage url={null} />
+  if (!url) return <ProductImage url={null} size={size} />
 
   return (
     <>
@@ -16,9 +16,9 @@ function ZoomableImage({ url, name }: { url: string | null; name: string }) {
         type="button"
         onClick={() => dialogRef.current?.showModal()}
         aria-label={`Enlarge the picture of ${name}`}
-        className="shrink-0 cursor-zoom-in"
+        className={size === 'lg' ? 'block w-full cursor-zoom-in' : 'shrink-0 cursor-zoom-in'}
       >
-        <ProductImage url={url} />
+        <ProductImage url={url} size={size} />
       </button>
       <dialog
         ref={dialogRef}
