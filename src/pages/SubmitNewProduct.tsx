@@ -4,7 +4,7 @@
 // one that already exists, so there are no duplicates. Nothing is shown to
 // anyone else before that.
 import { useEffect, useState, type SubmitEvent } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import { CategoryField, UnitField } from '../components/SelectField'
 import TextField from '../components/TextField'
@@ -45,7 +45,9 @@ function SubmitNewProduct() {
   const [unit, setUnit] = useState('')
   const [price, setPrice] = useState('')
   const [seenOn, setSeenOn] = useState(today)
-  const [barcode, setBarcode] = useState('')
+  // The Scan page links here with the barcode it could not find (?barcode=...)
+  const [params] = useSearchParams()
+  const [barcode, setBarcode] = useState(() => params.get('barcode') ?? '')
 
   const [errors, setErrors] = useState<Errors>({})
   const [sending, setSending] = useState(false)

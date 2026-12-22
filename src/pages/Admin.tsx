@@ -1,7 +1,7 @@
 // Admin area (ticket 14): review submitted prices. Only Admins get here
 // (RequireAdmin in App.tsx), and the database checks it again.
 //
-// Five tabs:
+// Six tabs:
 // - Prices to review: each pending submission next to the same Product's current
 //   prices at the other Stores, so a wrong number stands out. Approve adds
 //   the Price; Reject changes nothing public.
@@ -11,6 +11,7 @@
 //   see components/MatchReview.tsx.
 // - Missing brands (ticket 20): Products without a brand; see components/MissingBrands.tsx.
 // - Brands (ticket 20): the spellings of each brand; see components/BrandSpellings.tsx.
+// - Barcodes (barcode and scan): the barcode of a Product, for the Scan page; see components/ProductBarcodes.tsx.
 //
 // A submitted new Product (ticket 15) shows in "Prices to review" with the
 // existing Products it may be the same as: the Admin links it to one of them,
@@ -24,6 +25,7 @@ import Button from '../components/Button'
 import MatchReview from '../components/MatchReview'
 import BrandSpellings from '../components/BrandSpellings'
 import MissingBrands from '../components/MissingBrands'
+import ProductBarcodes from '../components/ProductBarcodes'
 import ReceiptPhoto from '../components/ReceiptPhoto'
 import StatusBadge from '../components/StatusBadge'
 import { compareStores, type ListingPrice, type Store } from '../lib/compare'
@@ -51,7 +53,7 @@ type Loaded = {
 }
 
 function Admin() {
-  const [tab, setTab] = useState<'waiting' | 'history' | 'matches' | 'brands' | 'spellings'>('waiting')
+  const [tab, setTab] = useState<'waiting' | 'history' | 'matches' | 'brands' | 'spellings' | 'barcodes'>('waiting')
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [busyId, setBusyId] = useState<number | null>(null) // the submission being decided
   const [errors, setErrors] = useState<Record<number, string>>({}) // per submission
@@ -166,7 +168,7 @@ function Admin() {
 
       {/* The tabs. aria-pressed tells screen readers which one is open. */}
       <div className="flex gap-2 border-b border-line">
-        {(['waiting', 'history', 'matches', 'brands', 'spellings'] as const).map((name) => (
+        {(['waiting', 'history', 'matches', 'brands', 'spellings', 'barcodes'] as const).map((name) => (
           <button
             key={name}
             type="button"
@@ -182,20 +184,24 @@ function Admin() {
                   ? 'Product matches'
                   : name === 'brands'
                     ? 'Missing brands'
-                    : 'Brands'}
+                    : name === 'spellings'
+                      ? 'Brands'
+                      : 'Barcodes'}
           </button>
         ))}
       </div>
 
       {/* Matches and Missing brands show their own messages */}
-      {message && tab !== 'matches' && tab !== 'brands' && tab !== 'spellings' && (
+      {message && tab !== 'matches' && tab !== 'brands' && tab !== 'spellings' && tab !== 'barcodes' && (
         <p role="status" className="border border-line bg-surface p-4">
           {message}
         </p>
       )}
 
       {/* History and Matches are loaded each time their tab opens, so they show the latest data */}
-      {tab === 'spellings' ? (
+      {tab === 'barcodes' ? (
+        <ProductBarcodes />
+      ) : tab === 'spellings' ? (
         <BrandSpellings />
       ) : tab === 'brands' ? (
         <MissingBrands />

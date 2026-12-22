@@ -27,3 +27,6 @@ Approved technical and team decisions, with the reason.
 - [Brands table and Admin brand tabs](admin-brands.md): brands and spellings in a table, Admins fill in missing brands, the matcher keeps their choice
 - [Admin price entry](admin-price-entry.md): Admins set a price directly, one hand-made Listing per Store and Product, scraped prices win
 - [Receipt aliases](receipt-aliases.md): an approved receipt line teaches its Store's name for the Product, suggested first next time
+- [Search order and chocolate grouping](search-order-and-grouping.md): Products sold in more Stores first, a name search is a flat grid, scraped and submitted chocolate in one group
+- [Sign-up with a username, forgot password and the Profile tab](accounts-and-profile.md): username in Supabase metadata, Google button, password reset, change username and Log out
+- [Barcodes and the Scan page](barcode-and-scan.md): Admins type a Product's barcode, Users scan a package (photo read by the receipt OCR) and see the prices

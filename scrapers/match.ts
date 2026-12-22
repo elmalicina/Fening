@@ -22,6 +22,7 @@ import {
   assignProductIds,
   decisionsToMappings,
   keepAdminBrands,
+  keepStoredBarcodes,
   listingChanges,
   listingKey,
   mappingsToDecisions,
@@ -183,7 +184,9 @@ async function main() {
   // 5. Keep product ids stable: each group keeps the product its Listings already have.
   const currentProductOf = new Map(listings.map((l) => [l.id, l.product_id]));
   const assigned = assignProductIds(groupsFound, currentProductOf);
-  const groups = keepAdminBrands(groupsFound, assigned, storedById);
+  // An Admin's brand and a barcode typed in the app are kept (the matcher finds neither in the stores' data)
+  const storedBarcodes = new Map(storedProducts.map((p) => [p.id, p.barcode]));
+  const groups = keepStoredBarcodes(keepAdminBrands(groupsFound, assigned, storedById), assigned, storedBarcodes);
 
   const newGroups = groups.filter((g) => assigned.get(g.key) === null);
   const changedGroups = groups.filter((g) => {
