@@ -2,6 +2,7 @@
 // - Guest: what Fening does and how to use it, step by step
 // - User: a welcome, their latest search and the list they used last
 // No prices here: prices are shown only on the Compare page.
+import { displayName } from '../lib/displayName'
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import NavIcon, { type NavIconName } from '../components/NavIcon'
@@ -17,7 +18,7 @@ function Home() {
 
   // Still checking who is logged in: show nothing, so the wrong page never flashes
   if (session === undefined) return null
-  return session ? <UserHome userId={session.user.id} email={session.user.email ?? ''} /> : <GuestHome />
+  return session ? <UserHome userId={session.user.id} email={displayName(session.user)} /> : <GuestHome />
 }
 
 // ---------------------------------------------------------------- Guest

@@ -23,6 +23,8 @@ function useNavItems(): NavItem[] {
   ]
   // Users: the prices they submitted (ticket 14)
   if (session) items.push({ to: '/submissions', label: 'Submissions', icon: 'store' })
+  // Users: their profile, with the username and Log out
+  if (session) items.push({ to: '/profile', label: 'Profile', icon: 'login' })
   if (session === null) items.push({ to: '/login', label: 'Log in', icon: 'login' })
   if (role === 'admin') items.push({ to: '/admin', label: 'Admin', icon: 'admin' })
   return items
