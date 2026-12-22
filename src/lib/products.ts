@@ -107,6 +107,18 @@ export async function getProduct(id: number): Promise<Product | null> {
   return data as Product | null
 }
 
+// The Product with this barcode (the Scan page). null = no Product has it.
+// A barcode is unique among Products (a database rule), so there is at most one.
+export async function getProductByBarcode(barcode: string): Promise<Product | null> {
+  const { data, error } = await supabase
+    .from('products')
+    .select(COLUMNS)
+    .eq('barcode', barcode)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  return data as Product | null
+}
+
 // Asks for one page after another until a page comes back that is not full.
 async function readAllPages(
   readPage: (

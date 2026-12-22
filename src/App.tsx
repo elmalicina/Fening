@@ -14,6 +14,7 @@ import MySubmissions from './pages/MySubmissions.tsx'
 import NamedList from './pages/NamedList.tsx'
 import Profile from './pages/Profile.tsx'
 import ResetPassword from './pages/ResetPassword.tsx'
+import Scan from './pages/Scan.tsx'
 import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
 import SubmitNewProduct from './pages/SubmitNewProduct.tsx'
@@ -66,6 +67,15 @@ function App() {
           element={
             <RequireLogin message="Log in to send prices from a receipt.">
               <SubmitReceipt />
+            </RequireLogin>
+          }
+        />
+        {/* barcode and scan: a photo of a barcode shows the prices (logged-in Users only) */}
+        <Route
+          path="/scan"
+          element={
+            <RequireLogin message="Log in to scan a barcode.">
+              <Scan />
             </RequireLogin>
           }
         />

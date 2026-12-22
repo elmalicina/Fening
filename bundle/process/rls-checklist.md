@@ -2,9 +2,9 @@
 type: Process
 title: RLS checklist
 description: One row per table, showing who can read and write it and how that was tested by hand.
-source: ["ticket 19", "supabase/migrations/20261220220604_receipt_aliases.sql", "ticket 17", "supabase/migrations/20261220152737_receipt_submissions.sql", "ticket 20", "supabase/migrations/20261219144303_add_brands_table.sql", "ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql", "ticket 16", "supabase/migrations/20261218190000_admin_price_entry.sql"]
-verified: 2026-12-20
-timestamp: 2026-12-20
+source: ["barcode and scan", "supabase/migrations/20261222185205_admin_set_barcode.sql", "ticket 19", "supabase/migrations/20261220220604_receipt_aliases.sql", "ticket 17", "supabase/migrations/20261220152737_receipt_submissions.sql", "ticket 20", "supabase/migrations/20261219144303_add_brands_table.sql", "ticket 03", "supabase/migrations/20261208000000_create_profiles.sql", "ticket 04", "supabase/migrations/20261211120000_create_stores_listings_prices.sql", "ticket 05", "supabase/migrations/20261211150000_create_products_and_matching.sql", "ticket 11", "supabase/migrations/20261215120000_create_shopping_lists.sql", "ticket 14", "supabase/migrations/20261216182959_create_price_submissions.sql", "ticket 13", "supabase/migrations/20261218120000_admin_match_review.sql", "ticket 15", "supabase/migrations/20261218160000_new_product_submissions.sql", "ticket 16", "supabase/migrations/20261218190000_admin_price_entry.sql"]
+verified: 2026-12-22
+timestamp: 2026-12-22
 tags: [rls, supabase, security, checklist]
 ---
 # RLS checklist
@@ -18,7 +18,7 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 | `listings` | yes | Everyone, also Guests. | The scraper's secret key (insert, update). Admins add a Listing with `origin` = `submission` when they approve a price (ticket 14), or `origin` = `admin` through `admin_set_price()` (ticket 16). Admins change only `product_id`, through `resolve_match_review()` (ticket 13). Never deleted. | Partly, see below |
 | `prices` | yes | Everyone, also Guests. | The scraper's secret key (insert only). Admins add Prices with source `submission`, only through approving (ticket 14), and source `admin` through `admin_set_price()` (ticket 16). Never changed or deleted. | Partly, see below |
 | `latest_prices` (view) | uses the reader's rules | Everyone, also Guests. | Not writable (it is a view). | Partly, see below |
-| `products` | yes | Everyone, also Guests. | The match command (secret key: insert, update). Admins add a Product when they approve a new-Product submission, through `review_new_product()` (ticket 15). Admins change only `brand` and `brand_source` (the "Missing brands" tab, ticket 20). Never deleted. | Partly, see below |
+| `products` | yes | Everyone, also Guests. | The match command (secret key: insert, update). Admins add a Product when they approve a new-Product submission, through `review_new_product()` (ticket 15). Admins change only `brand` and `brand_source` (the "Missing brands" tab, ticket 20) and `barcode` (the "Barcodes" tab, barcode and scan; digits only, unique). Never deleted. | Partly, see below |
 | `match_decisions` | yes | Only Admins (`private.is_admin()` reads `profiles.role`). | The match command (insert). Admins insert, always in their own name (`decided_by`), through `resolve_match_review()` (ticket 13, runs with the Admin's own rights). Never changed or deleted. | Partly, see below |
 | `match_review_items` | yes | Only Admins. | The match command (insert, delete when the list is refreshed). Admins delete a pair when they decide it, through `resolve_match_review()` (ticket 13). | Partly, see below |
 | `shopping_lists` | yes | A logged-in user reads only their own lists. Guests and Admins read nobody else's. | The owner only: create, rename (`name` column only), delete. `user_id` is set from the login, never by the app. | Partly, see below |
@@ -28,6 +28,15 @@ Row Level Security (RLS) decides which rows each user may see or change. Every n
 | `receipt_submissions` | yes | A User reads only their own receipts; Admins read all. Guests read nothing. | Users add only for themselves, through `submit_receipt()`, with a photo they really uploaded. Admins only empty `image_path`, after the photo is gone. Nobody deletes from the app. | Partly, see below |
 | Storage bucket `receipts` (private) | yes (`storage.objects`) | A User reads only photos in their own folder (`<user id>/`); Admins read all. Guests read nothing. | Users upload only to their own folder (JPEG, at most 2 MB). Admins delete a photo only when no line of its receipt is pending. A photo without a receipt: its User may delete it, an Admin only after one day. Never replaced. | Partly, see below |
 | `receipt_aliases` | yes | Everyone, also Guests, except `approved_by`. | Only Admins, in their own name, and only inside the trigger that runs when a receipt line is approved (ticket 19). Nobody writes, changes or deletes an alias directly. | Partly, see below |
+
+## How to test product barcodes (barcode and scan)
+Before the migration, a read-only query on 2026-12-22 showed 3,208 Products, 1 with a barcode and none shared. The migration was applied the same day; it was not run in a throwaway copy of the database (PGlite was not installed). The user then saved a barcode as an Admin in the "Barcodes" tab, and the Scan page found that Product. The refusals below are not tried by hand yet.
+1. Logged out or as a regular User, changing `products.barcode` is refused (a permission error, or 0 rows changed).
+2. As an Admin, a barcode of 8 or 12 to 14 digits is saved; letters, 7 digits or 15 digits are refused (`23514`).
+3. As an Admin, the same barcode on a second Product is refused (`23505`, "Another product already has this barcode."). Many Products without a barcode are fine.
+4. As an Admin, changing any other column of `products` (name, category, ...) is still refused.
+5. As an Admin, "Remove barcode" empties it.
+6. After `npm run match`, a barcode typed in the app is still there (`npm run match -- --dry-run` shows no change for it).
 
 ## How to test `profiles`
 1. Logged out, reading `profiles` returns no rows or a permission error.

@@ -308,6 +308,16 @@ function Search() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <h1 className="text-2xl sm:text-3xl">Search products</h1>
 
+      {/* barcode and scan: logged-in Users can scan the package instead of typing the name */}
+      {session && (
+        <p className="-mt-3 text-sm text-muted">
+          Have the product in your hand?{' '}
+          <Link to="/scan" className="font-semibold text-blue hover:underline">
+            Scan its barcode
+          </Link>
+        </p>
+      )}
+
       {/* Logged-in Users choose where products go, or make a new list, before
           they search. (No list yet: the first "Add to list" makes one. Guests:
           one temporary list.) A navy bar, like the "How it works" panel on

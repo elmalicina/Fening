@@ -257,7 +257,7 @@ export function priceToday(
 // A Store can sell the same Product as two Listings (for example two shop
 // pages). Use the cheapest one that is in stock; if none is in stock, the
 // cheapest one. Returns undefined when the Store has no price for it.
-function bestOffer(prices: ListingPrice[], storeId: string, productId: number, today: string) {
+export function bestOffer(prices: ListingPrice[], storeId: string, productId: number, today: string) {
   const offers = prices
     .filter((listing) => listing.storeId === storeId && listing.productId === productId)
     .map((listing) => ({ listing, ...priceToday(listing, today) }))

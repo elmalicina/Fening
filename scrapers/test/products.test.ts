@@ -5,6 +5,7 @@ import {
   assignProductIds,
   decisionsToMappings,
   keepAdminBrands,
+  keepStoredBarcodes,
   listingChanges,
   mappingsToDecisions,
   pairKey,
@@ -252,5 +253,33 @@ describe('a brand chosen by an Admin survives the next match run', () => {
     const stored = new Map([[10, { brand: 'Pomorze', brand_source: 'admin' }]]);
     keepAdminBrands(groups, assigned, stored);
     assert.equal(groups[0].data.brand, 'Detected');
+  });
+});
+
+describe('a barcode an Admin typed survives the next match run', () => {
+  const groups = [group('g1', [1]), group('g2', [2]), group('g3', [3])];
+  groups[2].data.barcode = '96385074'; // found by the matcher in the Listings
+  const assigned = new Map<string, number | null>([['g1', 10], ['g2', null], ['g3', 11]]);
+
+  it('keeps the stored barcode when the matcher found none', () => {
+    const stored = new Map([[10, '3870281009576']]);
+    assert.equal(keepStoredBarcodes(groups, assigned, stored)[0].data.barcode, '3870281009576');
+  });
+
+  it('lets a barcode the matcher found win over the stored one', () => {
+    const stored = new Map([[11, '3870281009576']]);
+    assert.equal(keepStoredBarcodes(groups, assigned, stored)[2].data.barcode, '96385074');
+  });
+
+  it('leaves a new product and a product without a stored barcode as they are', () => {
+    const stored = new Map<number, string | null>([[10, null]]);
+    const result = keepStoredBarcodes(groups, assigned, stored);
+    assert.equal(result[0].data.barcode, null);
+    assert.equal(result[1].data.barcode, null);
+  });
+
+  it('does not change the groups it is given', () => {
+    keepStoredBarcodes(groups, assigned, new Map([[10, '3870281009576']]));
+    assert.equal(groups[0].data.barcode, null);
   });
 });

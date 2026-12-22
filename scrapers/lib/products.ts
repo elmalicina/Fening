@@ -135,6 +135,24 @@ export function keepAdminBrands(
   });
 }
 
+/**
+ * A barcode an Admin typed for a product (barcode scan page) is never erased by the
+ * matcher. The matcher only knows barcodes that stores give, and no store gives one
+ * today, so it would set the barcode back to empty. If the matcher did find a barcode
+ * in the Listings, that one wins. Returns new groups.
+ */
+export function keepStoredBarcodes(
+  groups: ProductGroup[],
+  assigned: Map<string, number | null>,
+  stored: Map<number, string | null>,
+): ProductGroup[] {
+  return groups.map((g) => {
+    const id = assigned.get(g.key);
+    const kept = id == null ? null : stored.get(id) ?? null;
+    return g.data.barcode === null && kept !== null ? { ...g, data: { ...g.data, barcode: kept } } : g;
+  });
+}
+
 /** True when a stored product's fields differ from what the matcher computed now. */
 export function productDataChanged(stored: ProductData, next: ProductData): boolean {
   return (
