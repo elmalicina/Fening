@@ -5,12 +5,15 @@ import RequireLogin from './components/RequireLogin.tsx'
 import Admin from './pages/Admin.tsx'
 import AdminPrice from './pages/AdminPrice.tsx'
 import Compare from './pages/Compare.tsx'
+import ForgotPassword from './pages/ForgotPassword.tsx'
 import GuestList from './pages/GuestList.tsx'
 import Home from './pages/Home.tsx'
 import Login from './pages/Login.tsx'
 import MyLists from './pages/MyLists.tsx'
 import MySubmissions from './pages/MySubmissions.tsx'
 import NamedList from './pages/NamedList.tsx'
+import Profile from './pages/Profile.tsx'
+import ResetPassword from './pages/ResetPassword.tsx'
 import Search from './pages/Search.tsx'
 import SignUp from './pages/SignUp.tsx'
 import SubmitNewProduct from './pages/SubmitNewProduct.tsx'
@@ -24,6 +27,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/search" element={<Search />} />
         <Route path="/list" element={<GuestList />} />
         {/* open to Guests too: creating a list asks them to log in */}
@@ -61,6 +66,14 @@ function App() {
           element={
             <RequireLogin message="Log in to send prices from a receipt.">
               <SubmitReceipt />
+            </RequireLogin>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <RequireLogin message="Log in to see your profile.">
+              <Profile />
             </RequireLogin>
           }
         />

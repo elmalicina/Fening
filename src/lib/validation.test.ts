@@ -18,6 +18,8 @@ import {
   validateSize,
   validateSubmittedPrice,
   validateUnit,
+  validateUsername,
+  MAX_USERNAME_LENGTH,
 } from './validation.ts'
 
 describe('validateListName', () => {
@@ -212,5 +214,45 @@ describe('validateBarcode', () => {
 
   it('refuses a store’s own code for weighed food', () => {
     assert.match(validateBarcode('2000000000008') ?? '', /store’s own code/)
+  })
+})
+
+describe('validateUsername', () => {
+  it('accepts letters, numbers, dot, underscore and dash', () => {
+    assert.equal(validateUsername('ajsa'), null)
+    assert.equal(validateUsername('Merjem_99'), null)
+    assert.equal(validateUsername('ana.k-2'), null)
+  })
+
+  it('accepts letters with diacritics', () => {
+    assert.equal(validateUsername('Ajša'), null)
+  })
+
+  it('ignores spaces around the name', () => {
+    assert.equal(validateUsername('  ajsa  '), null)
+  })
+
+  it('refuses an empty name', () => {
+    assert.equal(validateUsername(''), 'Username is required.')
+    assert.equal(validateUsername('   '), 'Username is required.')
+  })
+
+  it('refuses a name shorter than 3 characters', () => {
+    assert.equal(validateUsername('ab'), 'Username must be at least 3 characters long.')
+  })
+
+  it('refuses a name longer than the limit', () => {
+    assert.equal(
+      validateUsername('a'.repeat(MAX_USERNAME_LENGTH + 1)),
+      `Username must be at most ${MAX_USERNAME_LENGTH} characters.`,
+    )
+    assert.equal(validateUsername('a'.repeat(MAX_USERNAME_LENGTH)), null)
+  })
+
+  it('refuses spaces inside the name and other symbols', () => {
+    const message = 'Username can only contain letters, numbers, dots, underscores and dashes.'
+    assert.equal(validateUsername('ana k'), message)
+    assert.equal(validateUsername('ana@k'), message)
+    assert.equal(validateUsername('ana!'), message)
   })
 })

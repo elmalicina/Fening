@@ -7,7 +7,7 @@
 // matcher never asks about that pair again.
 import { useEffect, useState } from 'react'
 import Button from './Button'
-import ProductImage from './ProductImage'
+import ZoomableImage from './ZoomableImage'
 import { loadReviewPairs, resolveMatch, type ReviewListing, type ReviewPair } from '../lib/matchReview'
 
 function MatchReview() {
@@ -157,7 +157,7 @@ function PairCard({
 function ListingSide({ listing }: { listing: ReviewListing }) {
   return (
     <div className="flex flex-col gap-2 border border-line p-3">
-      <ProductImage url={listing.imageUrl} size="lg" />
+      <ZoomableImage url={listing.imageUrl} name={listing.name} size="lg" />
       <p className="text-sm font-semibold">{listing.storeName}</p>
       <p className="font-medium break-words">{listing.name}</p>
       <p className="text-sm text-muted">{listing.details || 'Brand and size unknown'}</p>

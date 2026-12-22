@@ -13,6 +13,25 @@ export function validateEmail(email: string): string | null {
   return null // null means "no problem"
 }
 
+export const MIN_USERNAME_LENGTH = 3
+export const MAX_USERNAME_LENGTH = 30
+
+// The name shown for an account. It does not have to be unique.
+export function validateUsername(username: string): string | null {
+  const value = username.trim()
+  if (!value) return 'Username is required.'
+  // [...value] counts real characters, like the other length checks here
+  const length = [...value].length
+  if (length < MIN_USERNAME_LENGTH)
+    return `Username must be at least ${MIN_USERNAME_LENGTH} characters long.`
+  if (length > MAX_USERNAME_LENGTH)
+    return `Username must be at most ${MAX_USERNAME_LENGTH} characters.`
+  // letters (also č, ć, š, ž, đ), numbers, dot, underscore and dash
+  if (!/^[\p{L}\p{N}._-]+$/u.test(value))
+    return 'Username can only contain letters, numbers, dots, underscores and dashes.'
+  return null
+}
+
 export function validatePassword(password: string): string[] {
   const problems: string[] = []
   if (password.length < 8)
