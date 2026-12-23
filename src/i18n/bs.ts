@@ -551,7 +551,7 @@ export const bs = {
   // admin set price and matches
   'adminPrice.saveFailed': 'Cijena nije spremljena. Pokušaj ponovo.',
   'adminPrice.title': 'Postavi cijenu',
-  'adminPrice.intro': 'Za prodavnice bez online cijene, kao što je Konzum. Cijena se odmah prikazuje svima. Da ispraviš cijenu, upiši tačnu: prikazuje se najnovija cijena.',
+  'adminPrice.intro': 'Za prodavnice bez online cijene za ovaj proizvod. Cijena se odmah prikazuje svima. Da ispraviš cijenu, upiši tačnu: prikazuje se najnovija cijena.',
   'adminPrice.noProduct': 'Nije izabran proizvod. Nađi proizvod u pretrazi i klikni „Postavi cijenu”.',
   'adminPrice.saved': 'Spremljeno. Nova cijena u prodavnici {store} se sada prikazuje u poređenjima.',
   'adminPrice.compare': 'Uporedi ovaj proizvod ›',

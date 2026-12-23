@@ -1,4 +1,4 @@
-// Submit a price (ticket 14): /submit?product=123 (optionally &store=konzum).
+// Submit a price (ticket 14): /submit?product=123 (optionally &store=amko).
 // A logged-in User reports the price they saw for one Product at one Store.
 // It is checked by an Admin before anyone else sees it.
 // Stores that already have a scraped (online) price cannot be chosen.

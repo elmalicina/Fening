@@ -15,7 +15,7 @@ const TODAY = '2026-12-15'
 
 const tropic: Store = { id: 'tropic', name: 'Tropic' }
 const amko: Store = { id: 'amko', name: 'Amko' }
-const konzum: Store = { id: 'konzum', name: 'Konzum' }
+const bingo: Store = { id: 'bingo', name: 'Bingo' }
 
 const milk: CompareItem = { productId: 1, name: 'Milk', quantity: 1 }
 const coffee: CompareItem = { productId: 2, name: 'Coffee', quantity: 1 }
@@ -79,15 +79,15 @@ describe('ranking', () => {
     const result = compare(
       [milk, coffee],
       [price('amko', 1, 5.0), price('tropic', 1, 9.0), price('tropic', 2, 1.0)],
-      [konzum, amko, tropic],
+      [bingo, amko, tropic],
     )
-    // Tropic is complete; Amko misses 1 item; Konzum (no prices) misses 2
+    // Tropic is complete; Amko misses 1 item; Bingo (no prices) misses 2
     assert.deepEqual(
       result.map((b) => [b.store.id, b.missing.length]),
       [
         ['tropic', 0],
         ['amko', 1],
-        ['konzum', 2],
+        ['bingo', 2],
       ],
     )
   })
@@ -133,10 +133,10 @@ describe('missing items', () => {
   })
 
   it('shows a Store without any prices as missing everything', () => {
-    const [konzumResult] = compare([milk, coffee], [], [konzum])
-    assert.equal(konzumResult.missing.length, 2)
-    assert.equal(konzumResult.total, 0)
-    assert.equal(konzumResult.verifiedAt, null)
+    const [bingoResult] = compare([milk, coffee], [], [bingo])
+    assert.equal(bingoResult.missing.length, 2)
+    assert.equal(bingoResult.total, 0)
+    assert.equal(bingoResult.verifiedAt, null)
   })
 })
 
@@ -346,15 +346,15 @@ describe('split across Stores', () => {
   })
 
   it('buys at the first Store A-Z when the tie does not involve the base Store', () => {
-    // Amko is the base (13.00). Milk costs 2.00 at both Konzum and Tropic: Konzum comes first A-Z.
+    // Amko is the base (13.00). Milk costs 2.00 at both Bingo and Tropic: Bingo comes first A-Z.
     const result = split(
       [milk, coffee],
       [
         price('amko', 1, 5.0), price('amko', 2, 8.0),
         price('tropic', 1, 2.0), price('tropic', 2, 12.0),
-        price('konzum', 1, 2.0), price('konzum', 2, 12.0),
+        price('bingo', 1, 2.0), price('bingo', 2, 12.0),
       ],
-      [tropic, amko, konzum],
+      [tropic, amko, bingo],
     )
     assert.ok(result)
     assert.equal(result.baseStore?.id, 'amko')
@@ -362,7 +362,7 @@ describe('split across Stores', () => {
       result.stores.map((s) => [s.store.id, s.lines.map((l) => l.name), s.subtotal]),
       [
         ['amko', ['Coffee'], 8.0],
-        ['konzum', ['Milk'], 2.0],
+        ['bingo', ['Milk'], 2.0],
       ],
     )
     assert.equal(result.saving, 3.0)

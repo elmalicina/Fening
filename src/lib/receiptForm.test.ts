@@ -17,7 +17,7 @@ const milk = { id: 7, name: 'Mlijeko', details: 'Meggle · 1 l', onlineStores: [
 const line = (changes: Partial<LineDraft> = {}): LineDraft => ({ ...emptyLine(), price: '1,89', product: milk, ...changes })
 
 const receipt: ReadReceipt = {
-  storeId: 'konzum',
+  storeId: 'tropic',
   date: '2026-12-11',
   total: 3.1,
   lines: [
@@ -29,7 +29,7 @@ const receipt: ReadReceipt = {
 describe('addReadReceipt', () => {
   it('fills an empty form, with every line unticked', () => {
     const form = addReadReceipt({ storeId: '', date: '', lines: [] }, receipt)
-    assert.equal(form.storeId, 'konzum')
+    assert.equal(form.storeId, 'tropic')
     assert.equal(form.date, '2026-12-11')
     assert.deepEqual(
       form.lines.map((l) => [l.receiptName, l.price, l.ticked, l.nameUnsure, l.priceUnsure]),
@@ -75,7 +75,7 @@ describe('withoutUnusedOcrLines', () => {
 describe('isCovered and linesToSend', () => {
   it('a Store with an online price for the Product covers the line', () => {
     assert.equal(isCovered(line(), 'bingo'), true)
-    assert.equal(isCovered(line(), 'konzum'), false)
+    assert.equal(isCovered(line(), 'tropic'), false)
     assert.equal(isCovered(line({ kind: 'new' }), 'bingo'), false)
     assert.equal(isCovered(line({ product: null }), 'bingo'), false)
   })
@@ -83,7 +83,7 @@ describe('isCovered and linesToSend', () => {
   it('sends only ticked lines that are not covered', () => {
     const ticked = line()
     const lines = [ticked, line({ ticked: false })]
-    assert.deepEqual(linesToSend(lines, 'konzum'), [ticked])
+    assert.deepEqual(linesToSend(lines, 'tropic'), [ticked])
     assert.deepEqual(linesToSend(lines, 'bingo'), [])
   })
 })

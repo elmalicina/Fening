@@ -31,3 +31,4 @@ Approved technical and team decisions, with the reason.
 - [Sign-up with a username, forgot password and the Profile tab](accounts-and-profile.md): username in Supabase metadata, Google button, password reset, change username and Log out
 - [Barcodes and the Scan page](barcode-and-scan.md): Admins type a Product's barcode, Users scan a package (photo read by the receipt OCR) and see the prices
 - [Bosnian by default](bosnian-language.md): BS | EN switch, own dictionary in `src/i18n/`, no library
+- [Konzum removed](remove-konzum.md): three Stores (Bingo, Amko, Tropic); Konzum and its test data deleted

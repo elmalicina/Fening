@@ -546,7 +546,7 @@ export const en: Record<MessageKey, string> = {
   // admin set price and matches
   'adminPrice.saveFailed': 'Couldn’t save the price. Try again.',
   'adminPrice.title': 'Set a price',
-  'adminPrice.intro': 'For stores without an online price, such as Konzum. The price is shown to everyone right away. To correct a price, enter the right one: the newest price is shown.',
+  'adminPrice.intro': 'For stores without an online price for this product. The price is shown to everyone right away. To correct a price, enter the right one: the newest price is shown.',
   'adminPrice.noProduct': 'No product chosen. Find a product in search and click “Set price”.',
   'adminPrice.saved': 'Saved. The new price at {store} is shown in comparisons now.',
   'adminPrice.compare': 'Compare this product ›',

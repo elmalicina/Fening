@@ -46,7 +46,6 @@ const UNSURE_BELOW = 0.8
 // Store ids from the stores table, with the word to look for on the receipt.
 const STORE_WORDS: [id: string, word: string][] = [
   ['bingo', 'BINGO'],
-  ['konzum', 'KONZUM'],
   ['amko', 'AMKO'],
   ['tropic', 'TROPIC'],
 ]
