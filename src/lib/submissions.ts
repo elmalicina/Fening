@@ -335,7 +335,7 @@ export async function loadLinkCandidates(newProduct: NewProduct): Promise<Candid
 }
 
 // An Admin enters or corrects a price directly (ticket 16), for a Store
-// without a scraped price for this Product (for example Konzum). It skips the
+// without a scraped price for this Product. It skips the
 // queue and is shown right away. A correction is simply a newer price.
 // The database checks the rules again (admin_set_price in
 // supabase/migrations/20261218190000_admin_price_entry.sql).

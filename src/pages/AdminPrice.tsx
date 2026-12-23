@@ -1,4 +1,4 @@
-// Admin price entry (ticket 16): /admin/price?product=123 (optionally &store=konzum).
+// Admin price entry (ticket 16): /admin/price?product=123 (optionally &store=amko).
 // An Admin enters or corrects the price of one Product at one Store directly,
 // without the submission queue. It is shown in comparisons right away.
 // Stores that have a scraped (online) price cannot be chosen: that price wins.

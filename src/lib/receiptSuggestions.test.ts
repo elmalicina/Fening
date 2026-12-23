@@ -137,7 +137,7 @@ describe('aliasProductId', () => {
   })
 
   it('ignores a name remembered at another Store', () => {
-    assert.equal(aliasProductId('MLIJ.DUK.2,8%1L', 'konzum', [alias('bingo', 'MLIJ.DUK.2,8%1L', 1)]), null)
+    assert.equal(aliasProductId('MLIJ.DUK.2,8%1L', 'tropic', [alias('bingo', 'MLIJ.DUK.2,8%1L', 1)]), null)
   })
 
   it('uses the newest approval when two spellings of one name were approved', () => {
@@ -170,7 +170,7 @@ describe('suggestWithAlias', () => {
 
   it('keeps the usual suggestions without an alias, or with one from another Store', () => {
     const usual = suggest('MLIJ.DUK.2,8%1L', shop)
-    const result = suggestWithAlias('MLIJ.DUK.2,8%1L', 'konzum', prepared, [alias('bingo', 'MLIJ.DUK.2,8%1L', 2)])
+    const result = suggestWithAlias('MLIJ.DUK.2,8%1L', 'tropic', prepared, [alias('bingo', 'MLIJ.DUK.2,8%1L', 2)])
     assert.equal(result.fromAlias, false)
     assert.deepEqual(
       result.products.map((p) => p.id),

@@ -2,7 +2,7 @@
 type: Project
 title: MVP requirements
 description: Approved Fening MVP scope, user flows, domain model, technology and milestones (Phase 1).
-source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/", "ticket 09 decisions, 2026-12-15", "ticket 10 decisions, 2026-12-15", "ticket 11 Guest list decision, 2026-12-15", "Bosnian interface decision, 2026-12-23"]
+source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/", "ticket 09 decisions, 2026-12-15", "ticket 10 decisions, 2026-12-15", "ticket 11 Guest list decision, 2026-12-15", "Bosnian interface decision, 2026-12-23", "Konzum removed, 2026-12-23"]
 verified: 2026-12-23
 timestamp: 2026-12-23
 tags: [requirements, mvp, phase-1]
@@ -13,7 +13,7 @@ Fening is a local, non-commercial university app. Users choose **exact Products*
 
 ## Words
 
-- **Store**: a supermarket company (Bingo, Amko, Tropic, Konzum). Never a physical shop.
+- **Store**: a supermarket company (Bingo, Amko, Tropic; Konzum was removed, see [decision](../decisions/remove-konzum.md)). Never a physical shop.
 - **Product**: one exact item (brand, name, size, variant). **Comparison group**: interchangeable Products; only used to organise search results.
 - **Listing**: a Product as one Store sells it. It may have no Product yet (unmatched).
 - **Price**: what a Store charges for a Listing at a time, with its source (scraper, admin, submission).
@@ -64,7 +64,6 @@ Approved stack in `CLAUDE.md` plus [stack additions](../decisions/stack-addition
 
 ## Open
 
-- Konzum source not found; admin and user prices until then.
 - Work split: the team decides later.
 - Ticket details to confirm: the optional barcode is checked for a valid check digit (ticket 15).
 - Terms and `robots.txt` of eshop.tropic.ba, amkoshop.ba, bingotuzla.ba not yet checked.

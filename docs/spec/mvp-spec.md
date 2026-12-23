@@ -4,7 +4,7 @@ Grocery prices in Bosnia and Herzegovina differ between supermarkets, but a shop
 
 ## Solution
 
-Fening is a local, non-commercial web app (university project) where a shopper builds a shopping list of **exact Products** without being influenced by prices, then sees a full price breakdown of that list at every **Store** (Bingo, Amko, Tropic, Konzum), with the cheapest complete Store clearly marked.
+Fening is a local, non-commercial web app (university project) where a shopper builds a shopping list of **exact Products** without being influenced by prices, then sees a full price breakdown of that list at every **Store** (Bingo, Amko, Tropic; Konzum was removed on 2026-12-23), with the cheapest complete Store clearly marked.
 
 Prices come from three sources: scrapers run by hand by the team, Admins, and **Price submissions** from logged-in Users. A submission can optionally be pre-filled from a receipt photo read in the browser. Nothing a User submits reaches the public data until an Admin approves it. Products from different Stores are linked automatically where confident, and by an Admin where not.
 
@@ -177,7 +177,6 @@ Prices come from three sources: scrapers run by hand by the team, Admins, and **
 ## Further Notes
 
 - The scraper is on `main` (pull request #2, merged 2026-12-05). It still writes only local JSON; connecting it to Supabase is tickets 04 and 05.
-- Konzum has no known website for prices; it relies on Admin and User prices until one is found.
 - The terms of use and robots.txt of eshop.tropic.ba, amkoshop.ba and bingotuzla.ba are not yet checked; each scraper stays disabled until they are.
 - A Store's last verification date is assumed to be the oldest item date in its breakdown; to confirm.
 - OCR quality on real receipts is unknown until the M1 spike; the manual path always works.
