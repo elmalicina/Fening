@@ -70,3 +70,25 @@ describe('subcategoryOfOstaloType', () => {
     }
   })
 })
+
+describe('English category names', () => {
+  it('every main category and subcategory has one', () => {
+    for (const main of MAIN_CATEGORIES) {
+      assert.ok(main.nameEn.trim(), `no English name for ${main.id}`)
+      for (const sub of main.subcategories) assert.ok(sub.nameEn.trim(), `no English name for ${sub.id}`)
+    }
+  })
+
+  it('are really English, not the Bosnian word again', () => {
+    for (const main of MAIN_CATEGORIES) {
+      assert.notEqual(main.nameEn, main.name, `${main.id} is not translated`)
+      for (const sub of main.subcategories) assert.notEqual(sub.nameEn, sub.name, `${sub.id} is not translated`)
+    }
+  })
+
+  it('categoryName follows the language, Bosnian by default', () => {
+    assert.equal(categoryName('mlijeko'), 'Mlijeko')
+    assert.equal(categoryName('mlijeko', 'en'), 'Milk')
+    assert.equal(categoryName('ostalo', 'en'), 'Other')
+  })
+})

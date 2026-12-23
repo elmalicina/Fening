@@ -1,5 +1,8 @@
+import type { Language } from './translate.ts'
+
 // The product categories shown in the app, in two levels:
 // a main category (e.g. "Mliječni proizvodi") holds subcategories (e.g. "Sir").
+// Every category has a Bosnian name and an English one (nameEn).
 //
 // A subcategory is a real category: its id is saved on the Product in the
 // database (products.category) and is checked by the database for submitted
@@ -14,13 +17,14 @@
 
 export type Subcategory = {
   id: string // for the URL; for real categories it is also the category id
-  name: string
+  name: string // Bosnian, the default
+  nameEn: string // English, shown when the app is in English
   category: string // the category id saved on a Product ('ostalo' for "Razno")
   legacyTypes: string[] // types inside "ostalo" that belong here
   scraped: boolean // true = the scraper collects it (it is in scrapers/basket.ts)
 }
 
-export type MainCategory = { id: string; name: string; subcategories: Subcategory[] }
+export type MainCategory = { id: string; name: string; nameEn: string; subcategories: Subcategory[] }
 
 // The ids of scrapers/basket.ts. Every other subcategory is not scraped yet.
 const SCRAPED = new Set([
@@ -28,9 +32,10 @@ const SCRAPED = new Set([
   'riza', 'tjestenina', 'kafa', 'maslac', 'voda',
 ])
 
-const sub = (id: string, name: string, legacyTypes: string[] = []): Subcategory => ({
+const sub = (id: string, name: string, nameEn: string, legacyTypes: string[] = []): Subcategory => ({
   id,
   name,
+  nameEn,
   category: id,
   legacyTypes,
   scraped: SCRAPED.has(id),
@@ -40,106 +45,115 @@ export const MAIN_CATEGORIES: MainCategory[] = [
   {
     id: 'mlijecni',
     name: 'Mliječni proizvodi',
+    nameEn: 'Dairy',
     subcategories: [
-      sub('mlijeko', 'Mlijeko'),
-      sub('jogurt', 'Jogurt'),
-      sub('kefir', 'Kefir i surutka', ['Jogurt, kefir i surutka']),
-      sub('sir', 'Sir'),
-      sub('vrhnje', 'Pavlaka i vrhnje', ['Vrhnje i kondenzovano mlijeko']),
-      sub('kajmak', 'Kajmak'),
-      sub('maslac', 'Maslac'),
+      sub('mlijeko', 'Mlijeko', 'Milk'),
+      sub('jogurt', 'Jogurt', 'Yogurt'),
+      sub('kefir', 'Kefir i surutka', 'Kefir and whey', ['Jogurt, kefir i surutka']),
+      sub('sir', 'Sir', 'Cheese'),
+      sub('vrhnje', 'Pavlaka i vrhnje', 'Sour cream and cream', ['Vrhnje i kondenzovano mlijeko']),
+      sub('kajmak', 'Kajmak', 'Clotted cream'),
+      sub('maslac', 'Maslac', 'Butter'),
     ],
   },
-  { id: 'jaja', name: 'Jaja', subcategories: [sub('jaja', 'Jaja')] },
+  { id: 'jaja', name: 'Jaja', nameEn: 'Eggs', subcategories: [sub('jaja', 'Jaja', 'Eggs')] },
   {
     id: 'meso',
     name: 'Meso i mesne prerađevine',
+    nameEn: 'Meat and meat products',
     subcategories: [
-      sub('meso', 'Meso i perad', ['Meso i riba']),
-      sub('mesnaprerada', 'Mesne prerađevine'),
-      sub('riba', 'Riba i morski plodovi'),
+      sub('meso', 'Meso i perad', 'Meat and poultry', ['Meso i riba']),
+      sub('mesnaprerada', 'Mesne prerađevine', 'Processed meat'),
+      sub('riba', 'Riba i morski plodovi', 'Fish and seafood'),
     ],
   },
   {
     id: 'vocepovrce',
     name: 'Voće i povrće',
+    nameEn: 'Fruit and vegetables',
     subcategories: [
-      sub('voce', 'Voće'),
-      sub('povrce', 'Povrće', ['Voće, povrće i sjemenke']),
-      sub('suhovoce', 'Suho voće i sjemenke'),
+      sub('voce', 'Voće', 'Fruit'),
+      sub('povrce', 'Povrće', 'Vegetables', ['Voće, povrće i sjemenke']),
+      sub('suhovoce', 'Suho voće i sjemenke', 'Dried fruit and seeds'),
     ],
   },
   {
     id: 'pekarski',
     name: 'Pekarski proizvodi i žitarice',
+    nameEn: 'Bakery and grains',
     subcategories: [
-      sub('hljeb', 'Hljeb'),
-      sub('peciva', 'Peciva'),
-      sub('brasno', 'Brašno'),
-      sub('riza', 'Riža'),
-      sub('tjestenina', 'Tjestenina'),
-      sub('griz', 'Griz i palenta', ['Griz, palenta i žitarice']),
-      sub('pahuljice', 'Pahuljice i musli', ['Pahuljice i musli']),
+      sub('hljeb', 'Hljeb', 'Bread'),
+      sub('peciva', 'Peciva', 'Pastries'),
+      sub('brasno', 'Brašno', 'Flour'),
+      sub('riza', 'Riža', 'Rice'),
+      sub('tjestenina', 'Tjestenina', 'Pasta'),
+      sub('griz', 'Griz i palenta', 'Semolina and polenta', ['Griz, palenta i žitarice']),
+      sub('pahuljice', 'Pahuljice i musli', 'Flakes and muesli', ['Pahuljice i musli']),
     ],
   },
   {
     id: 'osnovne',
     name: 'Osnovne namirnice',
+    nameEn: 'Pantry staples',
     subcategories: [
-      sub('secer', 'Šećer'),
-      sub('so', 'So'),
-      sub('ulje', 'Ulje'),
-      sub('sirce', 'Sirće', ['Ocat']),
-      sub('zacini', 'Začini'),
-      sub('namazi', 'Namazi i margarin', ['Namazi i margarin']),
-      sub('med', 'Med i džem', ['Med i voćni namazi']),
-      sub('konzerve', 'Konzervirana hrana', ['Kukuruz šećerac']),
-      sub('pecenje', 'Dodaci za pečenje', ['Vanilin šećer i limuntos']),
-      sub('gotovajela', 'Gotova jela', ['Tjestenina i gotova jela']),
+      sub('secer', 'Šećer', 'Sugar'),
+      sub('so', 'So', 'Salt'),
+      sub('ulje', 'Ulje', 'Oil'),
+      sub('sirce', 'Sirće', 'Vinegar', ['Ocat']),
+      sub('zacini', 'Začini', 'Spices'),
+      sub('namazi', 'Namazi i margarin', 'Spreads and margarine', ['Namazi i margarin']),
+      sub('med', 'Med i džem', 'Honey and jam', ['Med i voćni namazi']),
+      sub('konzerve', 'Konzervirana hrana', 'Canned food', ['Kukuruz šećerac']),
+      sub('pecenje', 'Dodaci za pečenje', 'Baking supplies', ['Vanilin šećer i limuntos']),
+      sub('gotovajela', 'Gotova jela', 'Ready meals', ['Tjestenina i gotova jela']),
     ],
   },
   {
     id: 'pica',
     name: 'Pića',
+    nameEn: 'Drinks',
     subcategories: [
-      sub('voda', 'Voda'),
-      sub('sokovi', 'Sokovi i sirupi', ['Sokovi i sirupi']),
-      sub('gazirana', 'Gazirana pića'),
-      sub('kafa', 'Kafa', ['Kafa i kafeni napici', 'Dodaci za kafu']),
-      sub('caj', 'Čaj'),
-      sub('kakao', 'Kakao i topla čokolada', ['Kakao i topla čokolada']),
-      sub('biljni', 'Biljni napici', ['Biljni napici']),
-      sub('proteinski', 'Proteinski i mliječni napici', ['Proteinski i mliječni napici']),
+      sub('voda', 'Voda', 'Water'),
+      sub('sokovi', 'Sokovi i sirupi', 'Juices and syrups', ['Sokovi i sirupi']),
+      sub('gazirana', 'Gazirana pića', 'Soft drinks'),
+      sub('kafa', 'Kafa', 'Coffee', ['Kafa i kafeni napici', 'Dodaci za kafu']),
+      sub('caj', 'Čaj', 'Tea'),
+      sub('kakao', 'Kakao i topla čokolada', 'Cocoa and hot chocolate', ['Kakao i topla čokolada']),
+      sub('biljni', 'Biljni napici', 'Plant-based drinks', ['Biljni napici']),
+      sub('proteinski', 'Proteinski i mliječni napici', 'Protein and milk drinks', ['Proteinski i mliječni napici']),
     ],
   },
   {
     id: 'slatkisi',
     name: 'Slatkiši i grickalice',
+    nameEn: 'Sweets and snacks',
     subcategories: [
-      sub('cokolada', 'Čokolada', ['Čokolada']),
-      sub('bombone', 'Bombone i žvake', ['Bombone i žvake']),
-      sub('keksi', 'Keksi i kolači', ['Keksi, kolači i peciva']),
-      sub('grickalice', 'Slane grickalice'),
+      sub('cokolada', 'Čokolada', 'Chocolate', ['Čokolada']),
+      sub('bombone', 'Bombone i žvake', 'Candy and chewing gum', ['Bombone i žvake']),
+      sub('keksi', 'Keksi i kolači', 'Biscuits and cakes', ['Keksi, kolači i peciva']),
+      sub('grickalice', 'Slane grickalice', 'Salty snacks'),
     ],
   },
   {
     id: 'kucne',
     name: 'Kućne potrepštine',
+    nameEn: 'Household',
     subcategories: [
-      sub('ciscenje', 'Čišćenje'),
-      sub('higijena', 'Higijena i njega'),
-      sub('papirna', 'Papirna galanterija'),
-      sub('ljubimci', 'Hrana za ljubimce', ['Hrana za ljubimce']),
-      sub('kucanstvo', 'Ostalo za kuću', ['Neprehrambeni proizvodi']),
+      sub('ciscenje', 'Čišćenje', 'Cleaning'),
+      sub('higijena', 'Higijena i njega', 'Hygiene and care'),
+      sub('papirna', 'Papirna galanterija', 'Paper products'),
+      sub('ljubimci', 'Hrana za ljubimce', 'Pet food', ['Hrana za ljubimce']),
+      sub('kucanstvo', 'Ostalo za kuću', 'Other household', ['Neprehrambeni proizvodi']),
     ],
   },
   {
     id: 'ostalo',
     name: 'Ostalo',
+    nameEn: 'Other',
     subcategories: [
-      sub('djecija', 'Dječija hrana', ['Dječija hrana']),
+      sub('djecija', 'Dječija hrana', 'Baby food', ['Dječija hrana']),
       // everything the word rules cannot place; saved as the category "ostalo"
-      { id: 'razno', name: 'Razno', category: 'ostalo', legacyTypes: ['Razno'], scraped: false },
+      { id: 'razno', name: 'Razno', nameEn: 'Miscellaneous', category: 'ostalo', legacyTypes: ['Razno'], scraped: false },
     ],
   },
 ]
@@ -147,15 +161,22 @@ export const MAIN_CATEGORIES: MainCategory[] = [
 const ALL_SUBCATEGORIES = MAIN_CATEGORIES.flatMap((main) => main.subcategories)
 
 // Every category id a Product can have (the saved ids), with its name.
-export const CATEGORIES: { id: string; name: string }[] = [
+export const CATEGORIES: { id: string; name: string; nameEn: string }[] = [
   ...new Set(ALL_SUBCATEGORIES.map((item) => item.category)),
-].map((id) => ({
-  id,
-  name: id === 'ostalo' ? 'Ostalo' : (ALL_SUBCATEGORIES.find((item) => item.id === id)?.name ?? id),
-}))
+].map((id) => {
+  const item = id === 'ostalo' ? MAIN_CATEGORIES.find((main) => main.id === 'ostalo') : ALL_SUBCATEGORIES.find((sub) => sub.id === id)
+  return { id, name: item?.name ?? id, nameEn: item?.nameEn ?? id }
+})
 
-export function categoryName(id: string): string {
-  return CATEGORIES.find((category) => category.id === id)?.name ?? id
+// The name of a category in the app's language. Product names from the
+// Stores are never translated; only these category names are.
+export function localName(item: { name: string; nameEn: string }, language: Language): string {
+  return language === 'en' ? item.nameEn : item.name
+}
+
+export function categoryName(id: string, language: Language = 'bs'): string {
+  const category = CATEGORIES.find((item) => item.id === id)
+  return category ? localName(category, language) : id
 }
 
 export function findSubcategory(id: string): Subcategory | undefined {

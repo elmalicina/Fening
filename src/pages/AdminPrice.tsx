@@ -9,7 +9,9 @@ import Button from '../components/Button'
 import TextField from '../components/TextField'
 import { priceToday, type ListingPrice, type Store } from '../lib/compare'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
+import { useT } from '../lib/language'
 import { getProduct, type Product } from '../lib/products'
+import { dateLocale, type Language } from '../lib/translate'
 import { setAdminPrice, storesWithScrapedPrice } from '../lib/submissions'
 import { parsePrice, validateSubmittedPrice } from '../lib/validation'
 
@@ -36,6 +38,7 @@ function AdminPrice() {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [savedAt, setSavedAt] = useState<string | null>(null) // name of the Store just saved
+  const { language, t } = useT()
 
   useEffect(() => {
     if (!validId) return
@@ -74,8 +77,8 @@ function AdminPrice() {
 
     // Check everything first, and show every problem at once
     const found = {
-      store: !storeId || current.scraped.has(storeId) ? 'Choose a store.' : undefined,
-      price: validateSubmittedPrice(price) ?? undefined,
+      store: !storeId || current.scraped.has(storeId) ? t('submit.chooseStore') : undefined,
+      price: validateSubmittedPrice(price, language) ?? undefined,
     }
     setErrors(found)
     if (found.store || found.price) return
@@ -91,7 +94,7 @@ function AdminPrice() {
       setReloadCount((count) => count + 1) // show the new price next to the Store
     } catch (error) {
       // The database explains what went wrong (e.g. the Store got an online price)
-      setSaveError(error instanceof Error ? error.message : 'Couldn’t save the price. Try again.')
+      setSaveError(error instanceof Error ? error.message : t('adminPrice.saveFailed'))
     } finally {
       setSaving(false)
     }
@@ -101,30 +104,29 @@ function AdminPrice() {
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <div>
         <Link to="/search" className="text-sm font-semibold text-blue hover:underline">
-          ← Back to search
+          {t('submit.back')}
         </Link>
-        <h1 className="mt-2 text-2xl sm:text-3xl">Set a price</h1>
+        <h1 className="mt-2 text-2xl sm:text-3xl">{t('adminPrice.title')}</h1>
         <p className="mt-1 text-sm text-muted">
-          For stores without an online price, such as Konzum. The price is shown to everyone right away. To correct a
-          price, enter the right one: the newest price is shown.
+          {t('adminPrice.intro')}
         </p>
       </div>
 
       {!validId ? (
         <p role="alert" className="text-danger">
-          No product chosen. Find a product in search and click “Set price”.
+          {t('adminPrice.noProduct')}
         </p>
       ) : !current ? (
         <p role="status" className="text-muted">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : current.failed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load the product. Try again later.
+          {t('submit.productLoadFailed')}
         </p>
       ) : !current.product ? (
         <p role="alert" className="text-danger">
-          This product was not found.
+          {t('compare.productNotFound')}
         </p>
       ) : (
         <>
@@ -137,16 +139,16 @@ function AdminPrice() {
 
           {savedAt && (
             <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-4">
-              <p className="font-semibold">Saved. The new price at {savedAt} is shown in comparisons now.</p>
+              <p className="font-semibold">{t('adminPrice.saved', { store: savedAt })}</p>
               <Link to={`/compare?product=${productId}`} className="text-sm font-semibold text-blue hover:underline">
-                Compare this product ›
+                {t('adminPrice.compare')}
               </Link>
             </div>
           )}
 
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 font-medium">Store</legend>
+              <legend className="mb-1.5 font-medium">{t('submit.store')}</legend>
               {current.stores.map((store) => {
                 const hasOnlinePrice = current.scraped.has(store.id)
                 const now = storePrice(store.id)
@@ -168,11 +170,11 @@ function AdminPrice() {
                     <span className="font-medium">{store.name}</span>
                     {/* a scraped price wins, so it cannot be set by hand */}
                     <span className="ml-auto text-right text-xs">
-                      {hasOnlinePrice ? 'Has an online price' : now ? 'Now ' : 'No price yet'}
+                      {hasOnlinePrice ? t('submit.hasOnline') : now ? t('adminPrice.now') : t('compare.noPrices')}
                       {!hasOnlinePrice && now && (
                         <>
                           <span className="font-price font-semibold">{now.price.toFixed(2)} KM</span>
-                          {` · ${formatDate(now.checkedAt)}`}
+                          {` · ${formatDate(now.checkedAt, language)}`}
                         </>
                       )}
                     </span>
@@ -187,7 +189,7 @@ function AdminPrice() {
             </fieldset>
 
             <TextField
-              label="Price (KM)"
+              label={t('submit.price')}
               inputMode="decimal" // phones show a number keyboard with a decimal mark
               placeholder="1,89"
               value={price}
@@ -202,7 +204,7 @@ function AdminPrice() {
             )}
 
             <Button type="submit" disabled={saving} className="self-start">
-              {saving ? 'Saving…' : 'Save price'}
+              {saving ? t('common.saving') : t('adminPrice.save')}
             </Button>
           </form>
         </>
@@ -212,8 +214,8 @@ function AdminPrice() {
 }
 
 // '2026-12-16' → "16 Dec 2026" (shown in UTC, so the day never moves)
-function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString('en-GB', {
+function formatDate(date: string, language: Language): string {
+  return new Date(date).toLocaleDateString(dateLocale(language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

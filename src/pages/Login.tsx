@@ -7,6 +7,7 @@ import TextField from '../components/TextField'
 import { loginErrorMessage } from '../lib/authMessages'
 import { supabase } from '../lib/supabase'
 import { validateEmail } from '../lib/validation'
+import { useT } from '../lib/language'
 
 function Login() {
   const navigate = useNavigate()
@@ -14,10 +15,11 @@ function Login() {
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const { language, t } = useT()
 
   // Only the email is checked while typing. The password rules are not shown on
   // login: an older password may not follow them, and it is checked by Supabase.
-  const emailError = email ? validateEmail(email) : null
+  const emailError = email ? validateEmail(email, language) : null
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -28,7 +30,7 @@ function Login() {
 
     // Supabase saves the session in the browser by itself
     if (error) {
-      setMessage(loginErrorMessage(error))
+      setMessage(loginErrorMessage(error, language))
       setLoading(false)
     } else {
       navigate('/') // go to the home page, which shows who is logged in
@@ -38,13 +40,13 @@ function Login() {
   return (
     // max-w-sm keeps the form narrow and centred, also on a wide screen
     <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-4">
-      <h1 className="text-2xl sm:text-3xl">Log in</h1>
+      <h1 className="text-2xl sm:text-3xl">{t('common.logIn')}</h1>
 
       <GoogleButton />
-      <p className="text-center text-sm text-muted">or log in with your email</p>
+      <p className="text-center text-sm text-muted">{t('login.orEmail')}</p>
 
       <TextField
-        label="Email"
+        label={t('field.email')}
         type="email"
         autoComplete="email"
         required
@@ -54,7 +56,7 @@ function Login() {
       />
 
       <PasswordField
-        label="Password"
+        label={t('field.password')}
         autoComplete="current-password"
         required
         value={password}
@@ -62,11 +64,11 @@ function Login() {
       />
 
       <Link to="/forgot-password" className="self-start font-semibold text-blue hover:underline">
-        Forgot your password?
+        {t('login.forgot')}
       </Link>
 
       <Button type="submit" disabled={loading}>
-        {loading ? 'Logging in…' : 'Log in'}
+        {loading ? t('login.loggingIn') : t('common.logIn')}
       </Button>
 
       {message && (
@@ -76,9 +78,9 @@ function Login() {
       )}
 
       <p className="text-muted">
-        No account yet?{' '}
+        {t('login.noAccount')}{' '}
         <Link to="/signup" className="font-semibold text-blue hover:underline">
-          Create one
+          {t('login.createOne')}
         </Link>
       </p>
     </form>

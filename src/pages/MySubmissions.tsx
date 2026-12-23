@@ -5,12 +5,15 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import StatusBadge from '../components/StatusBadge'
 import { buttonClass } from '../lib/buttonClass'
+import { useT } from '../lib/language'
+import { dateLocale, type Language } from '../lib/translate'
 import { loadMySubmissions, type Submission } from '../lib/submissions'
 import { useSession } from '../lib/useSession'
 
 function MySubmissions() {
   const session = useSession()
   const userId = session?.user.id
+  const { language, t } = useT()
   const [loaded, setLoaded] = useState<{ userId: string; submissions: Submission[]; failed: boolean } | null>(null)
 
   useEffect(() => {
@@ -36,36 +39,35 @@ function MySubmissions() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl">My submissions</h1>
+        <h1 className="text-2xl sm:text-3xl">{t('mySubmissions.title')}</h1>
         <p className="mt-1 text-sm text-muted">
-          Prices and new products you sent in. An approved price shows up in comparisons.
+          {t('mySubmissions.intro')}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <Link to="/submit/receipt" className={buttonClass('secondary')}>
-            Send prices from a receipt
+            {t('mySubmissions.fromReceipt')}
           </Link>
           <Link to="/submit/new" className={buttonClass('secondary')}>
-            Submit a new product
+            {t('mySubmissions.newProduct')}
           </Link>
         </div>
       </div>
 
       {!current ? (
         <p role="status" className="text-muted">
-          Loading your submissions…
+          {t('mySubmissions.loading')}
         </p>
       ) : current.failed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load your submissions. Try again later.
+          {t('mySubmissions.loadFailed')}
         </p>
       ) : current.submissions.length === 0 ? (
         <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
           <p role="status">
-            You haven’t sent any prices yet. Find a product in search and click “Submit a price”, or submit a
-            product that is not in Fening yet.
+            {t('mySubmissions.none')}
           </p>
           <Link to="/search" className={buttonClass('primary')}>
-            Search products
+            {t('list.searchProducts')}
           </Link>
         </div>
       ) : (
@@ -75,8 +77,8 @@ function MySubmissions() {
               <div className="min-w-0">
                 <p className="font-medium break-words">{submission.productName}</p>
                 <p className="text-sm text-muted">
-                  {submission.storeName} · seen {formatDate(submission.seenOn)}
-                  {submission.isNewProduct && ' · new product'}
+                  {submission.storeName} · {t('mySubmissions.seen', { date: formatDate(submission.seenOn, language) })}
+                  {submission.isNewProduct && ` · ${t('mySubmissions.isNew')}`}
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -92,8 +94,8 @@ function MySubmissions() {
 }
 
 // '2026-12-16' → "16 Dec 2026" (shown in UTC, so the day never moves)
-function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString('en-GB', {
+function formatDate(date: string, language: Language): string {
+  return new Date(date).toLocaleDateString(dateLocale(language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

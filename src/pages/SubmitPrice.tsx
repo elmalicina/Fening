@@ -11,6 +11,7 @@ import { loadStores, localDate } from '../lib/prices'
 import { getProduct, type Product } from '../lib/products'
 import { storesWithScrapedPrice, submitPrice } from '../lib/submissions'
 import { parsePrice, validateSeenOn, validateSubmittedPrice } from '../lib/validation'
+import { useT } from '../lib/language'
 
 type Loaded = {
   productId: number
@@ -34,6 +35,7 @@ function SubmitPrice() {
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
+  const { language, t } = useT()
 
   useEffect(() => {
     if (!validId) return
@@ -60,9 +62,9 @@ function SubmitPrice() {
 
     // Check everything first, and show every problem at once
     const found = {
-      store: !storeId || current.scraped.has(storeId) ? 'Choose a store.' : undefined,
-      price: validateSubmittedPrice(price) ?? undefined,
-      seenOn: validateSeenOn(seenOn, today) ?? undefined,
+      store: !storeId || current.scraped.has(storeId) ? t('submit.chooseStore') : undefined,
+      price: validateSubmittedPrice(price, language) ?? undefined,
+      seenOn: validateSeenOn(seenOn, today, language) ?? undefined,
     }
     setErrors(found)
     if (found.store || found.price || found.seenOn) return
@@ -77,7 +79,7 @@ function SubmitPrice() {
     } catch {
       // The database refuses when a rule is broken (for example the Store got
       // an online price in the meantime), so explain the likely reasons.
-      setSendError('Couldn’t send the price. The store may have an online price now. Try again or choose another store.')
+      setSendError(t('submit.priceFailed'))
     } finally {
       setSending(false)
     }
@@ -87,32 +89,32 @@ function SubmitPrice() {
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <div>
         <Link to="/search" className="text-sm font-semibold text-blue hover:underline">
-          ← Back to search
+          {t('submit.back')}
         </Link>
-        <h1 className="mt-2 text-2xl sm:text-3xl">Submit a price</h1>
+        <h1 className="mt-2 text-2xl sm:text-3xl">{t('submit.priceTitle')}</h1>
         <p className="mt-1 text-sm text-muted">
-          Saw a price in a store? Send it in. An admin checks it before it is shown to anyone.
+          {t('submit.priceIntro')}
         </p>
         <Link to="/submit/receipt" className="mt-2 inline-block text-sm font-semibold text-blue hover:underline">
-          Have a receipt? Send several prices at once ›
+          {t('submit.haveReceipt')}
         </Link>
       </div>
 
       {!validId ? (
         <p role="alert" className="text-danger">
-          No product chosen. Find a product in search and click “Submit a price”.
+          {t('submit.noProduct')}
         </p>
       ) : !current ? (
         <p role="status" className="text-muted">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : current.failed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load the product. Try again later.
+          {t('submit.productLoadFailed')}
         </p>
       ) : !current.product ? (
         <p role="alert" className="text-danger">
-          This product was not found.
+          {t('compare.productNotFound')}
         </p>
       ) : (
         <>
@@ -125,16 +127,16 @@ function SubmitPrice() {
 
           {sent && (
             <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-4">
-              <p className="font-semibold">Thank you! Your price was sent and waits for an admin.</p>
+              <p className="font-semibold">{t('submit.priceSent')}</p>
               <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
-                See my submissions ›
+                {t('submit.seeMine')}
               </Link>
             </div>
           )}
 
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
             <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1.5 font-medium">Store</legend>
+              <legend className="mb-1.5 font-medium">{t('submit.store')}</legend>
               {current.stores.map((store) => {
                 const hasOnlinePrice = current.scraped.has(store.id)
                 return (
@@ -154,7 +156,7 @@ function SubmitPrice() {
                     />
                     <span className="font-medium">{store.name}</span>
                     {/* a scraped price wins, so there is nothing to submit here */}
-                    {hasOnlinePrice && <span className="ml-auto text-xs">Has an online price</span>}
+                    {hasOnlinePrice && <span className="ml-auto text-xs">{t('submit.hasOnline')}</span>}
                   </label>
                 )
               })}
@@ -166,7 +168,7 @@ function SubmitPrice() {
             </fieldset>
 
             <TextField
-              label="Price (KM)"
+              label={t('submit.price')}
               inputMode="decimal" // phones show a number keyboard with a decimal mark
               placeholder="1,89"
               value={price}
@@ -175,7 +177,7 @@ function SubmitPrice() {
             />
 
             <TextField
-              label="Date you saw it"
+              label={t('submit.seenOn')}
               type="date"
               max={today} // the date picker offers no days in the future
               value={seenOn}
@@ -190,7 +192,7 @@ function SubmitPrice() {
             )}
 
             <Button type="submit" disabled={sending} className="self-start">
-              {sending ? 'Sending…' : 'Send price'}
+              {sending ? t('forgot.sending') : t('submit.sendPrice')}
             </Button>
           </form>
         </>

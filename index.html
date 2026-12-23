@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="bs">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo-icon.png" />
@@ -25,6 +25,17 @@
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
       } catch (error) {
         document.documentElement.dataset.theme = 'light'
+      }
+    </script>
+    <!--
+      The language: Bosnian by default, English if it was chosen before
+      (src/lib/language.ts saves it). lang tells screen readers how to read.
+    -->
+    <script>
+      try {
+        if (localStorage.getItem('fening.language') === 'en') document.documentElement.lang = 'en'
+      } catch (error) {
+        // storage blocked: stay Bosnian
       }
     </script>
   </head>

@@ -37,7 +37,7 @@ function App() {
         <Route
           path="/lists/:id"
           element={
-            <RequireLogin message="Log in to see this list.">
+            <RequireLogin message="requireLogin.list">
               <NamedList />
             </RequireLogin>
           }
@@ -47,7 +47,7 @@ function App() {
         <Route
           path="/submit"
           element={
-            <RequireLogin message="Log in to submit a price you saw in a store.">
+            <RequireLogin message="requireLogin.submitPrice">
               <SubmitPrice />
             </RequireLogin>
           }
@@ -56,7 +56,7 @@ function App() {
         <Route
           path="/submit/new"
           element={
-            <RequireLogin message="Log in to submit a product that is not in Fening yet.">
+            <RequireLogin message="requireLogin.newProduct">
               <SubmitNewProduct />
             </RequireLogin>
           }
@@ -65,7 +65,7 @@ function App() {
         <Route
           path="/submit/receipt"
           element={
-            <RequireLogin message="Log in to send prices from a receipt.">
+            <RequireLogin message="requireLogin.receipt">
               <SubmitReceipt />
             </RequireLogin>
           }
@@ -74,7 +74,7 @@ function App() {
         <Route
           path="/scan"
           element={
-            <RequireLogin message="Log in to scan a barcode.">
+            <RequireLogin message="requireLogin.scan">
               <Scan />
             </RequireLogin>
           }
@@ -82,7 +82,7 @@ function App() {
         <Route
           path="/profile"
           element={
-            <RequireLogin message="Log in to see your profile.">
+            <RequireLogin message="requireLogin.profile">
               <Profile />
             </RequireLogin>
           }
@@ -90,7 +90,7 @@ function App() {
         <Route
           path="/submissions"
           element={
-            <RequireLogin message="Log in to see the prices you submitted.">
+            <RequireLogin message="requireLogin.submissions">
               <MySubmissions />
             </RequireLogin>
           }

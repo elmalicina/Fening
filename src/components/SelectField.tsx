@@ -1,19 +1,14 @@
 // Labelled dropdowns, used by the new-product form (ticket 15) and the receipt
 // page (ticket 17).
 import { useId, type ReactNode } from 'react'
-import { MAIN_CATEGORIES } from '../lib/categories'
+import { MAIN_CATEGORIES, localName } from '../lib/categories'
+import { useLanguage, useT } from '../lib/language'
 import { UNITS } from '../lib/validation'
 
 type FieldProps = { value: string; onChange: (value: string) => void; error?: string }
 
-// What the unit codes mean, for the dropdown
-const UNIT_NAMES: Record<string, string> = {
-  g: 'g (grams)',
-  kg: 'kg (kilograms)',
-  ml: 'ml (millilitres)',
-  l: 'l (litres)',
-  kom: 'kom (pieces)',
-}
+// What the unit codes mean, for the dropdown (texts in src/i18n, unit.*)
+const UNIT_NAMES = { g: 'unit.g', kg: 'unit.kg', ml: 'unit.ml', l: 'unit.l', kom: 'unit.kom' } as const
 
 // A labelled dropdown with its error right below it, styled like TextField.
 function SelectField({
@@ -54,14 +49,16 @@ function SelectField({
 // Every subcategory, grouped under its main category, also the ones with no
 // products yet. The value is the category id.
 export function CategoryField(props: FieldProps) {
+  const language = useLanguage()
+  const { t } = useT()
   return (
-    <SelectField label="Category" {...props}>
-      <option value="">Choose a category</option>
+    <SelectField label={t('select.category')} {...props}>
+      <option value="">{t('select.chooseCategory')}</option>
       {MAIN_CATEGORIES.map((main) => (
-        <optgroup key={main.id} label={main.name}>
+        <optgroup key={main.id} label={localName(main, language)}>
           {main.subcategories.map((sub) => (
             <option key={sub.id} value={sub.category}>
-              {sub.name}
+              {localName(sub, language)}
             </option>
           ))}
         </optgroup>
@@ -71,12 +68,13 @@ export function CategoryField(props: FieldProps) {
 }
 
 export function UnitField(props: FieldProps) {
+  const { t } = useT()
   return (
-    <SelectField label="Unit" {...props}>
-      <option value="">Choose</option>
+    <SelectField label={t('select.unit')} {...props}>
+      <option value="">{t('select.choose')}</option>
       {UNITS.map((u) => (
         <option key={u} value={u}>
-          {UNIT_NAMES[u]}
+          {t(UNIT_NAMES[u])}
         </option>
       ))}
     </SelectField>

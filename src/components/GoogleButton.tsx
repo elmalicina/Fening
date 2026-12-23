@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { buttonClass } from '../lib/buttonClass'
+import { useT } from '../lib/language'
 
 // "Continue with Google": opens Google's own login page, then comes back to the
 // site. A first-time Google user gets an account by it, an existing one is logged
@@ -9,6 +10,7 @@ import { buttonClass } from '../lib/buttonClass'
 function GoogleButton() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const { t } = useT()
 
   async function handleClick() {
     setBusy(true)
@@ -19,7 +21,7 @@ function GoogleButton() {
     })
     // On success the browser leaves for Google, so there is nothing more to do here
     if (failure) {
-      setError('Google sign-in is not available right now. Try again later.')
+      setError(t('google.failed'))
       setBusy(false)
     }
   }
@@ -27,7 +29,7 @@ function GoogleButton() {
   return (
     <div className="flex flex-col gap-2">
       <button type="button" onClick={handleClick} disabled={busy} className={buttonClass('secondary')}>
-        {busy ? 'Opening Google…' : 'Continue with Google'}
+        {busy ? t('google.opening') : t('google.continue')}
       </button>
       {error && (
         <p role="alert" className="text-sm text-danger">

@@ -8,6 +8,7 @@ import { useState, type SubmitEvent } from 'react'
 import Button from './Button'
 import TextField from './TextField'
 import ZoomableImage from './ZoomableImage'
+import { useT } from '../lib/language'
 import { setProductBarcode } from '../lib/productBarcode'
 import { productImage, searchProducts, type Product } from '../lib/products'
 import { validateBarcode } from '../lib/validation'
@@ -20,6 +21,7 @@ type Found = { text: string; products: Product[]; failed: boolean }
 function ProductBarcodes() {
   const [found, setFound] = useState<Found | null>(null)
   const [searching, setSearching] = useState(false)
+  const { t, tCount } = useT()
 
   async function handleSearch(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -38,40 +40,37 @@ function ProductBarcodes() {
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted">
-        Search a product, then type the barcode printed under the stripes on its package. Users can scan it on the Scan
-        page.
+        {t('barcodes.intro')}
       </p>
       <form onSubmit={handleSearch} role="search" className="flex gap-2">
         <input
           type="search"
           name="search"
-          aria-label="Search a product"
-          placeholder="Product name, for example Kafa"
+          aria-label={t('barcodes.searchLabel')}
+          placeholder={t('barcodes.placeholder')}
           className="min-h-12 min-w-0 flex-1 border border-line-strong bg-surface px-3 placeholder:text-muted"
         />
         <Button type="submit" variant="secondary" disabled={searching}>
-          {searching ? 'Searching…' : 'Search'}
+          {searching ? t('barcodes.searching') : t('search.submit')}
         </Button>
       </form>
 
       {found?.failed && (
         <p role="alert" className="text-danger">
-          Couldn’t search. Try again later.
+          {t('barcodes.searchFailed')}
         </p>
       )}
       {found && !found.failed && found.products.length === 0 && (
         <p role="status" className="border border-line bg-surface p-6">
-          No product matches “{found.text}”.
+          {t('barcodes.noMatch', { text: found.text })}
         </p>
       )}
       {found && found.products.length > 0 && (
         <>
           <h2 className="text-lg">
             {found.products.length > MAX_SHOWN
-              ? `${found.products.length} products. The first ${MAX_SHOWN} are shown: search more exactly.`
-              : found.products.length === 1
-                ? '1 product'
-                : `${found.products.length} products`}
+              ? t('barcodes.tooMany', { products: tCount('home.productCount', found.products.length), max: MAX_SHOWN })
+              : tCount('home.productCount', found.products.length)}
           </h2>
           <ul className="flex flex-col gap-3">
             {found.products.slice(0, MAX_SHOWN).map((product) => (
@@ -93,15 +92,16 @@ function BarcodeCard({ product }: { product: Product }) {
   const [busy, setBusy] = useState(false) // disables the buttons, so it is saved only once
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
+  const { language, t } = useT()
 
-  const problem = typed.trim() === '' ? 'Type the barcode.' : validateBarcode(typed)
+  const problem = typed.trim() === '' ? t('scan.typeBarcode') : validateBarcode(typed, language)
 
   async function save(barcode: string | null, message: string) {
     setBusy(true)
     setError(null)
     setDone(null)
     try {
-      await setProductBarcode(product.id, barcode)
+      await setProductBarcode(product.id, barcode, language)
       setSaved(barcode && barcode.replace(/[\s-]/g, ''))
       setTyped('')
       setShowProblem(false)
@@ -117,7 +117,7 @@ function BarcodeCard({ product }: { product: Product }) {
     event.preventDefault()
     setShowProblem(true)
     if (problem) return
-    save(typed, 'Barcode saved.')
+    save(typed, t('barcodes.saved'))
   }
 
   return (
@@ -128,14 +128,14 @@ function BarcodeCard({ product }: { product: Product }) {
           <p className="font-heading font-semibold break-words">{product.name}</p>
           <p className="text-sm text-muted">{[product.brand, product.size_label].filter(Boolean).join(' · ')}</p>
           <p className="mt-1 text-sm">
-            Barcode: <span className="font-price font-semibold">{saved ?? 'none'}</span>
+            {t('barcodes.current')} <span className="font-price font-semibold">{saved ?? t('barcodes.none')}</span>
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSave} className="flex flex-col gap-3">
         <TextField
-          label={saved ? 'New barcode' : 'Barcode'}
+          label={saved ? t('barcodes.new') : t('scan.barcode')}
           value={typed}
           onChange={(e) => {
             setTyped(e.target.value)
@@ -143,7 +143,7 @@ function BarcodeCard({ product }: { product: Product }) {
           }}
           inputMode="numeric"
           autoComplete="off"
-          placeholder="The number under the stripes on the package"
+          placeholder={t('field.barcodePlaceholder')}
           disabled={busy}
           errors={(showProblem && problem ? [problem] : []).concat(error ? [error] : [])}
         />
@@ -154,11 +154,11 @@ function BarcodeCard({ product }: { product: Product }) {
         )}
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy || (showProblem && problem !== null)}>
-            {busy ? 'Saving…' : saved ? 'Change barcode' : 'Save barcode'}
+            {busy ? t('common.saving') : saved ? t('barcodes.change') : t('barcodes.save')}
           </Button>
           {saved && (
-            <Button type="button" variant="secondary" onClick={() => save(null, 'Barcode removed.')} disabled={busy}>
-              Remove barcode
+            <Button type="button" variant="secondary" onClick={() => save(null, t('barcodes.removed'))} disabled={busy}>
+              {t('barcodes.remove')}
             </Button>
           )}
         </div>

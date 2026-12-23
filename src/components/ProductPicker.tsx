@@ -3,6 +3,7 @@
 // Besides the Product it also loads which Stores have an online price for it,
 // because those cannot get a submitted price.
 import { useId, useState } from 'react'
+import { useT } from '../lib/language'
 import { searchProducts, type Product } from '../lib/products'
 import type { PickedProduct } from '../lib/receiptForm'
 import { storesWithScrapedPrice } from '../lib/submissions'
@@ -26,6 +27,7 @@ function ProductPicker({
   error?: string
 }) {
   const errorId = useId()
+  const { t } = useT()
   const [text, setText] = useState('')
   const [results, setResults] = useState<Product[] | null>(null) // null = not searched yet
   const [busy, setBusy] = useState(false)
@@ -62,7 +64,7 @@ function ProductPicker({
   if (picked)
     return (
       <div className="flex flex-col gap-1.5">
-        <span className="font-medium">Product</span>
+        <span className="font-medium">{t('picker.product')}</span>
         <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-page px-3 py-2">
           <div className="min-w-0">
             <p className="font-medium break-words">{picked.name}</p>
@@ -73,7 +75,7 @@ function ProductPicker({
             onClick={() => onPick(null)}
             className="min-h-11 text-sm font-semibold text-blue hover:underline"
           >
-            Change
+            {t('search.change')}
           </button>
         </div>
         {error && (
@@ -91,32 +93,32 @@ function ProductPicker({
         <div className="mb-3 flex flex-col gap-1.5">
           {suggestions === 'loading' ? (
             <p role="status" className="text-sm text-muted">
-              Looking for suggestions…
+              {t('picker.lookingSuggestions')}
             </p>
           ) : suggestions === 'failed' ? (
             <p role="alert" className="text-sm text-danger">
-              Couldn’t load the suggestions.{' '}
+              {t('picker.suggestionsFailed')}{' '}
               <button type="button" onClick={onRetrySuggestions} className="min-h-11 font-semibold underline">
-                Try again
+                {t('picker.tryAgain')}
               </button>{' '}
-              or search below.
+              {t('picker.orSearch')}
             </p>
           ) : suggestions.length === 0 ? (
-            <p className="text-sm text-muted">No suggestions for this name. Search below or choose “New product”.</p>
+            <p className="text-sm text-muted">{t('picker.noSuggestions')}</p>
           ) : (
             <>
-              <p className="font-medium">Is it one of these?</p>
+              <p className="font-medium">{t('picker.isItOne')}</p>
               {fromAlias && (
-                <p className="text-sm text-muted">The first one was chosen for this name on an earlier receipt from this store.</p>
+                <p className="text-sm text-muted">{t('picker.fromAlias')}</p>
               )}
               <ProductChoices products={suggestions} disabled={busy} onPick={pick} />
-              <p className="text-sm text-muted">If not, search below or choose “New product”.</p>
+              <p className="text-sm text-muted">{t('picker.ifNot')}</p>
             </>
           )}
         </div>
       )}
       <label className="flex flex-col gap-1.5">
-        <span className="font-medium">Find the product</span>
+        <span className="font-medium">{t('picker.find')}</span>
         <span className="flex gap-2">
           <input
             type="search"
@@ -133,7 +135,7 @@ function ProductPicker({
             className="min-h-12 min-w-0 flex-1 border border-line-strong bg-surface px-3 text-navy transition-colors placeholder:text-muted focus:border-navy aria-invalid:border-danger"
           />
           <Button type="button" variant="secondary" onClick={search} disabled={busy}>
-            {busy ? 'Wait…' : 'Search'}
+            {busy ? t('picker.wait') : t('search.submit')}
           </Button>
         </span>
       </label>
@@ -144,16 +146,16 @@ function ProductPicker({
       )}
       {failed && (
         <span role="alert" className="text-sm text-danger">
-          Couldn’t load the products. Try again.
+          {t('picker.loadFailed')}
         </span>
       )}
       {results && (
         <div role="status" className="text-sm text-muted">
           {results.length === 0
-            ? 'Nothing found. Try fewer words, or choose “New product”.'
+            ? t('picker.nothing')
             : results.length > SHOWN
-              ? `Showing ${SHOWN} of ${results.length}. Add a word to find the right one.`
-              : 'Choose the product from the receipt:'}
+              ? t('picker.showing', { shown: SHOWN, total: results.length })
+              : t('picker.choose')}
         </div>
       )}
       {results && results.length > 0 && (

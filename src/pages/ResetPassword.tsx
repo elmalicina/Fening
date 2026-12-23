@@ -5,6 +5,7 @@ import PasswordField from '../components/PasswordField'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../lib/useSession'
 import { validateConfirmPassword, validatePassword } from '../lib/validation'
+import { useT } from '../lib/language'
 
 // The page the link in the reset email opens. Supabase reads the link and logs
 // the person in for this one purpose, so a session means the link was good.
@@ -16,10 +17,11 @@ function ResetPassword() {
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
   const [done, setDone] = useState(false)
+  const { language, t } = useT()
 
   // shown while typing, with the same rules as sign-up
-  const passwordErrors = password || submitted ? validatePassword(password) : []
-  const confirmError = confirmPassword || submitted ? validateConfirmPassword(password, confirmPassword) : null
+  const passwordErrors = password || submitted ? validatePassword(password, language) : []
+  const confirmError = confirmPassword || submitted ? validateConfirmPassword(password, confirmPassword, language) : null
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -38,19 +40,19 @@ function ResetPassword() {
   if (session === undefined)
     return (
       <p role="status" className="text-muted">
-        Checking the link…
+        {t('reset.checking')}
       </p>
     )
 
   if (done)
     return (
       <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
-        <h1 className="text-2xl sm:text-3xl">Password changed</h1>
+        <h1 className="text-2xl sm:text-3xl">{t('reset.doneTitle')}</h1>
         <p role="status" className="border border-line bg-surface p-3">
-          Your new password is saved and you are logged in.
+          {t('reset.doneText')}
         </p>
         <Link to="/" className="font-semibold text-blue hover:underline">
-          Go to the home page
+          {t('reset.home')}
         </Link>
       </div>
     )
@@ -58,22 +60,22 @@ function ResetPassword() {
   if (session === null)
     return (
       <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
-        <h1 className="text-2xl sm:text-3xl">Link not valid</h1>
+        <h1 className="text-2xl sm:text-3xl">{t('reset.invalidTitle')}</h1>
         <p role="alert" className="text-danger">
-          This link has expired or was already used. Ask for a new one.
+          {t('reset.invalidText')}
         </p>
         <Link to="/forgot-password" className="font-semibold text-blue hover:underline">
-          Send me a new link
+          {t('reset.newLink')}
         </Link>
       </div>
     )
 
   return (
     <form noValidate onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-4">
-      <h1 className="text-2xl sm:text-3xl">Choose a new password</h1>
+      <h1 className="text-2xl sm:text-3xl">{t('reset.title')}</h1>
 
       <PasswordField
-        label="New password"
+        label={t('field.newPassword')}
         autoComplete="new-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -81,7 +83,7 @@ function ResetPassword() {
       />
 
       <PasswordField
-        label="Confirm new password"
+        label={t('field.confirmNewPassword')}
         autoComplete="new-password"
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
@@ -89,7 +91,7 @@ function ResetPassword() {
       />
 
       <Button type="submit" disabled={loading}>
-        {loading ? 'Saving…' : 'Save new password'}
+        {loading ? t('common.saving') : t('reset.save')}
       </Button>
 
       {message && (

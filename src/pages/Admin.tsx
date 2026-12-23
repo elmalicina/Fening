@@ -21,6 +21,9 @@
 // still decided one by one. The photo is deleted after the last decision.
 import { useEffect, useState } from 'react'
 import { categoryName } from '../lib/categories'
+import type { MessageKey } from '../i18n/bs'
+import { useT } from '../lib/language'
+import { dateLocale, type Language } from '../lib/translate'
 import Button from '../components/Button'
 import MatchReview from '../components/MatchReview'
 import BrandSpellings from '../components/BrandSpellings'
@@ -58,6 +61,7 @@ function Admin() {
   const [busyId, setBusyId] = useState<number | null>(null) // the submission being decided
   const [errors, setErrors] = useState<Record<number, string>>({}) // per submission
   const [message, setMessage] = useState<string | null>(null) // what the last decision did
+  const { language, t, tCount } = useT()
 
   useEffect(() => {
     let cancelled = false // ignore the answer if we left the page meanwhile
@@ -97,8 +101,8 @@ function Admin() {
       submission,
       () => reviewSubmission(submission.id, approve),
       approve
-        ? `Approved: ${submission.productName} at ${submission.storeName} now shows ${formatKM(submission.price)}.`
-        : `Rejected: ${submission.productName} at ${submission.storeName}. Nothing public changed.`,
+        ? t('admin.approved', { product: submission.productName, store: submission.storeName, price: formatKM(submission.price) })
+        : t('admin.rejected', { product: submission.productName, store: submission.storeName }),
     )
   }
 
@@ -112,8 +116,8 @@ function Admin() {
         await reviewNewProduct(submission.id, linkTo)
       },
       choice.kind === 'link'
-        ? `Linked to ${choice.product.name}: ${submission.storeName} now shows ${formatKM(submission.price)}.`
-        : `Created ${submission.productName}: ${submission.storeName} shows ${formatKM(submission.price)}.`,
+        ? t('admin.linked', { product: choice.product.name, store: submission.storeName, price: formatKM(submission.price) })
+        : t('admin.created', { product: submission.productName, store: submission.storeName, price: formatKM(submission.price) }),
     )
   }
 
@@ -151,18 +155,18 @@ function Admin() {
     try {
       const finished = await deleteFinishedReceiptPhotos()
       if (finished.includes(receiptId))
-        setMessage(`${success} That was the last item of the receipt, so its photo was deleted.`)
+        setMessage(t('admin.lastItem', { message: success }))
     } catch {
-      setMessage(`${success} The receipt photos could not be checked; this is tried again next time.`)
+      setMessage(t('admin.photoCheckFailed', { message: success }))
     }
   }
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl">Admin area</h1>
+        <h1 className="text-2xl sm:text-3xl">{t('admin.title')}</h1>
         <p className="mt-1 text-sm text-muted">
-          Submitted prices and uncertain product matches wait here for an Admin’s decision.
+          {t('admin.intro')}
         </p>
       </div>
 
@@ -176,17 +180,8 @@ function Admin() {
             aria-pressed={tab === name}
             className="-mb-px min-h-11 border-b-2 border-transparent px-3 font-semibold text-muted aria-pressed:border-navy aria-pressed:text-navy"
           >
-            {name === 'waiting'
-              ? `Prices to review${loaded && !loaded.failed ? ` (${loaded.submissions.length})` : ''}`
-              : name === 'history'
-                ? 'Price history'
-                : name === 'matches'
-                  ? 'Product matches'
-                  : name === 'brands'
-                    ? 'Missing brands'
-                    : name === 'spellings'
-                      ? 'Brands'
-                      : 'Barcodes'}
+            {t(`admin.tab.${name}`)}
+            {name === 'waiting' && loaded && !loaded.failed && ` (${loaded.submissions.length})`}
           </button>
         ))}
       </div>
@@ -211,20 +206,20 @@ function Admin() {
         <SubmissionHistory />
       ) : !loaded ? (
         <p role="status" className="text-muted">
-          Loading submissions…
+          {t('admin.loading')}
         </p>
       ) : loaded.failed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load submissions. Try again later.
+          {t('admin.loadFailed')}
         </p>
       ) : loaded.submissions.length === 0 ? (
         <p role="status" className="border border-line bg-surface p-6">
-          No submissions are waiting. Everything is reviewed.
+          {t('admin.none')}
         </p>
       ) : (
         <>
           <h2 className="text-lg">
-            {loaded.submissions.length === 1 ? '1 submission waiting' : `${loaded.submissions.length} submissions waiting`}
+            {tCount('admin.waiting', loaded.submissions.length)}
           </h2>
           <ul className="flex flex-col gap-3">
             {groupByReceipt(loaded.submissions).map(({ receipt, submissions }) => {
@@ -256,8 +251,11 @@ function Admin() {
                 <li key={`receipt-${receipt.id}`}>
                   <section className="flex flex-col gap-3 border border-line-strong bg-page p-3">
                     <h3 className="text-base">
-                      Receipt · {submissions[0].storeName} · {formatDate(submissions[0].seenOn)} ·{' '}
-                      {submissions.length === 1 ? '1 item' : `${submissions.length} items`} waiting
+                      {t('admin.receipt', {
+                        store: submissions[0].storeName,
+                        date: formatDate(submissions[0].seenOn, language),
+                        items: tCount('admin.items', submissions.length),
+                      })}
                     </h3>
                     <ReceiptPhoto path={receipt.photoPath} />
                     <ul className="flex flex-col gap-3">{cards}</ul>
@@ -274,11 +272,11 @@ function Admin() {
 
 type HistoryFilter = 'all' | SubmissionStatus
 
-const FILTERS: { value: HistoryFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'approved', label: 'Approved' },
-  { value: 'rejected', label: 'Rejected' },
-  { value: 'pending', label: 'Not reviewed yet' },
+const FILTERS: { value: HistoryFilter; label: MessageKey }[] = [
+  { value: 'all', label: 'admin.filter.all' },
+  { value: 'approved', label: 'status.approved' },
+  { value: 'rejected', label: 'status.rejected' },
+  { value: 'pending', label: 'admin.filter.pending' },
 ]
 
 // Every submission of every User, newest first, like "My submissions".
@@ -288,6 +286,7 @@ function SubmissionHistory() {
   const me = session?.user.id
   const [loaded, setLoaded] = useState<{ submissions: AdminSubmission[]; failed: boolean } | null>(null)
   const [filter, setFilter] = useState<HistoryFilter>('all')
+  const { language, t } = useT()
 
   useEffect(() => {
     let cancelled = false // ignore the answer if the tab was closed meanwhile
@@ -307,13 +306,13 @@ function SubmissionHistory() {
   if (!loaded)
     return (
       <p role="status" className="text-muted">
-        Loading history…
+        {t('admin.historyLoading')}
       </p>
     )
   if (loaded.failed)
     return (
       <p role="alert" className="text-danger">
-        Couldn’t load the history. Try again later.
+        {t('admin.historyFailed')}
       </p>
     )
 
@@ -321,7 +320,7 @@ function SubmissionHistory() {
 
   return (
     <div className="flex flex-col gap-4">
-      <nav aria-label="Filter by status">
+      <nav aria-label={t('admin.filterLabel')}>
         <ul className="flex flex-wrap gap-2">
           {FILTERS.map(({ value, label }) => {
             const count = loaded.submissions.filter((s) => value === 'all' || s.status === value).length
@@ -333,7 +332,7 @@ function SubmissionHistory() {
                   aria-pressed={filter === value}
                   className="min-h-10 border border-line bg-surface px-3 text-sm font-medium aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-white"
                 >
-                  {label} ({count})
+                  {t(label)} ({count})
                 </button>
               </li>
             )
@@ -343,7 +342,7 @@ function SubmissionHistory() {
 
       {shown.length === 0 ? (
         <p role="status" className="border border-line bg-surface p-6">
-          {loaded.submissions.length === 0 ? 'No prices have been submitted yet.' : 'No submissions with this status.'}
+          {loaded.submissions.length === 0 ? t('admin.noneSubmitted') : t('admin.noneWithStatus')}
         </p>
       ) : (
         <ul className="divide-y divide-line border border-line bg-surface">
@@ -352,16 +351,19 @@ function SubmissionHistory() {
               <div className="min-w-0">
                 <p className="font-medium break-words">{submission.productName}</p>
                 <p className="text-sm text-muted">
-                  {[submission.productDetails, submission.storeName, submission.newProduct && 'new product']
+                  {[submission.productDetails, submission.storeName, submission.newProduct && t('mySubmissions.isNew')]
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
                 <p className="text-xs text-muted">
-                  Seen {formatDate(submission.seenOn)} · sent {formatDate(submission.createdAt.slice(0, 10))}
-                  {submission.userId === me && ' by you'}
+                  {t('admin.seenSent', {
+                    seen: formatDate(submission.seenOn, language),
+                    sent: formatDate(submission.createdAt.slice(0, 10), language),
+                  })}
+                  {submission.userId === me && t('admin.byYou')}
                   {submission.reviewedAt &&
-                    ` · ${submission.status} ${formatDate(submission.reviewedAt.slice(0, 10))}${
-                      submission.reviewedBy === me ? ' by you' : ''
+                    ` · ${t(`status.${submission.status}`)} ${formatDate(submission.reviewedAt.slice(0, 10), language)}${
+                      submission.reviewedBy === me ? t('admin.byYou') : ''
                     }`}
                 </p>
               </div>
@@ -392,6 +394,7 @@ function SubmissionCard({
   error: string | undefined
   onDecide: (approve: boolean) => void
 }) {
+  const { language, t, tCount } = useT()
   // The same rules as the compare page (sales, cheapest Listing, outdated),
   // for this one Product at every other Store.
   const others = compareStores({
@@ -413,8 +416,11 @@ function SubmissionCard({
           <p className="font-heading text-lg font-semibold break-words">{submission.productName}</p>
           {submission.productDetails && <p className="text-sm text-muted">{submission.productDetails}</p>}
           <p className="mt-1 text-sm">
-            <span className="font-semibold">{submission.storeName}</span> · seen {formatDate(submission.seenOn)} ·
-            sent {formatDate(submission.createdAt.slice(0, 10))}
+            <span className="font-semibold">{submission.storeName}</span> ·{' '}
+            {t('admin.seenSentShort', {
+              seen: formatDate(submission.seenOn, language),
+              sent: formatDate(submission.createdAt.slice(0, 10), language),
+            })}
           </p>
           <ReceiptLineNote submission={submission} />
         </div>
@@ -424,23 +430,23 @@ function SubmissionCard({
       {warning && (
         <p role="alert" className="text-sm font-semibold text-warning">
           {warning === 'much-higher'
-            ? 'Much higher than at the other stores. Check for a typo (for example 18,90 instead of 1,89).'
-            : 'Much lower than at the other stores. Check that it is the same product and size.'}
+            ? t('admin.muchHigher')
+            : t('admin.muchLower')}
         </p>
       )}
 
       <div>
-        <p className="text-sm font-medium">Prices at other stores</p>
+        <p className="text-sm font-medium">{t('admin.otherPrices')}</p>
         {others.length === 0 ? (
-          <p className="text-sm text-muted">No other store has a price for this product.</p>
+          <p className="text-sm text-muted">{t('admin.noOther')}</p>
         ) : (
           <ul className="mt-1 divide-y divide-line border-t border-line text-sm">
             {others.map(({ store, line }) => (
               <li key={store.id} className="flex justify-between gap-3 py-1.5">
                 <span>
                   {store.name}
-                  {line.onSale && <span className="ml-2 text-xs font-semibold text-blue">Sale</span>}
-                  {line.outdated && <span className="ml-2 text-xs text-warning">{line.ageDays} days old</span>}
+                  {line.onSale && <span className="ml-2 text-xs font-semibold text-blue">{t('admin.sale')}</span>}
+                  {line.outdated && <span className="ml-2 text-xs text-warning">{tCount('admin.daysOld', line.ageDays)}</span>}
                 </span>
                 <span className="font-price">{formatKM(line.unitPrice)}</span>
               </li>
@@ -457,10 +463,10 @@ function SubmissionCard({
 
       <div className="flex flex-wrap gap-3">
         <Button type="button" onClick={() => onDecide(true)} disabled={busy}>
-          {busy ? 'Saving…' : 'Approve'}
+          {busy ? t('common.saving') : t('admin.approve')}
         </Button>
         <Button variant="secondary" type="button" onClick={() => onDecide(false)} disabled={busy}>
-          Reject
+          {t('admin.reject')}
         </Button>
       </div>
     </article>
@@ -486,6 +492,7 @@ function NewProductCard({
   onDecide: (choice: NewProductChoice) => void
 }) {
   const product = submission.newProduct! // this card is only used for new Products
+  const { language, t } = useT()
   const [likely, setLikely] = useState<{ products: CandidateProduct[]; failed: boolean } | null>(null)
 
   useEffect(() => {
@@ -507,15 +514,18 @@ function NewProductCard({
     <article className="flex flex-col gap-4 border border-line bg-surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-wide text-blue uppercase">New product</p>
+          <p className="text-xs font-semibold tracking-wide text-blue uppercase">{t('admin.newProduct')}</p>
           <p className="font-heading text-lg font-semibold break-words">{product.name}</p>
           <p className="text-sm text-muted">
-            {[product.brand, product.sizeLabel, categoryName(product.category)].join(' · ')}
+            {[product.brand, product.sizeLabel, categoryName(product.category, language)].join(' · ')}
           </p>
-          <p className="text-sm text-muted">Barcode: {product.barcode ?? 'not given'}</p>
+          <p className="text-sm text-muted">{t('admin.barcode', { barcode: product.barcode ?? t('admin.notGiven') })}</p>
           <p className="mt-1 text-sm">
-            <span className="font-semibold">{submission.storeName}</span> · seen {formatDate(submission.seenOn)} ·
-            sent {formatDate(submission.createdAt.slice(0, 10))}
+            <span className="font-semibold">{submission.storeName}</span> ·{' '}
+            {t('admin.seenSentShort', {
+              seen: formatDate(submission.seenOn, language),
+              sent: formatDate(submission.createdAt.slice(0, 10), language),
+            })}
           </p>
           <ReceiptLineNote submission={submission} />
         </div>
@@ -523,17 +533,17 @@ function NewProductCard({
       </div>
 
       <div>
-        <p className="text-sm font-medium">Is it one of these existing products?</p>
+        <p className="text-sm font-medium">{t('admin.isExisting')}</p>
         {!likely ? (
           <p role="status" className="text-sm text-muted">
-            Looking for similar products…
+            {t('admin.lookingSimilar')}
           </p>
         ) : likely.failed ? (
           <p role="alert" className="text-sm text-danger">
-            Couldn’t look for similar products. Try again later.
+            {t('admin.similarFailed')}
           </p>
         ) : likely.products.length === 0 ? (
-          <p className="text-sm text-muted">No similar product found.</p>
+          <p className="text-sm text-muted">{t('admin.noSimilar')}</p>
         ) : (
           <ul className="mt-1 divide-y divide-line border-t border-line text-sm">
             {likely.products.map((candidate) => (
@@ -543,7 +553,7 @@ function NewProductCard({
                   <span className="block text-xs text-muted">
                     {[candidate.brand, candidate.size_label].filter(Boolean).join(' · ')}
                     {product.barcode && candidate.barcode === product.barcode && (
-                      <span className="ml-2 font-semibold text-blue">Same barcode</span>
+                      <span className="ml-2 font-semibold text-blue">{t('admin.sameBarcode')}</span>
                     )}
                   </span>
                 </span>
@@ -554,7 +564,7 @@ function NewProductCard({
                   disabled={busy}
                   className="px-3 text-sm"
                 >
-                  Link to this
+                  {t('admin.linkTo')}
                 </Button>
               </li>
             ))}
@@ -570,10 +580,10 @@ function NewProductCard({
 
       <div className="flex flex-wrap gap-3">
         <Button type="button" onClick={() => onDecide({ kind: 'create' })} disabled={busy}>
-          {busy ? 'Saving…' : 'Create new product'}
+          {busy ? t('common.saving') : t('admin.createNew')}
         </Button>
         <Button variant="secondary" type="button" onClick={() => onDecide({ kind: 'reject' })} disabled={busy}>
-          Reject
+          {t('admin.reject')}
         </Button>
       </div>
     </article>
@@ -583,11 +593,12 @@ function NewProductCard({
 // Ticket 19: the name OCR read on the receipt. Approving remembers it, so the
 // same name at this Store suggests this Product first next time.
 function ReceiptLineNote({ submission }: { submission: AdminSubmission }) {
+  const { t } = useT()
   if (!submission.receiptLine) return null
   return (
     <p className="text-sm text-muted">
-      Receipt line: <span className="font-price font-semibold text-navy">{submission.receiptLine}</span>. Approving
-      remembers this name for {submission.storeName}.
+      {t('admin.receiptLine')} <span className="font-price font-semibold text-navy">{submission.receiptLine}</span>.{' '}
+      {t('admin.remembers', { store: submission.storeName })}
     </p>
   )
 }
@@ -598,8 +609,8 @@ function formatKM(km: number): string {
 }
 
 // '2026-12-16' → "16 Dec 2026" (shown in UTC, so the day never moves)
-function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString('en-GB', {
+function formatDate(date: string, language: Language): string {
+  return new Date(date).toLocaleDateString(dateLocale(language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

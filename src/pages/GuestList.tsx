@@ -8,21 +8,17 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/Button'
 import SignInPrompt from '../components/SignInPrompt'
+import type { MessageKey } from '../i18n/bs'
 import { buttonClass } from '../lib/buttonClass'
 import { MAX_QUANTITY } from '../lib/guestList'
 import { useGuestList } from '../lib/useGuestList'
 import { useSession } from '../lib/useSession'
+import { useT } from '../lib/language'
 
 // What the sign-in window says, for each button
-const PROMPTS = {
-  newList: {
-    title: 'Log in to make more lists',
-    message: 'As a guest you have one temporary list. Log in or create an account to make several named lists.',
-  },
-  rename: {
-    title: 'Log in to name your list',
-    message: 'Only saved lists can have a name. Log in or create an account to save and rename your lists.',
-  },
+const PROMPTS: Record<'newList' | 'rename', { title: MessageKey; message: MessageKey }> = {
+  newList: { title: 'guestList.newListTitle', message: 'guestList.newListText' },
+  rename: { title: 'guestList.renameTitle', message: 'guestList.renameText' },
 }
 
 // The look of the square − and + buttons (44px, easy to tap)
@@ -32,6 +28,7 @@ const stepButton =
 function GuestList() {
   const { items, changeQuantity, remove } = useGuestList()
   const session = useSession() // null = Guest
+  const { t } = useT()
   // which sign-in window is open (null = none)
   const [prompt, setPrompt] = useState<keyof typeof PROMPTS | null>(null)
 
@@ -39,17 +36,17 @@ function GuestList() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl">My shopping list</h1>
-          <p className="mt-1 text-sm text-muted">Temporary list, kept in this tab only.</p>
+          <h1 className="text-2xl sm:text-3xl">{t('guestList.title')}</h1>
+          <p className="mt-1 text-sm text-muted">{t('guestList.temporary')}</p>
         </div>
         {/* only for Guests: a logged-in User has the real buttons on their own lists */}
         {session === null && (
           <div className="flex gap-2">
             <Button variant="secondary" type="button" onClick={() => setPrompt('rename')}>
-              Rename
+              {t('list.rename')}
             </Button>
             <Button type="button" onClick={() => setPrompt('newList')}>
-              + New list
+              {t('list.newList')}
             </Button>
           </div>
         )}
@@ -58,8 +55,8 @@ function GuestList() {
       <SignInPrompt
         open={prompt !== null}
         onClose={() => setPrompt(null)}
-        title={prompt ? PROMPTS[prompt].title : ''}
-        message={prompt ? PROMPTS[prompt].message : ''}
+        title={prompt ? t(PROMPTS[prompt].title) : ''}
+        message={prompt ? t(PROMPTS[prompt].message) : ''}
       />
 
       {/* The Guest list is deleted when the tab closes (sessionStorage) */}
@@ -69,15 +66,14 @@ function GuestList() {
           className="flex flex-col gap-3 border border-blue bg-blue-wash p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm">
-            <span className="font-semibold">This list will be deleted when you close this tab.</span> To save it,
-            log in or create an account.
+            <span className="font-semibold">{t('guestList.willDelete')}</span> {t('guestList.toSave')}
           </p>
           <div className="flex shrink-0 gap-2">
             <Link to="/login" className={buttonClass('primary')}>
-              Log in
+              {t('common.logIn')}
             </Link>
             <Link to="/signup" className={buttonClass('secondary')}>
-              Sign up
+              {t('signup.submit')}
             </Link>
           </div>
         </div>
@@ -85,9 +81,9 @@ function GuestList() {
 
       {items.length === 0 ? (
         <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
-          <p role="status">Your list is empty. Add products from search.</p>
+          <p role="status">{t('guestList.empty')}</p>
           <Link to="/search" className={buttonClass('primary')}>
-            Search products
+            {t('list.searchProducts')}
           </Link>
         </div>
       ) : (
@@ -112,19 +108,19 @@ function GuestList() {
                     type="button"
                     onClick={() => changeQuantity(item.productId, item.quantity - 1)}
                     disabled={item.quantity <= 1}
-                    aria-label={`Less ${item.name}`}
+                    aria-label={t('list.less', { name: item.name })}
                     className={stepButton}
                   >
                     −
                   </button>
-                  <span aria-label="Quantity" className="w-8 text-center font-price font-semibold">
+                  <span aria-label={t('list.quantity')} className="w-8 text-center font-price font-semibold">
                     {item.quantity}
                   </span>
                   <button
                     type="button"
                     onClick={() => changeQuantity(item.productId, item.quantity + 1)}
                     disabled={item.quantity >= MAX_QUANTITY}
-                    aria-label={`More ${item.name}`}
+                    aria-label={t('list.more', { name: item.name })}
                     className={stepButton}
                   >
                     +
@@ -134,7 +130,7 @@ function GuestList() {
                     onClick={() => remove(item.productId)}
                     className="ml-auto min-h-11 px-2 text-sm font-semibold text-danger hover:underline sm:ml-4"
                   >
-                    Remove
+                    {t('list.remove')}
                   </button>
                 </div>
               </li>
@@ -143,10 +139,10 @@ function GuestList() {
 
           <div className="flex flex-wrap gap-3">
             <Link to="/compare" className={buttonClass('primary')}>
-              Compare stores
+              {t('list.compare')}
             </Link>
             <Link to="/search" className={buttonClass('secondary')}>
-              Add more products
+              {t('list.addMore')}
             </Link>
           </div>
         </>

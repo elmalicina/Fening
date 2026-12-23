@@ -7,6 +7,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { buttonClass } from '../lib/buttonClass'
+import { useT } from '../lib/language'
+import { dateLocale, type Language } from '../lib/translate'
 import {
   compareStores,
   OUTDATED_AFTER_DAYS,
@@ -24,6 +26,7 @@ import { getProduct } from '../lib/products'
 import { useGuestList } from '../lib/useGuestList'
 import { useRole } from '../lib/useRole'
 import { useSession } from '../lib/useSession'
+import { showListName } from '../lib/listNames'
 
 type Loaded = {
   requestKey: string
@@ -44,6 +47,7 @@ function Compare() {
   const session = useSession() // a saved list needs a logged-in User
   const userId = session?.user.id
   const isAdmin = useRole() === 'admin' // ticket 16: Admins set missing prices directly
+  const { language, t, tCount } = useT()
 
   // Which Products to load prices for. As text, so the effect below only runs
   // again when the Products change (not on every render).
@@ -64,7 +68,7 @@ function Compare() {
       // A broken address like ?product=abc or ?list=abc loads nothing and shows "not found"
       if (savedListId !== null) {
         const [list, items] = Number.isInteger(savedListId)
-          ? await Promise.all([getList(savedListId), loadListItems(savedListId)])
+          ? await Promise.all([getList(savedListId), loadListItems(savedListId, language)])
           : [null, []]
         const [stores, prices] = await Promise.all([
           loadStores(),
@@ -76,7 +80,7 @@ function Compare() {
           prices,
           product: null,
           savedList: list
-            ? { name: list.name, items: items.map(({ productId, name, quantity }) => ({ productId, name, quantity })) }
+            ? { name: showListName(list.name, language), items: items.map(({ productId, name, quantity }) => ({ productId, name, quantity })) }
             : null,
           failed: false,
         }
@@ -113,7 +117,7 @@ function Compare() {
     return () => {
       cancelled = true
     }
-  }, [requestKey, productId, savedListId, userId])
+  }, [requestKey, productId, savedListId, userId, language])
 
   const current = loaded?.requestKey === requestKey ? loaded : null
   const single = productId !== null
@@ -128,15 +132,15 @@ function Compare() {
 
   // Where "← Back" goes, and what the title says
   const back = single
-    ? { to: '/search', label: 'Back to search' }
+    ? { to: '/search', label: t('compare.backSearch') }
     : saved
-      ? { to: `/lists/${savedListId}`, label: 'Back to the list' }
-      : { to: '/list', label: 'Back to my list' }
+      ? { to: `/lists/${savedListId}`, label: t('compare.backList') }
+      : { to: '/list', label: t('compare.backMyList') }
   const title = single
-    ? `Compare: ${current?.product?.name ?? 'product'}`
+    ? t('compare.titleOf', { name: current?.product?.name ?? t('compare.product') })
     : saved
-      ? `Compare: ${current?.savedList?.name ?? 'list'}`
-      : 'Compare stores'
+      ? t('compare.titleOf', { name: current?.savedList?.name ?? t('compare.list') })
+      : t('list.compare')
 
   const input = current
     ? { items, prices: current.prices, stores: current.stores, today: localDate(new Date()) }
@@ -157,36 +161,36 @@ function Compare() {
         <h1 className="mt-2 text-2xl break-words sm:text-3xl">{title}</h1>
         {!single && items.length > 0 && (
           <p className="mt-1 text-sm text-muted">
-            {items.length === 1 ? '1 product' : `${items.length} products`} from your list
+            {t('compare.fromList', { products: tCount('home.productCount', items.length) })}
           </p>
         )}
       </div>
 
       {saved && session === null ? (
         <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
-          <p>Log in to compare your saved lists.</p>
+          <p>{t('compare.logInSaved')}</p>
           <Link to="/login" className={buttonClass('primary')}>
-            Log in
+            {t('common.logIn')}
           </Link>
         </div>
       ) : !single && !saved && listItems.length === 0 ? (
         <EmptyList />
       ) : !current ? (
         <p role="status" className="text-muted">
-          Loading prices…
+          {t('compare.loading')}
         </p>
       ) : current.failed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load prices. Try again later.
+          {t('compare.loadFailed')}
         </p>
       ) : single && !current.product ? (
         <p role="alert" className="text-danger">
-          This product was not found.
+          {t('compare.productNotFound')}
         </p>
       ) : saved && !current.savedList ? (
         // also someone else's list: RLS hides it completely
         <p role="alert" className="text-danger">
-          This list was not found.
+          {t('list.notFound')}
         </p>
       ) : saved && items.length === 0 ? (
         <EmptyList />
@@ -202,8 +206,7 @@ function Compare() {
           </ol>
           {split && <SplitCard split={split} />}
           <p className="text-sm text-muted">
-            Missing items are never counted as free, so a store with missing items is listed after the
-            complete ones. Prices checked more than {OUTDATED_AFTER_DAYS} days ago may be outdated.
+            {t('compare.note', { days: OUTDATED_AFTER_DAYS })}
           </p>
         </>
       )}
@@ -212,11 +215,12 @@ function Compare() {
 }
 
 function EmptyList() {
+  const { t } = useT()
   return (
     <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
-      <p role="status">Your list is empty, so there is nothing to compare.</p>
+      <p role="status">{t('compare.empty')}</p>
       <Link to="/search" className={buttonClass('primary')}>
-        Search products
+        {t('list.searchProducts')}
       </Link>
     </div>
   )
@@ -237,6 +241,7 @@ function StoreCard({
   isAdmin: boolean // Admins get a "Set price" link instead (ticket 16)
 }) {
   const { store, lines, missing, total, complete, cheapest, verifiedAt } = breakdown
+  const { language, t, tCount } = useT()
   const hasPrices = lines.length > 0
   // bar length: this total compared to the most expensive complete Store
   const barWidth = complete && hasPrices && maxTotal > 0 ? `${(total / maxTotal) * 100}%` : null
@@ -260,15 +265,15 @@ function StoreCard({
             <span className="flex flex-wrap items-center gap-2">
               <span className="font-heading text-lg font-semibold">{store.name}</span>
               {cheapest && (
-                <span className="bg-blue px-2 py-0.5 text-xs font-bold tracking-wide text-on-blue uppercase">Cheapest</span>
+                <span className="bg-blue px-2 py-0.5 text-xs font-bold tracking-wide text-on-blue uppercase">{t('compare.cheapest')}</span>
               )}
             </span>
             <span className={`block text-sm ${complete ? 'text-muted' : 'text-warning'}`}>
               {!hasPrices
-                ? 'No prices yet'
+                ? t('compare.noPrices')
                 : complete
-                  ? 'All items available'
-                  : `${missing.length} ${missing.length === 1 ? 'item' : 'items'} missing`}
+                  ? t('compare.allAvailable')
+                  : tCount('compare.missing', missing.length)}
             </span>
           </span>
           <span className="flex items-center gap-3">
@@ -302,7 +307,7 @@ function StoreCard({
 
         {missing.length > 0 && (
           <div className={hasPrices ? 'mt-3 border-t border-line pt-3' : ''}>
-            <p className="text-sm font-semibold text-warning">Not available at {store.name}:</p>
+            <p className="text-sm font-semibold text-warning">{t('compare.notAt', { store: store.name })}</p>
             <ul className="mt-1 list-inside list-disc text-sm text-muted">
               {missing.map((item) => (
                 <li key={item.productId}>
@@ -314,7 +319,7 @@ function StoreCard({
                         to={`/admin/price?product=${item.productId}&store=${store.id}`}
                         className="font-semibold text-blue hover:underline"
                       >
-                        Set price
+                        {t('compare.setPrice')}
                       </Link>
                     </>
                   ) : (
@@ -325,7 +330,7 @@ function StoreCard({
                           to={`/submit?product=${item.productId}&store=${store.id}`}
                           className="font-semibold text-blue hover:underline"
                         >
-                          Know the price? Submit it
+                          {t('compare.submitIt')}
                         </Link>
                       </>
                     )
@@ -337,7 +342,7 @@ function StoreCard({
         )}
 
         {/* the oldest date of this Store's prices: no price here is older */}
-        {verifiedAt && <p className="mt-3 text-xs text-muted">Last verified: {formatDate(verifiedAt)}</p>}
+        {verifiedAt && <p className="mt-3 text-xs text-muted">{t('compare.verified', { date: formatDate(verifiedAt, language) })}</p>}
       </div>
     </details>
   )
@@ -346,32 +351,33 @@ function StoreCard({
 // The split suggestion: how much buying each item at its cheapest Store saves,
 // and what to buy where. Only shown when splitting really saves something.
 function SplitCard({ split }: { split: SplitSuggestion }) {
+  const { t } = useT()
   return (
     <section aria-labelledby="split-title" className="animate-rise border-2 border-blue bg-surface [animation-delay:200ms]">
       <div className="px-4 py-3">
         <h2 id="split-title" className="font-heading text-lg font-semibold">
-          {split.saving === null ? 'Split across stores' : 'Save more by splitting'}
+          {split.saving === null ? t('compare.splitTitle') : t('compare.saveMore')}
         </h2>
         {split.saving !== null && (
-          <p className="mt-1 font-price text-2xl font-semibold text-blue">Save {formatKM(split.saving)}</p>
+          <p className="mt-1 font-price text-2xl font-semibold text-blue">{t('compare.save', { amount: formatKM(split.saving) })}</p>
         )}
         {split.saving === null && (
           <p className="mt-1 text-sm text-muted">
-            No single store has all your items. Buying at these stores gets you everything that is for sale.
+            {t('compare.noSingle')}
           </p>
         )}
         <dl className="mt-3 flex flex-col gap-1">
           {split.baseStore && split.baseTotal !== null && (
             <div className="flex items-baseline justify-between gap-3 text-muted">
               <dt>
-                Buying at {split.baseStore.name}
-                <span className="block text-xs">the cheapest single store</span>
+                {t('compare.buyingAt', { store: split.baseStore.name })}
+                <span className="block text-xs">{t('compare.cheapestSingle')}</span>
               </dt>
               <dd className="font-price text-lg">{formatKM(split.baseTotal)}</dd>
             </div>
           )}
           <div className="flex items-baseline justify-between gap-3">
-            <dt className="font-heading text-lg font-semibold">Splitting across stores</dt>
+            <dt className="font-heading text-lg font-semibold">{t('compare.splitting')}</dt>
             <dd className="font-price text-xl font-bold text-navy">{formatKM(split.total)}</dd>
           </div>
         </dl>
@@ -381,7 +387,7 @@ function SplitCard({ split }: { split: SplitSuggestion }) {
         {split.stores.map(({ store, lines, subtotal }) => (
           <li key={store.id} className="px-4 py-3">
             <p className="flex items-baseline justify-between gap-3 bg-page px-3 py-2">
-              <span className="font-heading font-semibold">Buy at {store.name}</span>
+              <span className="font-heading font-semibold">{t('compare.buyAt', { store: store.name })}</span>
               <span className="font-price font-semibold text-blue">{formatKM(subtotal)}</span>
             </p>
             <ul className="divide-y divide-line">
@@ -395,7 +401,7 @@ function SplitCard({ split }: { split: SplitSuggestion }) {
 
       {split.unavailable.length > 0 && (
         <div className="border-t border-line px-4 py-3">
-          <p className="text-sm font-semibold text-warning">Not sold by any store (not counted):</p>
+          <p className="text-sm font-semibold text-warning">{t('compare.notSold')}</p>
           <ul className="mt-1 list-inside list-disc text-sm text-muted">
             {split.unavailable.map((item) => (
               <li key={item.productId}>{item.name}</li>
@@ -408,6 +414,7 @@ function SplitCard({ split }: { split: SplitSuggestion }) {
 }
 
 function LineRow({ line }: { line: BreakdownLine }) {
+  const { t, tCount } = useT()
   return (
     <li className="flex items-start justify-between gap-3 py-2">
       <div className="min-w-0">
@@ -416,10 +423,10 @@ function LineRow({ line }: { line: BreakdownLine }) {
           {line.quantity} × {formatKM(line.unitPrice)}
         </p>
         <p className="flex flex-wrap gap-x-3 text-xs">
-          {line.onSale && <span className="font-semibold text-blue">Sale price</span>}
-          {line.inStock === false && <span className="text-muted">Out of stock online</span>}
+          {line.onSale && <span className="font-semibold text-blue">{t('compare.sale')}</span>}
+          {line.inStock === false && <span className="text-muted">{t('compare.outOfStock')}</span>}
           {line.outdated && (
-            <span className="text-warning">May be outdated ({line.ageDays} days old)</span>
+            <span className="text-warning">{tCount('compare.outdated', line.ageDays)}</span>
           )}
         </p>
       </div>
@@ -435,8 +442,8 @@ function formatKM(km: number): string {
 
 // '2026-12-11' → "11 Dec 2026". timeZone UTC: the date string is read as UTC
 // midnight, so showing it in UTC never moves it to the day before.
-function formatDate(date: string): string {
-  return new Date(date).toLocaleDateString('en-GB', {
+function formatDate(date: string, language: Language): string {
+  return new Date(date).toLocaleDateString(dateLocale(language), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

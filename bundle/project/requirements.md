@@ -2,9 +2,9 @@
 type: Project
 title: MVP requirements
 description: Approved Fening MVP scope, user flows, domain model, technology and milestones (Phase 1).
-source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/", "ticket 09 decisions, 2026-12-15", "ticket 10 decisions, 2026-12-15", "ticket 11 Guest list decision, 2026-12-15"]
-verified: 2026-12-15
-timestamp: 2026-12-15
+source: ["Phase 1 requirements interview (Grill With Docs), 2026-12-05 to 2026-12-07", "team requirements revision, 2026-12-07", "scrapers/README.md", "docs/spec/mvp-spec.md", ".scratch/fening-mvp/issues/", "ticket 09 decisions, 2026-12-15", "ticket 10 decisions, 2026-12-15", "ticket 11 Guest list decision, 2026-12-15", "Bosnian interface decision, 2026-12-23"]
+verified: 2026-12-23
+timestamp: 2026-12-23
 tags: [requirements, mvp, phase-1]
 ---
 # MVP requirements
@@ -40,7 +40,7 @@ Fening is a local, non-commercial university app. Users choose **exact Products*
 
 ## Technology
 
-Approved stack in `CLAUDE.md` plus [stack additions](../decisions/stack-additions.md). Supabase Auth (email and password), RLS and Storage. English interface, mobile-first. Tests: `node:test` for business logic, a manual checklist in each pull request. No hosting; the app runs locally.
+Approved stack in `CLAUDE.md` plus [stack additions](../decisions/stack-additions.md). Supabase Auth (email and password), RLS and Storage. Bosnian interface with an English option ([decision](../decisions/bosnian-language.md)), mobile-first. Tests: `node:test` for business logic, a manual checklist in each pull request. No hosting; the app runs locally.
 
 ## Milestones (about two weeks each)
 

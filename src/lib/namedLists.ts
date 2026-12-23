@@ -6,6 +6,7 @@ import { getCurrentListId, setCurrentListId } from './currentList'
 import { MAX_QUANTITY } from './guestList'
 import { nextUnnamedName } from './listNames'
 import { groupTitle } from './products'
+import type { Language } from './translate.ts'
 import { supabase } from './supabase'
 
 export type NamedList = {
@@ -123,7 +124,7 @@ export async function deleteList(id: number): Promise<void> {
 
 // The items of one list, in the order they were added. Name, brand and size
 // come from the Product itself, so they are never out of date.
-export async function loadListItems(listId: number): Promise<NamedListItem[]> {
+export async function loadListItems(listId: number, language: Language = 'bs'): Promise<NamedListItem[]> {
   const { data, error } = await supabase
     .from('shopping_list_items')
     .select('product_id, quantity, products(name, brand, size_label, variant_key)')
@@ -136,7 +137,7 @@ export async function loadListItems(listId: number): Promise<NamedListItem[]> {
     name: row.products.name,
     brand: row.products.brand,
     sizeLabel: row.products.size_label,
-    variant: groupTitle(row.products.variant_key),
+    variant: groupTitle(row.products.variant_key, language),
     quantity: row.quantity,
   }))
 }
@@ -196,14 +197,14 @@ export async function findCurrentList(userId: string): Promise<NamedList | null>
 }
 
 // "Add to list" in search for a logged-in User: adds the Product to the
-// current list. A User with no lists gets "Unnamed list 1" made for them,
+// current list. A User with no lists gets "Lista bez imena 1" made for them,
 // so they never have to create or name a list first.
 // Returns the list and its items, so search can show the new quantity.
 export async function addToCurrentList(
   userId: string,
   productId: number,
 ): Promise<{ list: NamedList; items: NamedListItem[] }> {
-  // no lists at all, so the first free name is "Unnamed list 1"
+  // no lists at all, so the first free name is "Lista bez imena 1"
   const list = (await findCurrentList(userId)) ?? (await createList(nextUnnamedName([])))
   setCurrentListId(userId, list.id)
   await addProductToList(list.id, productId)

@@ -34,6 +34,7 @@ import { prepareProducts, type PreparedProduct, type ReceiptAlias } from '../lib
 import { loadReceiptAliases, submitReceipt } from '../lib/submissions'
 import { useSession } from '../lib/useSession'
 import { validateSeenOn } from '../lib/validation'
+import { useT } from '../lib/language'
 
 type Errors = { photo?: string; store?: string; date?: string; noLines?: string; lines: Record<number, LineErrors> }
 
@@ -45,6 +46,7 @@ const NO_ALIASES: ReceiptAlias[] = []
 function SubmitReceipt() {
   const userId = useSession()?.user.id
   const today = localDate(new Date())
+  const { language, t, tCount } = useT()
 
   const [stores, setStores] = useState<Store[] | null>(null) // null = still loading
   const [loadFailed, setLoadFailed] = useState(false)
@@ -135,7 +137,7 @@ function SubmitReceipt() {
   }, [sentCount])
 
   function startOver() {
-    if (!window.confirm('Remove the photo and all lines, and start over?')) return
+    if (!window.confirm(t('receipt.confirmStartOver'))) return
     stopReading.current?.abort()
     setErrors(NO_ERRORS)
     setPhotoError(null)
@@ -150,12 +152,12 @@ function SubmitReceipt() {
     setPhotoError(null)
     changeDraft({ readResult: null, sentCount: 0 })
     try {
-      setDraftPhoto(await shrinkPhoto(file))
+      setDraftPhoto(await shrinkPhoto(file, language))
       setErrors((old) => ({ ...old, photo: undefined }))
       // lines OCR found on the previous photo do not belong to this one
       changeForm((old) => ({ ...old, lines: withoutUnusedOcrLines(old.lines) }))
     } catch (error) {
-      setPhotoError(error instanceof Error ? error.message : 'This photo could not be used.')
+      setPhotoError(error instanceof Error ? error.message : t('photo.unusable'))
     }
   }
 
@@ -173,13 +175,13 @@ function SubmitReceipt() {
       changeDraft({
         readResult:
           receipt.lines.length === 0
-            ? 'No products could be read. Add the lines by hand below, or try a sharper photo.'
-            : `Found ${receipt.lines.length} ${receipt.lines.length === 1 ? 'line' : 'lines'}. Tick the ones you want to send and check every value.`,
+            ? t('receipt.noneRead')
+            : tCount('receipt.found', receipt.lines.length),
       })
     } catch {
       // Stopped on purpose: nothing to explain
       if (!controller.signal.aborted)
-        changeDraft({ readResult: 'The receipt could not be read. Try again, or add the lines by hand below.' })
+        changeDraft({ readResult: t('receipt.readFailed') })
     } finally {
       // a newer reading may have started meanwhile: leave its message alone
       if (stopReading.current === controller) setReading(null)
@@ -201,20 +203,20 @@ function SubmitReceipt() {
 
     // Check everything first, and show every problem at once
     const found: Errors = {
-      photo: photo ? undefined : 'Choose a photo of the receipt.',
-      store: form.storeId ? undefined : 'Choose a store.',
-      date: validateSeenOn(form.date, today) ?? undefined,
+      photo: photo ? undefined : t('receipt.choosePhoto'),
+      store: form.storeId ? undefined : t('submit.chooseStore'),
+      date: validateSeenOn(form.date, today, language) ?? undefined,
       noLines:
         chosen.length === 0
-          ? 'Tick or add at least one line to send.'
+          ? t('receipt.noLines')
           : chosen.length > MAX_RECEIPT_LINES
-            ? `Send at most ${MAX_RECEIPT_LINES} lines at once.`
+            ? t('receipt.tooMany', { max: MAX_RECEIPT_LINES })
             : undefined,
-      lines: validateLines(chosen),
+      lines: validateLines(chosen, language),
     }
     setErrors(found)
     if (!photo || found.store || found.date || found.noLines || Object.keys(found.lines).length > 0) {
-      changeDraft({ sendError: 'Something is missing or not right. Check the messages in red above.' })
+      changeDraft({ sendError: t('receipt.checkRed') })
       return
     }
 
@@ -238,8 +240,7 @@ function SubmitReceipt() {
       if (!getDraft().sending) return
       changeDraft({
         sending: false,
-        sendError:
-          'Couldn’t send the receipt. Check your connection and try again. If it keeps failing, the store may have an online price for one of the products now.',
+        sendError: t('receipt.sendFailed'),
       })
     }
   }
@@ -248,46 +249,45 @@ function SubmitReceipt() {
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <div>
         <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
-          ← My submissions
+          {t('receipt.back')}
         </Link>
-        <h1 className="mt-2 text-2xl sm:text-3xl">Send prices from a receipt</h1>
+        <h1 className="mt-2 text-2xl sm:text-3xl">{t('mySubmissions.fromReceipt')}</h1>
         <p className="mt-1 text-sm text-muted">
-          One photo, many prices. An admin checks every line before it is shown to anyone, and the photo is deleted
-          after that.
+          {t('receipt.intro')}
         </p>
       </div>
 
       {sentCount > 0 && (
         <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-4">
           <p className="font-semibold">
-            Thank you! {sentCount} {sentCount === 1 ? 'price was' : 'prices were'} sent and{' '}
-            {sentCount === 1 ? 'waits' : 'wait'} for an admin.
+            {tCount('receipt.sent', sentCount)}
           </p>
           <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
-            See my submissions ›
+            {t('submit.seeMine')}
           </Link>
         </div>
       )}
 
       {loadFailed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load the stores. Try again later.
+          {t('newProduct.storesFailed')}
         </p>
       ) : !stores ? (
         <p role="status" className="text-muted">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-8">
           <section className="flex flex-col items-start gap-3">
-            <h2 className="text-xl">1. Photo</h2>
+            <h2 className="text-xl">{t('receipt.step1')}</h2>
             <p className="border border-line bg-surface p-3 text-sm">
-              <strong>Cover card numbers</strong> and anything else private on the receipt before you take the photo.
+              <strong>{t('receipt.coverStrong')}</strong>
+              {t('receipt.coverRest')}
             </p>
             {photo && (
               <img
                 src={photo.url}
-                alt="Your receipt"
+                alt={t('receipt.yourReceipt')}
                 className="max-h-96 max-w-full self-center border border-line object-contain"
               />
             )}
@@ -299,7 +299,7 @@ function SubmitReceipt() {
                 <label
                   className={`${buttonClass(photo ? 'secondary' : 'primary')} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}
                 >
-                  {photo ? 'Take another photo' : 'Take a photo'}
+                  {photo ? t('receipt.takeAnother') : t('receipt.take')}
                   <input
                     type="file"
                     accept="image/*"
@@ -312,7 +312,7 @@ function SubmitReceipt() {
               <label
                 className={`${buttonClass(photo ? 'secondary' : 'primary')} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}
               >
-                {photo ? 'Choose another photo' : 'Choose a photo'}
+                {photo ? t('receipt.chooseAnother') : t('receipt.choose')}
                 <input type="file" accept="image/*" onChange={choosePhoto} className="sr-only" />
               </label>
             </div>
@@ -325,34 +325,32 @@ function SubmitReceipt() {
             {photo && !reading && (
               <>
                 <Button type="button" onClick={read}>
-                  Read receipt
+                  {t('receipt.read')}
                 </Button>
                 <p className="text-sm text-muted">
-                  Fills in the form for you. The first time, this downloads up to 46 MB. Reading can take up to 2
-                  minutes on a phone. The photo stays on your device until you send it.
+                  {t('receipt.readInfo')}
                 </p>
               </>
             )}
             <div role="status">
               {reading && (
                 <p>
-                  {reading === 'loading' ? 'Getting the reader ready…' : 'Reading the receipt…'} This can take up to 2
-                  minutes on a phone. You can keep typing below.
+                  {reading === 'loading' ? t('receipt.preparing') : t('receipt.reading')} {t('receipt.readingInfo')}
                 </p>
               )}
               {readResult && <p className="font-medium">{readResult}</p>}
             </div>
             {reading && (
               <Button type="button" variant="secondary" onClick={() => stopReading.current?.abort()}>
-                Stop reading
+                {t('receipt.stop')}
               </Button>
             )}
           </section>
 
           <section className="flex flex-col gap-5">
-            <h2 className="text-xl">2. Store and date</h2>
+            <h2 className="text-xl">{t('receipt.step2')}</h2>
             <fieldset className="grid grid-cols-2 gap-2">
-              <legend className="mb-1.5 font-medium">Store</legend>
+              <legend className="mb-1.5 font-medium">{t('submit.store')}</legend>
               {stores.map((store) => (
                 <label
                   key={store.id}
@@ -377,7 +375,7 @@ function SubmitReceipt() {
               )}
             </fieldset>
             <TextField
-              label="Date on the receipt"
+              label={t('receipt.date')}
               type="date"
               max={today} // the date picker offers no days in the future
               value={form.date}
@@ -390,22 +388,22 @@ function SubmitReceipt() {
           </section>
 
           <section className="flex flex-col items-start gap-3">
-            <h2 className="text-xl">3. Products</h2>
-            <p className="text-sm text-muted">Tick the lines you want to send. The others are ignored.</p>
+            <h2 className="text-xl">{t('receipt.step3')}</h2>
+            <p className="text-sm text-muted">{t('receipt.tickInfo')}</p>
             {form.lines.length > 0 && (
               <ul className="flex w-full flex-col gap-2">
                 {form.lines.map((line, i) => (
                   <ReceiptLineCard
                     key={line.key}
                     line={line}
-                    title={line.receiptName ?? `Line ${i + 1}`}
+                    title={line.receiptName ?? t('receipt.line', { number: i + 1 })}
                     products={products}
                     storeId={form.storeId}
                     aliases={storeAliases}
                     onRetryProducts={() => setProducts('loading')}
                     coveredBy={
                       isCovered(line, form.storeId)
-                        ? (stores.find((store) => store.id === form.storeId)?.name ?? 'This store')
+                        ? (stores.find((store) => store.id === form.storeId)?.name ?? t('receipt.thisStore'))
                         : null
                     }
                     errors={line.ticked ? errors.lines[line.key] : undefined}
@@ -422,7 +420,7 @@ function SubmitReceipt() {
               variant="secondary"
               onClick={() => changeForm((old) => ({ ...old, lines: [...old.lines, emptyLine()] }))}
             >
-              Add a line
+              {t('receipt.addLine')}
             </Button>
             {errors.noLines && (
               <p role="alert" className="text-sm text-danger">
@@ -439,14 +437,14 @@ function SubmitReceipt() {
           <div className="flex flex-wrap gap-3">
             <Button type="submit" disabled={sending}>
               {sending
-                ? 'Sending…'
+                ? t('forgot.sending')
                 : chosen.length === 0
-                  ? 'Send'
-                  : `Send ${chosen.length} ${chosen.length === 1 ? 'price' : 'prices'}`}
+                  ? t('receipt.send')
+                  : tCount('receipt.sendPrices', chosen.length)}
             </Button>
             {(photo || form.lines.length > 0) && (
               <Button type="button" variant="secondary" onClick={startOver} disabled={sending}>
-                Start over
+                {t('receipt.startOver')}
               </Button>
             )}
           </div>

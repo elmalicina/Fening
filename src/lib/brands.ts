@@ -2,6 +2,7 @@
 // Only plain functions here, no Supabase, so they are easy to test
 // (brands.test.ts). The database part is in brandAdmin.ts.
 import { words } from './likelyProducts.ts'
+import { translate, type Language } from './translate.ts'
 
 // One row of the `brands` table. "aliases" are the spellings found in product
 // names (lowercase, without č, ć, š, ž, đ).
@@ -45,16 +46,16 @@ export type SpellingCheck = { ok: true; spelling: string } | { ok: false; error:
 // spelling the way the matcher compares names (lowercase, no č, ć, š, ž, đ).
 // A spelling that another brand already has is refused, because two brands
 // with the same spelling could not be told apart.
-export function checkNewSpelling(typed: string, brand: Brand, brands: Brand[]): SpellingCheck {
+export function checkNewSpelling(typed: string, brand: Brand, brands: Brand[], language: Language = 'en'): SpellingCheck {
   const spelling = [...words(typed)].join(' ')
-  if (!spelling) return { ok: false, error: 'Type a spelling of at least 2 letters.' }
+  if (!spelling) return { ok: false, error: translate(language, 'brands.spellingTooShort') }
   if ([...spelling].length > MAX_SPELLING_LENGTH)
-    return { ok: false, error: `A spelling must be at most ${MAX_SPELLING_LENGTH} characters.` }
+    return { ok: false, error: translate(language, 'brands.spellingTooLong', { max: MAX_SPELLING_LENGTH }) }
 
   const same = (text: string) => [...words(text)].join(' ') === spelling
   const has = (item: Brand) => same(item.name) || item.aliases.some(same)
-  if (has(brand)) return { ok: false, error: `“${spelling}” is already a spelling of ${brand.name}.` }
+  if (has(brand)) return { ok: false, error: translate(language, 'brands.spellingAlreadyThis', { spelling, brand: brand.name }) }
   const other = brands.find((item) => item.id !== brand.id && has(item))
-  if (other) return { ok: false, error: `“${spelling}” already belongs to ${other.name}.` }
+  if (other) return { ok: false, error: translate(language, 'brands.spellingAlreadyOther', { spelling, brand: other.name }) }
   return { ok: true, spelling }
 }

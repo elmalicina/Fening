@@ -21,6 +21,8 @@ import {
 } from '../lib/namedLists'
 import { useSession } from '../lib/useSession'
 import { validateListName } from '../lib/validation'
+import { useT } from '../lib/language'
+import { showListName } from '../lib/listNames'
 
 // The look of the square − and + buttons (44px, easy to tap), as on the Guest list
 const stepButton =
@@ -32,6 +34,7 @@ function NamedList() {
   const navigate = useNavigate()
   const listId = Number(useParams().id)
   const userId = useSession()?.user.id
+  const { language, t } = useT()
 
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   // Adding 1 to this loads the list again (after every change).
@@ -47,7 +50,7 @@ function NamedList() {
     let cancelled = false
     // a broken address like /lists/abc loads nothing and shows "not found"
     const request = Number.isInteger(listId)
-      ? Promise.all([getList(listId), loadListItems(listId)])
+      ? Promise.all([getList(listId), loadListItems(listId, language)])
       : Promise.resolve([null, []] as const)
     request.then(
       ([list, items]) => {
@@ -60,7 +63,7 @@ function NamedList() {
     return () => {
       cancelled = true
     }
-  }, [listId, reloadCount])
+  }, [listId, reloadCount, language])
 
   const current = loaded?.listId === listId ? loaded : null
 
@@ -80,7 +83,7 @@ function NamedList() {
       setReloadCount((count) => count + 1)
       return true
     } catch {
-      setActionError('Couldn’t save the change. Try again.')
+      setActionError(t('list.saveFailed'))
       return false
     } finally {
       setBusy(false)
@@ -89,7 +92,7 @@ function NamedList() {
 
   async function handleRename(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const problem = validateListName(newName ?? '')
+    const problem = validateListName(newName ?? '', language)
     setNameError(problem)
     if (problem) return
     // close the form only when it worked, so a failed name is not lost
@@ -98,13 +101,13 @@ function NamedList() {
 
   async function handleDelete(list: List) {
     // window.confirm shows the browser's own "OK / Cancel" box
-    if (!window.confirm(`Delete “${list.name}” and all its products? This can’t be undone.`)) return
+    if (!window.confirm(t('list.confirmDelete', { name: showListName(list.name, language) }))) return
     setBusy(true)
     try {
       await deleteList(list.id)
       navigate('/lists')
     } catch {
-      setActionError('Couldn’t delete the list. Try again.')
+      setActionError(t('list.deleteFailed'))
       setBusy(false)
     }
   }
@@ -112,7 +115,7 @@ function NamedList() {
   if (!current)
     return (
       <p role="status" className="text-muted">
-        Loading list…
+        {t('list.loading')}
       </p>
     )
 
@@ -121,33 +124,33 @@ function NamedList() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <Link to="/lists" className="text-sm font-semibold text-blue hover:underline">
-        ← My lists
+        {t('list.back')}
       </Link>
 
       {failed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load this list. Try again later.
+          {t('list.loadFailed')}
         </p>
       ) : !list ? (
         <p role="alert" className="text-danger">
-          This list was not found.
+          {t('list.notFound')}
         </p>
       ) : (
         <>
           {newName === null ? (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-              <h1 className="min-w-0 text-2xl break-words sm:text-3xl">{list.name}</h1>
+              <h1 className="min-w-0 text-2xl break-words sm:text-3xl">{showListName(list.name, language)}</h1>
               <div className="flex shrink-0 gap-2">
                 <Button
                   variant="secondary"
                   type="button"
                   disabled={busy}
                   onClick={() => {
-                    setNewName(list.name)
+                    setNewName(showListName(list.name, language))
                     setNameError(null)
                   }}
                 >
-                  Rename
+                  {t('list.rename')}
                 </Button>
                 {/* red outline: deleting is the one dangerous action on this page */}
                 <button
@@ -156,14 +159,14 @@ function NamedList() {
                   onClick={() => handleDelete(list)}
                   className="inline-flex min-h-11 items-center justify-center border-2 border-danger bg-surface px-5 font-bold text-danger transition hover:bg-page active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Delete list
+                  {t('list.delete')}
                 </button>
               </div>
             </div>
           ) : (
             <form onSubmit={handleRename} className="flex flex-col gap-3 border border-line bg-surface p-4">
               <TextField
-                label="List name"
+                label={t('saveList.name')}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 errors={nameError ? [nameError] : []}
@@ -171,10 +174,10 @@ function NamedList() {
               />
               <div className="flex gap-2">
                 <Button type="submit" disabled={busy}>
-                  {busy ? 'Saving…' : 'Save'}
+                  {busy ? t('common.saving') : t('common.save')}
                 </Button>
                 <Button variant="secondary" type="button" disabled={busy} onClick={() => setNewName(null)}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
               </div>
             </form>
@@ -188,9 +191,9 @@ function NamedList() {
 
           {items.length === 0 ? (
             <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
-              <p role="status">This list is empty. Add products from search.</p>
+              <p role="status">{t('list.empty')}</p>
               <Link to="/search" className={buttonClass('primary')}>
-                Search products
+                {t('list.searchProducts')}
               </Link>
             </div>
           ) : (
@@ -215,19 +218,19 @@ function NamedList() {
                         type="button"
                         onClick={() => save(() => setItemQuantity(list.id, item.productId, item.quantity - 1))}
                         disabled={busy || item.quantity <= 1}
-                        aria-label={`Less ${item.name}`}
+                        aria-label={t('list.less', { name: item.name })}
                         className={stepButton}
                       >
                         −
                       </button>
-                      <span aria-label="Quantity" className="w-8 text-center font-price font-semibold">
+                      <span aria-label={t('list.quantity')} className="w-8 text-center font-price font-semibold">
                         {item.quantity}
                       </span>
                       <button
                         type="button"
                         onClick={() => save(() => setItemQuantity(list.id, item.productId, item.quantity + 1))}
                         disabled={busy || item.quantity >= MAX_QUANTITY}
-                        aria-label={`More ${item.name}`}
+                        aria-label={t('list.more', { name: item.name })}
                         className={stepButton}
                       >
                         +
@@ -238,7 +241,7 @@ function NamedList() {
                         disabled={busy}
                         className="ml-auto min-h-11 px-2 text-sm font-semibold text-danger hover:underline disabled:opacity-40 sm:ml-4"
                       >
-                        Remove
+                        {t('list.remove')}
                       </button>
                     </div>
                   </li>
@@ -247,10 +250,10 @@ function NamedList() {
 
               <div className="flex flex-wrap gap-3">
                 <Link to={`/compare?list=${list.id}`} className={buttonClass('primary')}>
-                  Compare stores
+                  {t('list.compare')}
                 </Link>
                 <Link to="/search" className={buttonClass('secondary')}>
-                  Add more products
+                  {t('list.addMore')}
                 </Link>
               </div>
             </>
