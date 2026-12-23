@@ -1,6 +1,6 @@
 // "My lists" (/lists, ticket 11): every named list of the logged-in User,
-// and a "New list" button. New lists get a name by themselves ("Unnamed
-// list 1", "Unnamed list 2"...); renaming and deleting happen on the list's
+// and a "New list" button. New lists get a name by themselves ("Lista bez
+// imena 1", "Lista bez imena 2"...); renaming and deleting happen on the list's
 // own page (/lists/:id).
 // Guests see the same page with no lists; "New list" asks them to log in.
 import { useEffect, useState } from 'react'
@@ -8,9 +8,10 @@ import { Link, useNavigate } from 'react-router'
 import Button from '../components/Button'
 import { SaveGuestListReminder } from '../components/SaveGuestList'
 import SignInPrompt from '../components/SignInPrompt'
-import { nextUnnamedName } from '../lib/listNames'
+import { nextUnnamedName, showListName } from '../lib/listNames'
 import { createList, loadLists, type NamedList } from '../lib/namedLists'
 import { useSession } from '../lib/useSession'
+import { useT } from '../lib/language'
 
 type Loaded = { userId: string; lists: NamedList[]; failed: boolean }
 
@@ -23,6 +24,7 @@ function MyLists() {
   const [creating, setCreating] = useState(false)
   const [createError, setCreateError] = useState<string | null>(null)
   const [showSignIn, setShowSignIn] = useState(false)
+  const { language, t, tCount } = useT()
 
   // Load the lists once we know who is logged in.
   useEffect(() => {
@@ -58,7 +60,7 @@ function MyLists() {
       const list = await createList(nextUnnamedName(current.lists.map((list) => list.name)))
       navigate(`/lists/${list.id}`) // open the new list straight away
     } catch {
-      setCreateError('Couldn’t create the list. Try again.')
+      setCreateError(t('myLists.createFailed'))
       setCreating(false)
     }
   }
@@ -67,8 +69,8 @@ function MyLists() {
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl">My lists</h1>
-          <p className="mt-1 text-sm text-muted">Saved to your account, on every device.</p>
+          <h1 className="text-2xl sm:text-3xl">{t('myLists.title')}</h1>
+          <p className="mt-1 text-sm text-muted">{t('myLists.saved')}</p>
         </div>
         <Button
           type="button"
@@ -76,7 +78,7 @@ function MyLists() {
           // for a User: wait until the lists are loaded
           disabled={creating || (session !== null && (!current || current.failed))}
         >
-          {creating ? 'Creating…' : '+ New list'}
+          {creating ? t('signup.creating') : t('list.newList')}
         </Button>
       </div>
 
@@ -90,22 +92,22 @@ function MyLists() {
 
       {session === null ? (
         <div className="flex flex-col items-start gap-3 border border-line bg-surface p-6">
-          <p role="status">You have no saved lists. Log in to create lists that are kept on every device.</p>
+          <p role="status">{t('myLists.noSavedGuest')}</p>
           <Link to="/list" className="text-sm font-semibold text-blue hover:underline">
-            Go to your temporary list ›
+            {t('myLists.toTemporary')}
           </Link>
         </div>
       ) : !current ? (
         <p role="status" className="text-muted">
-          Loading your lists…
+          {t('myLists.loading')}
         </p>
       ) : current.failed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load your lists. Try again later.
+          {t('myLists.loadFailed')}
         </p>
       ) : current.lists.length === 0 ? (
         <p role="status" className="border border-line bg-surface p-6">
-          You have no lists yet. Click “New list”, or add a product in search and a list is made for you.
+          {t('myLists.none')}
         </p>
       ) : (
         <ul className="divide-y divide-line border border-line bg-surface">
@@ -115,9 +117,9 @@ function MyLists() {
                 to={`/lists/${list.id}`}
                 className="flex min-h-16 animate-rise items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-blue-wash"
               >
-                <span className="min-w-0 font-heading text-lg font-semibold break-words">{list.name}</span>
+                <span className="min-w-0 font-heading text-lg font-semibold break-words">{showListName(list.name, language)}</span>
                 <span className="shrink-0 text-sm text-muted">
-                  {list.itemCount === 1 ? '1 product' : `${list.itemCount} products`} ›
+                  {tCount('home.productCount', list.itemCount)} ›
                 </span>
               </Link>
             </li>
@@ -128,8 +130,8 @@ function MyLists() {
       <SignInPrompt
         open={showSignIn}
         onClose={() => setShowSignIn(false)}
-        title="Log in to save lists"
-        message="Named lists are saved to your account, so you need to log in or create an account first."
+        title={t('myLists.signInTitle')}
+        message={t('myLists.signInText')}
       />
     </div>
   )

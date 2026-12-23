@@ -15,14 +15,11 @@ import {
   useGuestList,
   useOfferPostponed,
 } from '../lib/useGuestList'
+import { useT } from '../lib/language'
 import { useSession } from '../lib/useSession'
 import { validateListName } from '../lib/validation'
 import Button from './Button'
 import TextField from './TextField'
-
-function productCount(count: number) {
-  return count === 1 ? '1 product' : `${count} products`
-}
 
 export function SaveGuestListOffer() {
   const session = useSession() // undefined = still checking, null = Guest
@@ -48,6 +45,7 @@ function SaveDialog({ userId }: { userId: string }) {
   const [suggestedName, setSuggestedName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const { language, t, tCount } = useT()
   const name = typedName ?? suggestedName
 
   // showModal() puts the window on top and dims the page behind it
@@ -56,7 +54,7 @@ function SaveDialog({ userId }: { userId: string }) {
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
 
-  // Suggest the next free "Unnamed list N"
+  // Suggest the next free "Lista bez imena N"
   useEffect(() => {
     loadLists().then(
       (lists) => setSuggestedName(nextUnnamedName(lists.map((list) => list.name))),
@@ -66,7 +64,7 @@ function SaveDialog({ userId }: { userId: string }) {
 
   async function handleSave(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const problem = validateListName(name)
+    const problem = validateListName(name, language)
     if (problem) {
       setError(problem)
       return
@@ -80,7 +78,7 @@ function SaveDialog({ userId }: { userId: string }) {
       navigate(`/lists/${list.id}`)
       clear() // only after a successful save; this also closes the window
     } catch {
-      setError('Couldn’t save the list. It is still here, try again.')
+      setError(t('saveList.failed'))
       setSaving(false)
     }
   }
@@ -98,21 +96,21 @@ function SaveDialog({ userId }: { userId: string }) {
     >
       <form onSubmit={handleSave} noValidate className="flex flex-col gap-4 p-6">
         <h2 id="save-guest-list-title" className="text-xl">
-          Save this list as…
+          {t('saveList.title')}
         </h2>
-        <p className="text-muted">Your temporary list has {productCount(items.length)}.</p>
+        <p className="text-muted">{t('saveList.has', { products: tCount('home.productCount', items.length) })}</p>
         <TextField
-          label="List name"
+          label={t('saveList.name')}
           value={name}
           onChange={(e) => setTypedName(e.target.value)}
           errors={error ? [error] : []}
         />
         <div className="flex flex-col gap-2">
           <Button type="submit" disabled={saving}>
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? t('common.saving') : t('common.save')}
           </Button>
           <Button type="button" variant="secondary" disabled={saving} onClick={postponeOffer}>
-            Not now
+            {t('signInPrompt.notNow')}
           </Button>
           <button
             type="button"
@@ -120,7 +118,7 @@ function SaveDialog({ userId }: { userId: string }) {
             onClick={clear}
             className="min-h-11 font-semibold text-danger hover:underline"
           >
-            Delete the temporary list
+            {t('saveList.delete')}
           </button>
         </div>
       </form>
@@ -131,14 +129,15 @@ function SaveDialog({ userId }: { userId: string }) {
 export function SaveGuestListReminder() {
   const session = useSession()
   const { items } = useGuestList()
+  const { t, tCount } = useT()
 
   if (!session || items.length === 0) return null
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-blue-wash p-4">
-      <p>Your temporary list ({productCount(items.length)}) is not saved yet.</p>
+      <p>{t('saveList.notSaved', { products: tCount('home.productCount', items.length) })}</p>
       <Button type="button" variant="secondary" onClick={showOfferAgain}>
-        Save it…
+        {t('saveList.saveIt')}
       </Button>
     </div>
   )

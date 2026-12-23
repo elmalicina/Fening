@@ -11,6 +11,7 @@ import {
   validatePassword,
   validateUsername,
 } from '../lib/validation'
+import { useT } from '../lib/language'
 
 function SignUp() {
   // "State" is what the page remembers while you use it
@@ -20,17 +21,18 @@ function SignUp() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
+  const { language, t } = useT()
   // true after the first press on "Sign up": then empty boxes show their errors too
   const [submitted, setSubmitted] = useState(false)
 
   // What is wrong with each field. It is worked out again on every key press,
   // so the messages appear (and disappear) while the person types. An untouched,
   // empty box stays quiet until they press "Sign up".
-  const usernameError = username || submitted ? validateUsername(username) : null
-  const emailError = email || submitted ? validateEmail(email) : null
-  const passwordErrors = password || submitted ? validatePassword(password) : []
+  const usernameError = username || submitted ? validateUsername(username, language) : null
+  const emailError = email || submitted ? validateEmail(email, language) : null
+  const passwordErrors = password || submitted ? validatePassword(password, language) : []
   const confirmError =
-    confirmPassword || submitted ? validateConfirmPassword(password, confirmPassword) : null
+    confirmPassword || submitted ? validateConfirmPassword(password, confirmPassword, language) : null
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault() // stop the browser from reloading the page
@@ -57,9 +59,9 @@ function SignUp() {
 
     if (error) setMessage(error.message)
     else if (data.user?.identities?.length === 0)
-      setMessage('An account with this email already exists.')
-    else if (data.session) setMessage('Account created. You are logged in.')
-    else setMessage('Check your email to confirm your account.')
+      setMessage(t('signup.exists'))
+    else if (data.session) setMessage(t('signup.loggedIn'))
+    else setMessage(t('signup.checkEmail'))
 
     setLoading(false)
   }
@@ -71,14 +73,14 @@ function SignUp() {
       onSubmit={handleSubmit}
       className="mx-auto flex w-full max-w-sm flex-col gap-4"
     >
-      <h1 className="text-2xl sm:text-3xl">Create an account</h1>
+      <h1 className="text-2xl sm:text-3xl">{t('common.createAccount')}</h1>
 
       <GoogleButton />
-      <p className="text-center text-sm text-muted">or sign up with your email</p>
+      <p className="text-center text-sm text-muted">{t('signup.orEmail')}</p>
 
       {/* TextField shows the errors under the input; [] = no errors */}
       <TextField
-        label="Username"
+        label={t('field.username')}
         // "nickname", not "username": the browser treats "username" as the login
         // name and fills in the email or a saved login
         autoComplete="nickname"
@@ -88,7 +90,7 @@ function SignUp() {
       />
 
       <TextField
-        label="Email"
+        label={t('field.email')}
         type="email"
         autoComplete="email"
         value={email}
@@ -97,7 +99,7 @@ function SignUp() {
       />
 
       <PasswordField
-        label="Password"
+        label={t('field.password')}
         autoComplete="new-password"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -105,7 +107,7 @@ function SignUp() {
       />
 
       <PasswordField
-        label="Confirm password"
+        label={t('field.confirmPassword')}
         autoComplete="new-password"
         value={confirmPassword}
         onChange={(e) => setConfirmPassword(e.target.value)}
@@ -113,7 +115,7 @@ function SignUp() {
       />
 
       <Button type="submit" disabled={loading}>
-        {loading ? 'Creating…' : 'Sign up'}
+        {loading ? t('signup.creating') : t('signup.submit')}
       </Button>
 
       {message && (
@@ -123,9 +125,9 @@ function SignUp() {
       )}
 
       <p className="text-muted">
-        Already have an account?{' '}
+        {t('signup.haveAccount')}{' '}
         <Link to="/login" className="font-semibold text-blue hover:underline">
-          Log in
+          {t('common.logIn')}
         </Link>
       </p>
     </form>

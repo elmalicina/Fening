@@ -83,6 +83,7 @@ After presenting the report, stop and wait for explicit approval.
 - Do not mark unfinished or untested features as completed.
 - Request approval before updating documentation.
 - The OKF Wiki is the `bundle/` folder; its entry point is `bundle/index.md`. Keep entries short, do not repeat CLAUDE.md or README.md, and validate after edits (see README.md, "Project wiki").
+- The wiki reaches `main` with the merge, so on a branch write it as it will read after the merge: never "waits for a pull request" or "commit left to the user" (see `bundle/decisions/branch-and-pull-request-workflow.md`).
 
 ## 8. Skills Usage
 
@@ -127,7 +128,7 @@ At the beginning of every new session:
 
 1. Read and follow all instructions in CLAUDE.md.
 2. Locate and read the project's OKF Wiki. Read only `bundle/index.md` at startup; open other wiki entries only when the task needs them. Do not read the whole wiki.
-3. Review previous decisions, requirements, and development progress.
+3. Review previous decisions, requirements, and development progress. Compare the merged pull requests (`git log` on `main`) with `bundle/tasks/`, and report any task the wiki shows as not merged.
 4. Analyze the current project structure, installed technologies, dependencies, and available skills.
 5. Identify the current development phase and the last approved task.
 6. Provide a detailed report of the current project status.

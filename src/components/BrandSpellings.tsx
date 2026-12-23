@@ -8,6 +8,7 @@ import Button from './Button'
 import TextField from './TextField'
 import { countProductsWithSpelling, loadBrands, saveSpellings } from '../lib/brandAdmin'
 import { checkNewSpelling, type Brand } from '../lib/brands'
+import { useT } from '../lib/language'
 import { foldSearch } from '../lib/products'
 
 function BrandSpellings() {
@@ -15,6 +16,7 @@ function BrandSpellings() {
   const [failed, setFailed] = useState(false)
   const [filter, setFilter] = useState('')
   const [message, setMessage] = useState<string | null>(null)
+  const { t } = useT()
 
   useEffect(() => {
     let cancelled = false // ignore the answer if the tab was closed meanwhile
@@ -34,13 +36,13 @@ function BrandSpellings() {
   if (failed)
     return (
       <p role="alert" className="text-danger">
-        Couldn’t load the brands. Try again later.
+        {t('brands.loadFailed')}
       </p>
     )
   if (!brands)
     return (
       <p role="status" className="text-muted">
-        Loading brands…
+        {t('brands.loading')}
       </p>
     )
 
@@ -49,7 +51,7 @@ function BrandSpellings() {
 
   function handleSaved(brand: Brand, spelling: string) {
     setBrands((current) => (current ?? []).map((item) => (item.id === brand.id ? { ...item, aliases: [...item.aliases, spelling] } : item)))
-    setMessage(`Added “${spelling}” to ${brand.name}. The next “npm run match” will use it.`)
+    setMessage(t('brands.added', { spelling, brand: brand.name }))
   }
 
   return (
@@ -58,8 +60,8 @@ function BrandSpellings() {
         type="search"
         value={filter}
         onChange={(e) => setFilter(e.target.value)}
-        aria-label="Filter brands"
-        placeholder="Filter brands by name"
+        aria-label={t('brands.filterBrands')}
+        placeholder={t('brands.filterBrandsPlaceholder')}
         className="min-h-12 border border-line-strong bg-surface px-3 placeholder:text-muted"
       />
       {message && (
@@ -69,7 +71,7 @@ function BrandSpellings() {
       )}
       {shown.length === 0 ? (
         <p role="status" className="border border-line bg-surface p-6">
-          No brand matches this filter.
+          {t('brands.noBrandMatch')}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -97,10 +99,11 @@ function BrandCard({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
+  const { language, t } = useT()
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    const check = checkNewSpelling(typed, brand, brands)
+    const check = checkNewSpelling(typed, brand, brands, language)
     if (!check.ok) {
       setError(check.error)
       setPreview(null)
@@ -110,9 +113,9 @@ function BrandCard({
     setError(null)
     try {
       const count = await countProductsWithSpelling(check.spelling).catch(() => null)
-      await saveSpellings(brand.id, [...brand.aliases, check.spelling])
+      await saveSpellings(brand.id, [...brand.aliases, check.spelling], language)
       setTyped('')
-      setPreview(count === null ? null : `About ${count} product names contain it.`)
+      setPreview(count === null ? null : t('brands.about', { count }))
       onSaved(brand, check.spelling)
     } catch (e) {
       setError((e as Error).message)
@@ -123,7 +126,7 @@ function BrandCard({
   return (
     <article className="flex flex-col gap-3 border border-line bg-surface p-4">
       <p className="font-heading font-semibold break-words">{brand.name}</p>
-      <ul className="flex flex-wrap gap-2" aria-label={`Spellings of ${brand.name}`}>
+      <ul className="flex flex-wrap gap-2" aria-label={t('brands.spellingsOf', { brand: brand.name })}>
         {brand.aliases.map((alias) => (
           <li key={alias} className="border border-line bg-page px-3 py-1 text-sm">
             {alias}
@@ -132,14 +135,14 @@ function BrandCard({
       </ul>
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <TextField
-          label={`New spelling for ${brand.name}`}
+          label={t('brands.newSpelling', { brand: brand.name })}
           value={typed}
           onChange={(e) => setTyped(e.target.value)}
           disabled={busy}
           errors={error ? [error] : []}
         />
         <Button type="submit" variant="secondary" className="self-start" disabled={busy || typed.trim() === ''}>
-          {busy ? 'Saving…' : 'Add spelling'}
+          {busy ? t('common.saving') : t('brands.addSpelling')}
         </Button>
       </form>
       {preview && <p className="text-sm text-muted">{preview}</p>}

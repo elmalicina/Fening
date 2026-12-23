@@ -8,6 +8,7 @@ import { displayName } from '../lib/displayName'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../lib/useSession'
 import { validateUsername } from '../lib/validation'
+import { useT } from '../lib/language'
 
 function Profile() {
   const session = useSession()
@@ -27,9 +28,10 @@ function ProfileContent({ user }: { user: User }) {
   const [loading, setLoading] = useState(false)
   const [touched, setTouched] = useState(false) // true after the first key press
   const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null)
+  const { language, t } = useT()
 
   // shown while typing, like on the sign-up page
-  const usernameError = validateUsername(username)
+  const usernameError = validateUsername(username, language)
   const unchanged = username.trim() === saved
 
   async function handleSave(event: SubmitEvent<HTMLFormElement>) {
@@ -41,8 +43,8 @@ function ProfileContent({ user }: { user: User }) {
     const { error } = await supabase.auth.updateUser({ data: { username: username.trim() } })
     setLoading(false)
 
-    if (error) setMessage({ text: 'Couldn’t save the username. Try again.', failed: true })
-    else setMessage({ text: 'Username saved.', failed: false })
+    if (error) setMessage({ text: t('profile.saveFailed'), failed: true })
+    else setMessage({ text: t('profile.saved'), failed: false })
   }
 
   async function handleLogOut() {
@@ -53,17 +55,17 @@ function ProfileContent({ user }: { user: User }) {
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl">Profile</h1>
+        <h1 className="text-2xl sm:text-3xl">{t('profile.title')}</h1>
         <p className="mt-1 text-muted">
-          Logged in as <span className="font-medium text-navy">{displayName(user)}</span>
+          {t('profile.loggedInAs')} <span className="font-medium text-navy">{displayName(user)}</span>
         </p>
         {user.email && <p className="text-sm text-muted break-all">{user.email}</p>}
       </div>
 
       <form noValidate onSubmit={handleSave} className="flex flex-col gap-4">
-        <h2 className="text-lg">Change username</h2>
+        <h2 className="text-lg">{t('profile.change')}</h2>
         <TextField
-          label="Username"
+          label={t('field.username')}
           autoComplete="nickname"
           value={username}
           onChange={(e) => {
@@ -74,7 +76,7 @@ function ProfileContent({ user }: { user: User }) {
           errors={touched && usernameError ? [usernameError] : []}
         />
         <Button type="submit" disabled={loading || !!usernameError || unchanged}>
-          {loading ? 'Saving…' : 'Save username'}
+          {loading ? t('common.saving') : t('profile.save')}
         </Button>
         {message && (
           <p role={message.failed ? 'alert' : 'status'} className={message.failed ? 'text-danger' : 'text-muted'}>
@@ -85,7 +87,7 @@ function ProfileContent({ user }: { user: User }) {
 
       <div className="border-t border-line pt-6">
         <Button type="button" variant="secondary" onClick={handleLogOut}>
-          Log out
+          {t('profile.logOut')}
         </Button>
       </div>
     </div>

@@ -4,15 +4,17 @@
 // Supabase answers "invalid_credentials" for a wrong email AND for a wrong
 // password on purpose: telling them apart would let anyone find out which
 // emails have an account. So the message names both.
-export function loginErrorMessage(error: { code?: string; message: string }): string {
+import { translate, type Language } from './translate.ts'
+
+export function loginErrorMessage(error: { code?: string; message: string }, language: Language = 'en'): string {
   switch (error.code) {
     case 'invalid_credentials':
-      return 'The email or the password is wrong. Check both and try again.'
+      return translate(language, 'auth.wrongCredentials')
     case 'email_not_confirmed':
-      return 'Your email is not confirmed yet. Open the link we sent you, then log in.'
+      return translate(language, 'auth.notConfirmed')
     case 'over_request_rate_limit':
-      return 'Too many attempts. Wait a few minutes and try again.'
+      return translate(language, 'auth.tooManyAttempts')
     default:
-      return error.message || 'Couldn’t log in. Try again.'
+      return error.message || translate(language, 'auth.loginFailed')
   }
 }

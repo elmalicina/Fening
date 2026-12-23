@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { buttonClass } from '../lib/buttonClass'
+import { useT } from '../lib/language'
 import { useRole } from '../lib/useRole'
 import { useSession } from '../lib/useSession'
 import NavIcon, { type NavIconName } from './NavIcon'
 import { SaveGuestListOffer } from './SaveGuestList'
+import LanguageToggle from './LanguageToggle'
 import ThemeToggle from './ThemeToggle'
 
 type NavItem = { to: string; label: string; icon: NavIconName }
@@ -14,19 +16,20 @@ type NavItem = { to: string; label: string; icon: NavIconName }
 function useNavItems(): NavItem[] {
   const session = useSession()
   const role = useRole()
+  const { t } = useT()
 
   const items: NavItem[] = [
-    { to: '/', label: 'Home', icon: 'home' },
-    { to: '/search', label: 'Search', icon: 'search' },
+    { to: '/', label: t('nav.home'), icon: 'home' },
+    { to: '/search', label: t('nav.search'), icon: 'search' },
     // Users: their named lists; Guests: the one list kept in the browser
-    { to: session ? '/lists' : '/list', label: 'List', icon: 'list' },
+    { to: session ? '/lists' : '/list', label: t('nav.list'), icon: 'list' },
   ]
   // Users: the prices they submitted (ticket 14)
-  if (session) items.push({ to: '/submissions', label: 'Submissions', icon: 'store' })
+  if (session) items.push({ to: '/submissions', label: t('nav.submissions'), icon: 'store' })
   // Users: their profile, with the username and Log out
-  if (session) items.push({ to: '/profile', label: 'Profile', icon: 'login' })
-  if (session === null) items.push({ to: '/login', label: 'Log in', icon: 'login' })
-  if (role === 'admin') items.push({ to: '/admin', label: 'Admin', icon: 'admin' })
+  if (session) items.push({ to: '/profile', label: t('nav.profile'), icon: 'login' })
+  if (session === null) items.push({ to: '/login', label: t('nav.login'), icon: 'login' })
+  if (role === 'admin') items.push({ to: '/admin', label: t('nav.admin'), icon: 'admin' })
   return items
 }
 
@@ -36,6 +39,7 @@ function useNavItems(): NavItem[] {
 // - desktop (lg = 1024px and wider): logo and navigation together at the top
 function AppLayout({ children }: { children: ReactNode }) {
   const items = useNavItems()
+  const { t } = useT()
   // On desktop "Log in" is shown as a blue button at the end, not as a link
   const loginItem = items.find((item) => item.to === '/login')
   const pageItems = items.filter((item) => item !== loginItem)
@@ -44,13 +48,13 @@ function AppLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 border-b border-line bg-surface">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 lg:h-[72px] lg:px-8">
-          <Link to="/" aria-label="Fening home">
+          <Link to="/" aria-label={t('nav.logoLink')}>
             {/* the logo letters are navy, so in dark mode they are shown white */}
             <img src="/logo-wordmark.png" alt="Fening" className="h-7 w-auto lg:h-8 dark:brightness-0 dark:invert" />
           </Link>
 
-          <div className="flex h-full items-center gap-4 lg:gap-6">
-            <nav aria-label="Main" className="hidden h-full lg:flex lg:items-center lg:gap-8">
+          <div className="flex h-full items-center gap-2 lg:gap-6">
+            <nav aria-label={t('nav.main')} className="hidden h-full lg:flex lg:items-center lg:gap-8">
               <ul className="flex h-full items-stretch gap-7">
                 {pageItems.map((item) => (
                   <li key={item.to} className="flex">
@@ -79,7 +83,8 @@ function AppLayout({ children }: { children: ReactNode }) {
                 </NavLink>
               )}
             </nav>
-            {/* light/dark mode: on every screen size, also on phones */}
+            {/* language and light/dark mode: on every screen size, also on phones */}
+            <LanguageToggle />
             <ThemeToggle />
           </div>
         </div>
@@ -94,7 +99,7 @@ function AppLayout({ children }: { children: ReactNode }) {
       <SaveGuestListOffer />
 
       <nav
-        aria-label="Main"
+        aria-label={t('nav.main')}
         className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="mx-auto flex max-w-md justify-around">

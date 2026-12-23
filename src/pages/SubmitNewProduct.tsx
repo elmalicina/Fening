@@ -23,6 +23,7 @@ import {
   validateSubmittedPrice,
   validateUnit,
 } from '../lib/validation'
+import { useT } from '../lib/language'
 
 // One message per field; undefined = nothing wrong
 type Errors = Partial<
@@ -53,6 +54,7 @@ function SubmitNewProduct() {
   const [sending, setSending] = useState(false)
   const [sendError, setSendError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
+  const { language, t } = useT()
 
   useEffect(() => {
     let cancelled = false // ignore the answer if we left the page meanwhile
@@ -74,15 +76,15 @@ function SubmitNewProduct() {
 
     // Check everything first, and show every problem at once
     const found: Errors = {
-      store: storeId ? undefined : 'Choose a store.',
-      category: validateCategory(category) ?? undefined,
-      brand: validateBrand(brand) ?? undefined,
-      name: validateProductName(name) ?? undefined,
-      size: validateSize(size) ?? undefined,
-      unit: validateUnit(unit) ?? undefined,
-      price: validateSubmittedPrice(price) ?? undefined,
-      seenOn: validateSeenOn(seenOn, today) ?? undefined,
-      barcode: validateBarcode(barcode) ?? undefined,
+      store: storeId ? undefined : t('submit.chooseStore'),
+      category: validateCategory(category, language) ?? undefined,
+      brand: validateBrand(brand, language) ?? undefined,
+      name: validateProductName(name, language) ?? undefined,
+      size: validateSize(size, language) ?? undefined,
+      unit: validateUnit(unit, language) ?? undefined,
+      price: validateSubmittedPrice(price, language) ?? undefined,
+      seenOn: validateSeenOn(seenOn, today, language) ?? undefined,
+      barcode: validateBarcode(barcode, language) ?? undefined,
     }
     setErrors(found)
     if (Object.values(found).some(Boolean)) return
@@ -114,7 +116,7 @@ function SubmitNewProduct() {
       setPrice('')
       setBarcode('')
     } catch {
-      setSendError('Couldn’t send the product. Check your connection and try again.')
+      setSendError(t('newProduct.failed'))
     } finally {
       setSending(false)
     }
@@ -124,39 +126,38 @@ function SubmitNewProduct() {
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <div>
         <Link to="/search" className="text-sm font-semibold text-blue hover:underline">
-          ← Back to search
+          {t('submit.back')}
         </Link>
-        <h1 className="mt-2 text-2xl sm:text-3xl">Submit a new product</h1>
+        <h1 className="mt-2 text-2xl sm:text-3xl">{t('newProduct.title')}</h1>
         <p className="mt-1 text-sm text-muted">
-          Can’t find a product in Fening? Tell us about it and the price you saw. An admin checks it before it is
-          shown to anyone.
+          {t('newProduct.intro')}
         </p>
         <Link to="/submit/receipt" className="mt-2 inline-block text-sm font-semibold text-blue hover:underline">
-          Have a receipt? Send several prices at once ›
+          {t('submit.haveReceipt')}
         </Link>
       </div>
 
       {sent && (
         <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-4">
-          <p className="font-semibold">Thank you! Your product was sent and waits for an admin.</p>
+          <p className="font-semibold">{t('newProduct.sent')}</p>
           <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
-            See my submissions ›
+            {t('submit.seeMine')}
           </Link>
         </div>
       )}
 
       {loadFailed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load the stores. Try again later.
+          {t('newProduct.storesFailed')}
         </p>
       ) : !stores ? (
         <p role="status" className="text-muted">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : (
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 font-medium">Store</legend>
+            <legend className="mb-1.5 font-medium">{t('submit.store')}</legend>
             {stores.map((store) => (
               <label
                 key={store.id}
@@ -184,7 +185,7 @@ function SubmitNewProduct() {
           <CategoryField value={category} onChange={setCategory} error={errors.category} />
 
           <TextField
-            label="Brand"
+            label={t('field.brand')}
             placeholder="Meggle"
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
@@ -192,7 +193,7 @@ function SubmitNewProduct() {
           />
 
           <TextField
-            label="Product name"
+            label={t('field.productName')}
             placeholder="Trajno mlijeko 2,8%"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -202,7 +203,7 @@ function SubmitNewProduct() {
           {/* size and unit side by side: "0,5" + "l" */}
           <div className="grid grid-cols-2 gap-3">
             <TextField
-              label="Package size"
+              label={t('field.packageSize')}
               inputMode="decimal" // phones show a number keyboard with a decimal mark
               placeholder="0,5"
               value={size}
@@ -213,7 +214,7 @@ function SubmitNewProduct() {
           </div>
 
           <TextField
-            label="Price (KM)"
+            label={t('submit.price')}
             inputMode="decimal"
             placeholder="1,89"
             value={price}
@@ -222,7 +223,7 @@ function SubmitNewProduct() {
           />
 
           <TextField
-            label="Date you saw it"
+            label={t('submit.seenOn')}
             type="date"
             max={today} // the date picker offers no days in the future
             value={seenOn}
@@ -231,9 +232,9 @@ function SubmitNewProduct() {
           />
 
           <TextField
-            label="Barcode (optional)"
+            label={t('field.barcodeOptional')}
             inputMode="numeric" // phones show a digits-only keyboard
-            placeholder="The number under the stripes on the package"
+            placeholder={t('field.barcodePlaceholder')}
             value={barcode}
             onChange={(e) => setBarcode(e.target.value)}
             errors={errors.barcode ? [errors.barcode] : []}
@@ -246,7 +247,7 @@ function SubmitNewProduct() {
           )}
 
           <Button type="submit" disabled={sending} className="self-start">
-            {sending ? 'Sending…' : 'Send product'}
+            {sending ? t('forgot.sending') : t('newProduct.send')}
           </Button>
         </form>
       )}

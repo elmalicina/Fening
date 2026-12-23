@@ -7,6 +7,7 @@ import type { Brand } from './brands'
 import { words } from './likelyProducts'
 import { foldSearch } from './products'
 import { supabase } from './supabase'
+import { translate, type Language } from './translate.ts'
 
 export const PAGE_SIZE = 50
 
@@ -66,7 +67,7 @@ export async function loadBrandlessProducts(
 // A brand that is not in the list yet. Its name is also its first spelling,
 // written the way the matcher compares names (the matcher folds it again).
 // Throws a short message when the brand already exists.
-export async function addBrand(name: string): Promise<Brand> {
+export async function addBrand(name: string, language: Language = 'en'): Promise<Brand> {
   const clean = name.trim()
   const { data, error } = await supabase
     .from('brands')
@@ -75,26 +76,30 @@ export async function addBrand(name: string): Promise<Brand> {
     .single()
   if (error) {
     // 23505 = the name is already taken (the same letters, any capitals)
-    throw new Error(error.code === '23505' ? `“${clean}” is already a brand.` : error.message)
+    throw new Error(error.code === '23505' ? translate(language, 'brands.exists', { brand: clean }) : error.message)
   }
   return data as Brand
 }
 
 // The Admin chose this brand: the next `npm run match` keeps it.
-export async function setProductBrand(productId: number, brandName: string): Promise<void> {
-  await updateProduct(productId, { brand: brandName, brand_source: 'admin' })
+export async function setProductBrand(productId: number, brandName: string, language: Language = 'en'): Promise<void> {
+  await updateProduct(productId, { brand: brandName, brand_source: 'admin' }, language)
 }
 
 // "No brand, on purpose" (for example fruit and vegetables).
-export async function markNoBrand(productId: number): Promise<void> {
-  await updateProduct(productId, { brand: null, brand_source: 'none' })
+export async function markNoBrand(productId: number, language: Language = 'en'): Promise<void> {
+  await updateProduct(productId, { brand: null, brand_source: 'none' }, language)
 }
 
-async function updateProduct(productId: number, values: { brand: string | null; brand_source: string }) {
+async function updateProduct(
+  productId: number,
+  values: { brand: string | null; brand_source: string },
+  language: Language,
+) {
   const { data, error } = await supabase.from('products').update(values).eq('id', productId).select('id')
   if (error) throw new Error(error.message)
   // Row Level Security does not give an error when it refuses: it changes 0 rows
-  if (!data || data.length === 0) throw new Error('The brand was not saved. Are you logged in as an Admin?')
+  if (!data || data.length === 0) throw new Error(translate(language, 'brands.notSaved'))
 }
 
 // About how many Products have this spelling in their name. It is only a
@@ -111,9 +116,9 @@ export async function countProductsWithSpelling(spelling: string): Promise<numbe
 }
 
 // Saves the full list of spellings of a brand. The next `npm run match` uses it.
-export async function saveSpellings(brandId: number, aliases: string[]): Promise<void> {
+export async function saveSpellings(brandId: number, aliases: string[], language: Language = 'en'): Promise<void> {
   const { data, error } = await supabase.from('brands').update({ aliases }).eq('id', brandId).select('id')
   if (error) throw new Error(error.message)
   // Row Level Security does not give an error when it refuses: it changes 0 rows
-  if (!data || data.length === 0) throw new Error('The spelling was not saved. Are you logged in as an Admin?')
+  if (!data || data.length === 0) throw new Error(translate(language, 'brands.spellingNotSaved'))
 }

@@ -1,7 +1,9 @@
 // Reading Products for search, category browsing and product details.
 // Only the products table is used here, so prices cannot show up, and
 // Listings that are not matched to a Product are never included.
-import { categoryName, subcategoryOfOstaloType, type Subcategory } from './categories'
+import { categoryName, findSubcategory, localName, subcategoryOfOstaloType, type Subcategory } from './categories'
+import { ATTRIBUTE_VALUES_EN } from '../i18n/attributes'
+import type { Language } from './translate'
 import { OTHER_TYPE, ostaloType } from './ostaloTypes'
 import { multiStoreCount, sortProductsByStores } from './productOrder'
 import { supabase } from './supabase'
@@ -139,7 +141,9 @@ async function readAllPages(
 // A readable name made from the comparison group, e.g. "Mlijeko 3.2% · svježe".
 // Unknown values and the ordinary "obično" are left out. Every other value is
 // kept, so that two groups do not get the same name.
-export function groupTitle(variantKey: string): string {
+// In English, the category and the attribute values are translated
+// ("Flour wheat T-500"); the Product names themselves never are.
+export function groupTitle(variantKey: string, language: Language = 'bs'): string {
   const [categoryId, ...attributes] = variantKey.split('|')
   const values = attributes
     .map((attribute) => {
@@ -150,12 +154,23 @@ export function groupTitle(variantKey: string): string {
       return value
     })
     .filter((value) => value && !value.includes('nepoznato') && value !== 'obično')
-  return [categoryName(categoryId), values.join(' · ')].filter(Boolean).join(' ')
+    .map((value) => (language === 'en' ? (ATTRIBUTE_VALUES_EN[value] ?? value) : value))
+  return [categoryName(categoryId, language), values.join(' · ')].filter(Boolean).join(' ')
+}
+
+// The key of the "Razno" group (see the key in groupByComparisonGroup)
+const LEFTOVERS_KEY = `ostalo|${OTHER_TYPE}`
+
+// The title of an "Ostalo" group without its own subcategory: "Razno" has
+// an English name; any other type stays as it is.
+function ostaloTitle(type: string, language: Language): string {
+  const razno = findSubcategory('razno')
+  return type === OTHER_TYPE && razno ? localName(razno, language) : type
 }
 
 // Puts interchangeable Products into one group, groups in A-Z order.
 // "Ostalo" has no comparison groups, so its Products are grouped by type.
-export function groupByComparisonGroup(products: Product[]): ProductGroup[] {
+export function groupByComparisonGroup(products: Product[], language: Language = 'bs'): ProductGroup[] {
   const groups = new Map<string, ProductGroup>()
   for (const product of products) {
     const type = product.category === 'ostalo' ? ostaloType(foldSearch(product.name)) : null
@@ -168,7 +183,7 @@ export function groupByComparisonGroup(products: Product[]): ProductGroup[] {
     if (!group) {
       group = {
         key,
-        title: owner ? categoryName(owner.category) : (type ?? groupTitle(product.variant_key)),
+        title: owner ? categoryName(owner.category, language) : type ? ostaloTitle(type, language) : groupTitle(product.variant_key, language),
         products: [],
       }
       groups.set(key, group)
@@ -180,8 +195,9 @@ export function groupByComparisonGroup(products: Product[]): ProductGroup[] {
   for (const group of groups.values()) group.products = sortProductsByStores(group.products)
   return [...groups.values()].sort(
     (a, b) =>
-      // the leftovers ("Razno") always come last
-      Number(a.title === OTHER_TYPE) - Number(b.title === OTHER_TYPE) ||
+      // the leftovers ("Razno") always come last; found by the key, because
+      // the title is translated ("Miscellaneous")
+      Number(a.key === LEFTOVERS_KEY) - Number(b.key === LEFTOVERS_KEY) ||
       multiStoreCount(b.products) - multiStoreCount(a.products) ||
       a.title.localeCompare(b.title, 'bs', { numeric: true }),
   )

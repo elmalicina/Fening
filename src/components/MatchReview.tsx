@@ -8,6 +8,7 @@
 import { useEffect, useState } from 'react'
 import Button from './Button'
 import ZoomableImage from './ZoomableImage'
+import { useT } from '../lib/language'
 import { loadReviewPairs, resolveMatch, type ReviewListing, type ReviewPair } from '../lib/matchReview'
 
 function MatchReview() {
@@ -15,6 +16,7 @@ function MatchReview() {
   const [busyId, setBusyId] = useState<number | null>(null) // the pair being decided
   const [errors, setErrors] = useState<Record<number, string>>({}) // per pair
   const [message, setMessage] = useState<string | null>(null) // what the last decision did
+  const { t, tCount } = useT()
 
   // Loaded each time the tab opens, so it shows the latest list
   useEffect(() => {
@@ -49,8 +51,8 @@ function MatchReview() {
       setLoaded({ pairs, failed: false })
       setMessage(
         same
-          ? `Confirmed: “${pair.a.name}” and “${pair.b.name}” are now one product.`
-          : `Rejected: “${pair.a.name}” and “${pair.b.name}” stay separate products.`,
+          ? t('matches.confirmed', { a: pair.a.name, b: pair.b.name })
+          : t('matches.rejected', { a: pair.a.name, b: pair.b.name }),
       )
     } catch (error) {
       // The database explains what went wrong (e.g. another Admin decided it first)
@@ -63,13 +65,13 @@ function MatchReview() {
   if (!loaded)
     return (
       <p role="status" className="text-muted">
-        Loading matches…
+        {t('matches.loading')}
       </p>
     )
   if (loaded.failed)
     return (
       <p role="alert" className="text-danger">
-        Couldn’t load the matches. Try again later.
+        {t('matches.loadFailed')}
       </p>
     )
 
@@ -83,12 +85,12 @@ function MatchReview() {
 
       {loaded.pairs.length === 0 ? (
         <p role="status" className="border border-line bg-surface p-6">
-          No matches are waiting. Everything is reviewed.
+          {t('matches.none')}
         </p>
       ) : (
         <>
           <h2 className="text-lg">
-            {loaded.pairs.length === 1 ? '1 match waiting' : `${loaded.pairs.length} matches waiting`}
+            {tCount('matches.waiting', loaded.pairs.length)}
           </h2>
           <ul className="flex flex-col gap-3">
             {loaded.pairs.map((pair) => (
@@ -119,13 +121,14 @@ function PairCard({
   error: string | undefined
   onDecide: (same: boolean) => void
 }) {
+  const { t } = useT()
   return (
     <article className="flex flex-col gap-4 border border-line bg-surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm text-muted">{pair.reason}</p>
         {/* the score is 0 to 1; shown as a percentage, e.g. 0.86 → 86% */}
         <p className="text-sm">
-          Similarity <span className="font-price font-semibold">{Math.round(pair.score * 100)}%</span>
+          {t('matches.similarity')} <span className="font-price font-semibold">{Math.round(pair.score * 100)}%</span>
         </p>
       </div>
 
@@ -143,10 +146,10 @@ function PairCard({
 
       <div className="flex flex-wrap gap-3">
         <Button type="button" onClick={() => onDecide(true)} disabled={busy}>
-          {busy ? 'Saving…' : 'Confirm: same product'}
+          {busy ? t('common.saving') : t('matches.confirm')}
         </Button>
         <Button variant="secondary" type="button" onClick={() => onDecide(false)} disabled={busy}>
-          Reject: different products
+          {t('matches.reject')}
         </Button>
       </div>
     </article>
@@ -155,15 +158,16 @@ function PairCard({
 
 // One Listing of the pair: picture, Store, the Store's own name, brand and size.
 function ListingSide({ listing }: { listing: ReviewListing }) {
+  const { t } = useT()
   return (
     <div className="flex flex-col gap-2 border border-line p-3">
       <ZoomableImage url={listing.imageUrl} name={listing.name} size="lg" />
       <p className="text-sm font-semibold">{listing.storeName}</p>
       <p className="font-medium break-words">{listing.name}</p>
-      <p className="text-sm text-muted">{listing.details || 'Brand and size unknown'}</p>
+      <p className="text-sm text-muted">{listing.details || t('matches.unknown')}</p>
       {listing.url && (
         <a href={listing.url} target="_blank" rel="noreferrer" className="text-sm text-blue underline">
-          Open in the store’s web shop
+          {t('matches.openShop')}
         </a>
       )}
     </div>

@@ -2,9 +2,9 @@
 type: Event
 title: Completed tasks (Phase 0, scraper integration, Phase 1, tickets 03 to 20, full scraping, macOS check, design system)
 description: What has been finished and approved so far.
-source: ["pull requests #34 to #38 merged, git log, 2026-12-22", "sign-up and Profile tab done, tested by the user, 2026-12-22", "search order and chocolate grouping done, tested by the user, 2026-12-21", "barcode and scan done, 2026-12-22", "ticket 19 done, tested by the user, 2026-12-20", "pull request #33 merged, gh, 2026-12-20", "New product fields done, tested by the user, 2026-12-20", "pull request #32 merged, gh, 2026-12-20", "ticket 18 done, tested by the user, 2026-12-20", "pull request #31 merged, git log, 2026-12-20", "ticket 17 done, 2026-12-20", "pull request #30 merged, git log, 2026-12-19", "ticket 20 done, 2026-12-19", "pull requests #28 and #29 merged, git log, 2026-12-19", "ticket 16 done, 2026-12-18", "pull requests #24 to #26 merged, gh, 2026-12-18", "two-level categories done, 2026-12-18", "pull request #20 merged, git log, 2026-12-17", "ticket 15 done, 2026-12-18", "pull requests #21 and #22 merged, gh, 2026-12-18", "ticket 13 commit 3c44059", "ticket 12 done, 2026-12-17", "ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
-verified: 2026-12-22
-timestamp: 2026-12-22
+source: ["Bosnian interface done, 2026-12-23", "pull request #39 merged, git log, 2026-12-23", "merge status of old entries checked against git log, 2026-12-23", "pull requests #34 to #38 merged, git log, 2026-12-22", "sign-up and Profile tab done, tested by the user, 2026-12-22", "search order and chocolate grouping done, tested by the user, 2026-12-21", "barcode and scan done, 2026-12-22", "ticket 19 done, tested by the user, 2026-12-20", "pull request #33 merged, gh, 2026-12-20", "New product fields done, tested by the user, 2026-12-20", "pull request #32 merged, gh, 2026-12-20", "ticket 18 done, tested by the user, 2026-12-20", "pull request #31 merged, git log, 2026-12-20", "ticket 17 done, 2026-12-20", "pull request #30 merged, git log, 2026-12-19", "ticket 20 done, 2026-12-19", "pull requests #28 and #29 merged, git log, 2026-12-19", "ticket 16 done, 2026-12-18", "pull requests #24 to #26 merged, gh, 2026-12-18", "two-level categories done, 2026-12-18", "pull request #20 merged, git log, 2026-12-17", "ticket 15 done, 2026-12-18", "pull requests #21 and #22 merged, gh, 2026-12-18", "ticket 13 commit 3c44059", "ticket 12 done, 2026-12-17", "ticket 14 done, 2026-12-16", "pull requests #14 to #18 merged, gh, 2026-12-16", "ticket 11 done, 2026-12-15", "ticket 10 done, 2026-12-15", "ticket 09 done, 2026-12-15", "git log", "conversation approvals, 2026-12-04", "conversation approvals, 2026-12-05", "pull request #2 merged, 2026-12-05", "Phase 1 requirements interview, 2026-12-07", "ticket 03 work and manual tests reported by the user, 2026-12-10", "scraper full-category run, 2026-12-11", "match review approved by the user, 2026-12-11", "ticket 04 ingest run, 2026-12-11", "ticket 05 match run, 2026-12-11", "pull requests #4 to #11 merged, checked with gh, 2026-12-14", "macOS environment check, 2026-12-14", "ticket 08 browser test reported by the user, 2026-12-14", "pull request #12 merged, git log, 2026-12-14", "design system work, 2026-12-14"]
+verified: 2026-12-23
+timestamp: 2026-12-23
 tags: [progress, phase-0, phase-1, milestone-m1, milestone-m2, milestone-m3, design]
 ---
 # Completed tasks
@@ -40,7 +40,7 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M1: ticket 03, accounts and roles (2026-12-08 to 2026-12-10)
 
-13. **Ticket 03 done**, on branch `feature/user-registration` (commit and pull request left to the user).
+13. **Ticket 03 done**, on branch `feature/user-registration`, merged as pull requests #4 and #5.
     - Built: React Router pages, sign-up with validation (email format, password rules, confirm password, "email already exists" message), log in, log out, the `profiles` table with RLS and an automatic profile on sign-up, an Admin-only placeholder page guarded by role, and the [RLS checklist](../process/rls-checklist.md).
     - Database: `supabase/migrations/20261208000000_create_profiles.sql` was run by hand in the Supabase SQL Editor on the shared project. Do not run it again.
     - Tests, all by hand and reported by the user: sign-up with confirmation email, log in, log out, duplicate email, validation messages, the three RLS checks, four `/admin` cases (guest, user, admin, logout on the page), phone layout. Lint, build and wiki validation pass.
@@ -59,7 +59,7 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M1: ticket 04, scraper ingest into Supabase (2026-12-11)
 
-16. **Ticket 04 done**, on branch `feature/creating-database1` (commit and pull request left to the user). Done on macOS.
+16. **Ticket 04 done**, on branch `feature/creating-database1`, merged as pull request #7. Done on macOS.
     - Built: tables `stores` (Tropic, Amko, Bingo, Konzum), `listings`, `prices` and the view `latest_prices`, with RLS (see the [RLS checklist](../process/rls-checklist.md)); the command `npm run ingest` (`scrapers/ingest.ts`, logic in `scrapers/lib/ingest.ts`) with `--from`, `--dry-run` and store names.
     - Rules: every scraped product becomes a Listing; a Price row only when price, regular price or sale status changed; data older than what is stored is skipped; listings and prices cannot be deleted.
     - Database: migration `20261211120000_create_stores_listings_prices.sql` applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md); `profiles` untouched.
@@ -69,7 +69,7 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M1: ticket 05, matching into Supabase (2026-12-11)
 
-17. **Ticket 05 done**, on branch `feature/matching-products` (commit and pull request left to the user). Done on macOS.
+17. **Ticket 05 done**, on branch `feature/matching-products`, merged as pull request #8. Done on macOS.
     - Built: tables `products`, `match_decisions`, `match_review_items`; `listings.product_id` and `listings.queries`; `private.is_admin()` and RLS (see the [RLS checklist](../process/rls-checklist.md)); the command `npm run match` (`scrapers/match.ts`, logic in `scrapers/lib/products.ts`) with `--dry-run` and `--import-confirmed`. The matcher itself is unchanged.
     - Rules: every Listing gets a Product; product ids stay stable between runs; decisions always win and are never reviewed again; products, decisions, listings and prices are never deleted; only the review list is refreshed.
     - Database: migration `20261211150000_create_products_and_matching.sql` applied with the [Supabase CLI](../decisions/supabase-cli-migrations.md); the 2026-12-11 data uploaded again to fill `queries` (0 new prices).
@@ -137,7 +137,7 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M3: ticket 14, price submissions and Admin review (2026-12-16)
 
-26. **Ticket 14 done**, on branch `feature/price-submission` (pull request left to the user). Done on macOS. Rules and reasons: [price submissions](../decisions/price-submissions.md).
+26. **Ticket 14 done**, on branch `feature/price-submission`, merged as pull request #19. Done on macOS. Rules and reasons: [price submissions](../decisions/price-submissions.md).
     - Database: migration `20261216182959_create_price_submissions.sql` (made with `npx supabase migration new`) applied by the user with the Supabase CLI v3 (`db push --remote`, after a dry run that listed only this file). Before that, all six migrations and 32 RLS checks passed on PGlite in a throwaway folder (two rules broken on purpose in a copy made the test fail).
     - Matcher: `scrapers/match.ts` reads only `origin` = `scraper` Listings (`scrapedListingsOnly`, with a test).
     - App: `/submit?product=<id>` form (store, price, date), `/submissions` ("My submissions", nav item "Prices"), "Submit a price" in search and "Know the price? Submit it" for missing items on the compare page, Admin area with Waiting and History tabs. New `src/lib/submissions.ts`, `src/lib/review.ts`, `src/components/StatusBadge.tsx`.
@@ -179,7 +179,7 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Milestone M3: ticket 16, Admin price entry (2026-12-18)
 
-32. **Ticket 16 done**, on branch `feature/admin-price-entry` (commit and pull request left to the user). Done on macOS. Rules and reasons: [Admin price entry](../decisions/admin-price-entry.md).
+32. **Ticket 16 done**, on branch `feature/admin-price-entry`, merged as pull request #27. Done on macOS. Rules and reasons: [Admin price entry](../decisions/admin-price-entry.md).
     - Database: migration `20261218190000_admin_price_entry.sql`. It was made with `npx supabase migration new`, then renamed to a later time so it runs after `20261218180000`. The user applied it with the Supabase CLI (`db push --remote`, after a dry run that listed only this file). It adds two insert policies (`admin` Listings and Prices) and `admin_set_price()`. In `review_submission` and `review_new_product` it changes one line each, so they reuse any hand-made Listing.
     - App: `/admin/price` page (`src/pages/AdminPrice.tsx`) with each Store's current price, `setAdminPrice` in `src/lib/submissions.ts`, an Admin-only route in `src/App.tsx`, and "Set price" links for Admins in search and on the compare screen. No new dependency.
     - Tests: `npm test` 93/93, `test:scrapers` 110/110, typecheck, lint and build pass. The database tests are in the [RLS checklist](../process/rls-checklist.md) (28/28). In the browser, the user checked as Admin, regular User and Guest: entry, correction, grey Stores with online prices, compare, and bad input. All passed.
@@ -235,9 +235,17 @@ Phase 0 (project setup), all on 2026-12-04:
 
 ## Barcode and scan (2026-12-22)
 
-41. **Barcodes and the Scan page done**, on branch `feature/barcode-and-scan` (commit and pull request left to the user). Done on Windows. Rules and reasons: [barcodes and the Scan page](../decisions/barcode-and-scan.md).
+41. **Barcodes and the Scan page done**, on branch `feature/barcode-and-scan`, merged as pull request #39 (2026-12-22). Done on Windows. Rules and reasons: [barcodes and the Scan page](../decisions/barcode-and-scan.md).
     - Database: migration `20261222185205_admin_set_barcode.sql` (digits-only rule, unique index and update right on `products.barcode`), applied by the user with the Supabase CLI (`db push --remote`; the list showed only this file) on 2026-12-22.
     - App: Admin tab "Barcodes" (`src/components/ProductBarcodes.tsx`, `src/lib/productBarcode.ts`, `barcodeMessages.ts`); page `/scan` (`src/pages/Scan.tsx`, `barcodeFromText.ts`, `scanPrices.ts`, `getProductByBarcode` in `products.ts`); a "Scan its barcode" link on Search; `?barcode=` fills the new-Product form; `bestOffer` exported from `compare.ts`. No new dependency.
     - Scraper: `keepStoredBarcodes` in `scrapers/lib/products.ts`, used in `scrapers/match.ts`, so `npm run match` keeps a typed barcode. The scraper itself is unchanged; Tropic's GTIN is not scraped, on purpose.
     - Tests: `npm test` 221/221 (21 new), `test:scrapers` 129 pass and 1 skipped (4 new), typecheck, lint and build pass. In real Chrome with a fake local login, a drawn image with a Product's number was read and the Product with its Amko price shown; a photo without a number, an unknown barcode and a wrong check digit gave the right messages; the Admin tab showed the card and checked the number while typing. The user's screenshot shows `/scan` finding "Kafa mljevena 400 g Jubilarna Franck" by its barcode, saved in the Admin tab.
     - Not confirmed: a photo of a real package, on a phone; the refusals and "Remove barcode" in the [RLS checklist](../process/rls-checklist.md); the migration in a throwaway database copy.
+
+## Bosnian interface (2026-12-23)
+
+42. **The app is in Bosnian, with an English option**, on branch `feature/bosnian-language`. Done on macOS. Rules and reasons: [Bosnian by default](../decisions/bosnian-language.md).
+    - App only: new `src/i18n/` (`bs.ts`, `en.ts`, `attributes.ts`), `src/lib/translate.ts`, `src/lib/language.ts` and `src/components/LanguageToggle.tsx`; every page and component uses `t()`; `categories.ts` has English names; `listNames.ts` makes "Lista bez imena N" and has `showListName`. No migration, no new dependency, scraper unchanged.
+    - The wiki merge-status rule was added at the same time ([branch workflow](../decisions/branch-and-pull-request-workflow.md)), and old entries that said "pull request left to the user" were corrected.
+    - Tests: `npm test` 236/236 (new tests for translations, plurals, English category names and list names), `test:scrapers` 130/130, typecheck, lint and build pass.
+    - Not confirmed yet: a full click-through of every page in both languages in the browser.

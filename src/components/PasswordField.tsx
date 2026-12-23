@@ -1,4 +1,5 @@
 import { useId, useState, type InputHTMLAttributes } from 'react'
+import { useT } from '../lib/language'
 
 type PasswordFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   label: string
@@ -11,6 +12,7 @@ function PasswordField({ label, errors = [], className = '', ...props }: Passwor
   const inputId = useId()
   const errorId = useId()
   const [visible, setVisible] = useState(false)
+  const { t } = useT()
   const hasErrors = errors.length > 0
 
   return (
@@ -33,10 +35,10 @@ function PasswordField({ label, errors = [], className = '', ...props }: Passwor
           type="button"
           onClick={() => setVisible((shown) => !shown)}
           aria-pressed={visible}
-          aria-label={visible ? 'Hide password' : 'Show password'}
+          aria-label={visible ? t('password.hideLabel') : t('password.showLabel')}
           className="absolute top-1/2 right-1 min-h-10 -translate-y-1/2 px-3 text-sm font-semibold text-blue hover:underline"
         >
-          {visible ? 'Hide' : 'Show'}
+          {visible ? t('password.hide') : t('password.show')}
         </button>
       </div>
       {errors.length === 1 && (

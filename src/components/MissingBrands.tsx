@@ -19,6 +19,7 @@ import {
 } from '../lib/brandAdmin'
 import { findBrand, suggestBrands, type Brand } from '../lib/brands'
 import { categoryName } from '../lib/categories'
+import { useT } from '../lib/language'
 import { validateBrand } from '../lib/validation'
 
 type Loaded = { rows: BrandlessProduct[]; total: number; failed: boolean }
@@ -29,6 +30,7 @@ function MissingBrands() {
   const [limit, setLimit] = useState(PAGE_SIZE)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [message, setMessage] = useState<string | null>(null) // what the last save did
+  const { t, tCount } = useT()
 
   // The brands are loaded once, when the tab opens
   useEffect(() => {
@@ -81,13 +83,13 @@ function MissingBrands() {
   if (!brands || !loaded)
     return (
       <p role="status" className="text-muted">
-        Loading products without a brand…
+        {t('brands.loadingMissing')}
       </p>
     )
   if (loaded.failed)
     return (
       <p role="alert" className="text-danger">
-        Couldn’t load the products. Try again later.
+        {t('brands.productsFailed')}
       </p>
     )
 
@@ -98,12 +100,12 @@ function MissingBrands() {
           type="search"
           name="filter"
           defaultValue={filter}
-          aria-label="Filter products without a brand"
-          placeholder="Filter by name"
+          aria-label={t('brands.filterMissing')}
+          placeholder={t('brands.filterByName')}
           className="min-h-12 min-w-0 flex-1 border border-line-strong bg-surface px-3 placeholder:text-muted"
         />
         <Button type="submit" variant="secondary">
-          Filter
+          {t('brands.filter')}
         </Button>
       </form>
 
@@ -115,12 +117,12 @@ function MissingBrands() {
 
       {loaded.rows.length === 0 ? (
         <p role="status" className="border border-line bg-surface p-6">
-          {filter ? 'No product without a brand matches this filter.' : 'Every product has a brand, or was marked “no brand”.'}
+          {filter ? t('brands.noMatchFilter') : t('brands.allHave')}
         </p>
       ) : (
         <>
           <h2 className="text-lg">
-            {loaded.total === 1 ? '1 product without a brand' : `${loaded.total} products without a brand`}
+            {tCount('brands.without', loaded.total)}
           </h2>
           <ul className="flex flex-col gap-3">
             {loaded.rows.map((product) => (
@@ -131,7 +133,7 @@ function MissingBrands() {
           </ul>
           {loaded.total > loaded.rows.length && (
             <Button type="button" variant="secondary" className="self-start" onClick={() => setLimit(limit + PAGE_SIZE)}>
-              Show more ({loaded.total - loaded.rows.length} left)
+              {t('brands.showMore', { count: loaded.total - loaded.rows.length })}
             </Button>
           )}
         </>
@@ -150,6 +152,7 @@ function ProductCard({
   onSaved: (product: BrandlessProduct, text: string, newBrand: Brand | null) => void
 }) {
   const [typed, setTyped] = useState('')
+  const { language, t } = useT()
   const [busy, setBusy] = useState(false) // disables the buttons, so it is saved only once
   const [error, setError] = useState<string | null>(null)
 
@@ -158,7 +161,7 @@ function ProductCard({
   const suggestions = suggestBrands(product.name, brands)
 
   async function save() {
-    const problem = validateBrand(typed)
+    const problem = validateBrand(typed, language)
     if (problem) {
       setError(problem)
       return
@@ -167,9 +170,13 @@ function ProductCard({
     setError(null)
     try {
       // a brand that is not in the list yet is added first
-      const brand = existing ?? (await addBrand(typed))
-      await setProductBrand(product.id, brand.name)
-      onSaved(product, `brand set to ${brand.name}${existing ? '' : ' (new brand added)'}.`, existing ? null : brand)
+      const brand = existing ?? (await addBrand(typed, language))
+      await setProductBrand(product.id, brand.name, language)
+      onSaved(
+        product,
+        existing ? t('brands.setTo', { brand: brand.name }) : t('brands.setToNew', { brand: brand.name }),
+        existing ? null : brand,
+      )
     } catch (e) {
       setError((e as Error).message)
       setBusy(false)
@@ -180,8 +187,8 @@ function ProductCard({
     setBusy(true)
     setError(null)
     try {
-      await markNoBrand(product.id)
-      onSaved(product, 'marked as “no brand, on purpose”.', null)
+      await markNoBrand(product.id, language)
+      onSaved(product, t('brands.markedNone'), null)
     } catch (e) {
       setError((e as Error).message)
       setBusy(false)
@@ -195,14 +202,14 @@ function ProductCard({
         <div className="min-w-0">
           <p className="font-heading font-semibold break-words">{product.name}</p>
           <p className="text-sm text-muted">
-            {[categoryName(product.category), product.sizeLabel].filter(Boolean).join(' · ')}
+            {[categoryName(product.category, language), product.sizeLabel].filter(Boolean).join(' · ')}
           </p>
         </div>
       </div>
 
       {suggestions.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-muted">Maybe:</span>
+          <span className="text-sm text-muted">{t('brands.maybe')}</span>
           {suggestions.map((brand) => (
             <button
               key={brand.id}
@@ -219,7 +226,7 @@ function ProductCard({
 
       {/* the list shows every brand while typing (the browser filters it) */}
       <TextField
-        label="Brand"
+        label={t('field.brand')}
         value={typed}
         onChange={(e) => setTyped(e.target.value)}
         list={`brands-for-${product.id}`}
@@ -231,14 +238,14 @@ function ProductCard({
           <option key={brand.id} value={brand.name} />
         ))}
       </datalist>
-      {isNew && <p className="text-sm text-muted">“{typed.trim()}” is not in the list. Saving adds it as a new brand.</p>}
+      {isNew && <p className="text-sm text-muted">{t('brands.notInList', { brand: typed.trim() })}</p>}
 
       <div className="flex flex-wrap gap-2">
         <Button type="button" onClick={save} disabled={busy || typed.trim() === ''}>
-          {busy ? 'Saving…' : isNew ? 'Add brand and save' : 'Save brand'}
+          {busy ? t('common.saving') : isNew ? t('brands.addAndSave') : t('brands.save')}
         </Button>
         <Button type="button" variant="secondary" onClick={saveNone} disabled={busy}>
-          No brand, on purpose
+          {t('brands.noBrand')}
         </Button>
       </div>
     </article>

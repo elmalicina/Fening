@@ -1,12 +1,14 @@
 // The sun/moon button in the header that switches light and dark mode.
 // It shows what you will switch TO: a moon in light mode, a sun in dark mode.
 import { useEffect, useState } from 'react'
+import { useT } from '../lib/language'
 import { applyTheme, currentTheme, saveTheme, savedTheme, watchSystemTheme, type Theme } from '../lib/theme'
 import NavIcon from './NavIcon'
 
 function ThemeToggle() {
   // index.html already set the mode, so start from what the page shows
   const [theme, setTheme] = useState<Theme>(currentTheme)
+  const { t } = useT()
 
   // No saved choice yet: follow the browser setting when it changes
   useEffect(() => {
@@ -24,7 +26,7 @@ function ThemeToggle() {
     setTheme(next)
   }
 
-  const label = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+  const label = theme === 'dark' ? t('theme.toLight') : t('theme.toDark')
 
   return (
     <button

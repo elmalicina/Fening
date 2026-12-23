@@ -8,7 +8,7 @@
 // page stays on search so more products can be added:
 // - Guest: the temporary list in this tab;
 // - logged-in User: their current named list (the one opened or chosen
-//   last), or a new "Unnamed list 1" when they have none (ticket 11).
+//   last), or a new "Lista bez imena 1" when they have none (ticket 11).
 //   With two or more lists, a dropdown above the results changes it.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -16,7 +16,8 @@ import Button from '../components/Button'
 import NavIcon from '../components/NavIcon'
 import TextField from '../components/TextField'
 import ProductImage from '../components/ProductImage.tsx'
-import { MAIN_CATEGORIES, findSubcategory, mainCategoryOf, subcategoryOfCategory } from '../lib/categories'
+import { MAIN_CATEGORIES, findSubcategory, localName, mainCategoryOf, subcategoryOfCategory } from '../lib/categories'
+import { useT } from '../lib/language'
 import { setCurrentListId } from '../lib/currentList'
 import {
   addToCurrentList,
@@ -39,6 +40,7 @@ import { useGuestList } from '../lib/useGuestList'
 import { useRole } from '../lib/useRole'
 import { useSession } from '../lib/useSession'
 import { validateListName } from '../lib/validation'
+import { showListName } from '../lib/listNames'
 
 // What search knows about a logged-in User's lists: all of them (for the
 // dropdown), which one products go to, and how many of each Product that
@@ -62,6 +64,7 @@ function Search() {
   const [params, setParams] = useSearchParams()
   const guestList = useGuestList()
   const session = useSession() // undefined = still checking, null = Guest
+  const { language, t, tCount } = useT() // texts and category names follow the app's language
   const userId = session?.user.id
   const isAdmin = useRole() === 'admin' // ticket 16: Admins set prices directly
 
@@ -124,7 +127,7 @@ function Search() {
   async function handleCreateList(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!userId || creatingList) return
-    const problem = validateListName(newListName)
+    const problem = validateListName(newListName, language)
     if (problem) {
       setNewListError(problem)
       return
@@ -142,9 +145,9 @@ function Search() {
       }))
       setNewListOpen(false)
       setNewListName('')
-      setAddMessage({ text: `Created “${list.name}”. Products you add now go there.`, failed: false })
+      setAddMessage({ text: t('search.created', { name: showListName(list.name, language) }), failed: false })
     } catch {
-      setNewListError('Couldn’t create the list. Try again.')
+      setNewListError(t('myLists.createFailed'))
     } finally {
       setCreatingList(false)
     }
@@ -171,15 +174,15 @@ function Search() {
         const lists = latest?.userId === userId ? latest.lists : []
         return {
           userId,
-          // a list made just now ("Unnamed list 1") joins the dropdown, as the newest
+          // a list made just now ("Lista bez imena 1") joins the dropdown, as the newest
           lists: lists.some((known) => known.id === list.id) ? lists : [list, ...lists],
           currentId: list.id,
           quantities: quantitiesOf(items),
         }
       })
-      setAddMessage({ text: `Added ${product.name} to “${list.name}”.`, failed: false })
+      setAddMessage({ text: t('search.added', { product: product.name, list: showListName(list.name, language) }), failed: false })
     } catch {
-      setAddMessage({ text: 'Couldn’t add the product. Try again.', failed: true })
+      setAddMessage({ text: t('search.addFailed'), failed: true })
     } finally {
       setAddingId(null)
     }
@@ -211,14 +214,18 @@ function Search() {
             disabled={session === undefined || addingId === product.id}
             className="mt-auto w-full px-2 text-sm"
           >
-            {addingId === product.id ? 'Adding…' : quantity > 0 ? `Add one more (${quantity} in list)` : 'Add to list'}
+            {addingId === product.id
+              ? t('search.adding')
+              : quantity > 0
+                ? t('search.addMore', { count: quantity })
+                : t('search.add')}
           </Button>
           {/* "Compare this product": the comparison page for just this one */}
           <Link
             to={`/compare?product=${product.id}`}
             className="text-center text-xs font-semibold text-blue hover:underline"
           >
-            Compare prices
+            {t('search.compare')}
           </Link>
           {/* ticket 16: Admins set a price directly, without the queue */}
           {isAdmin ? (
@@ -226,7 +233,7 @@ function Search() {
               to={`/admin/price?product=${product.id}`}
               className="text-center text-xs font-semibold text-blue hover:underline"
             >
-              Set price
+              {t('compare.setPrice')}
             </Link>
           ) : (
             /* ticket 14: logged-in Users can report a price they saw */
@@ -235,7 +242,7 @@ function Search() {
                 to={`/submit?product=${product.id}`}
                 className="text-center text-xs font-semibold text-blue hover:underline"
               >
-                Submit a price
+                {t('search.submitPrice')}
               </Link>
             )
           )}
@@ -306,14 +313,14 @@ function Search() {
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <h1 className="text-2xl sm:text-3xl">Search products</h1>
+      <h1 className="text-2xl sm:text-3xl">{t('search.title')}</h1>
 
       {/* barcode and scan: logged-in Users can scan the package instead of typing the name */}
       {session && (
         <p className="-mt-3 text-sm text-muted">
-          Have the product in your hand?{' '}
+          {t('search.inHand')}{' '}
           <Link to="/scan" className="font-semibold text-blue hover:underline">
-            Scan its barcode
+            {t('search.scan')}
           </Link>
         </p>
       )}
@@ -328,7 +335,7 @@ function Search() {
             <NavIcon name="list" />
           </span>
           <label className="flex min-w-0 flex-1 flex-col">
-            <span className="text-xs font-medium tracking-wide text-navy-soft uppercase">Adding products to</span>
+            <span className="text-xs font-medium tracking-wide text-navy-soft uppercase">{t('search.addingTo')}</span>
             {/* relative: the ▾ arrow below is placed on top of the select */}
             <span className="relative">
               <select
@@ -341,7 +348,7 @@ function Search() {
                 {myLists.lists.map((list) => (
                   // the open list of options has a white background, so dark text
                   <option key={list.id} value={list.id} className="bg-surface text-navy">
-                    {list.name}
+                    {showListName(list.name, language)}
                   </option>
                 ))}
               </select>
@@ -350,7 +357,7 @@ function Search() {
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1 text-sm font-semibold text-blue-light"
               >
-                Change <span className="text-xl leading-none">▾</span>
+                {t('search.change')} <span className="text-xl leading-none">▾</span>
               </span>
             </span>
           </label>
@@ -362,7 +369,7 @@ function Search() {
             // self-end: level with the list name and "Change" (the small caption above them is skipped)
             className="flex min-h-10 shrink-0 items-center self-end px-2 text-sm font-semibold text-blue-light underline underline-offset-2 hover:text-white disabled:opacity-60"
           >
-            New list
+            {t('search.newList')}
           </button>
         </div>
       )}
@@ -370,7 +377,7 @@ function Search() {
       {myLists && newListOpen && (
         <form onSubmit={handleCreateList} className="flex flex-col gap-3 border border-line bg-surface p-4">
           <TextField
-            label="Name of the new list"
+            label={t('search.newListName')}
             value={newListName}
             onChange={(e) => setNewListName(e.target.value)}
             disabled={creatingList}
@@ -379,7 +386,7 @@ function Search() {
           />
           <div className="flex gap-2">
             <Button type="submit" disabled={creatingList}>
-              {creatingList ? 'Creating…' : 'Create list'}
+              {creatingList ? t('signup.creating') : t('search.createList')}
             </Button>
             <Button
               type="button"
@@ -390,7 +397,7 @@ function Search() {
                 setNewListError(null)
               }}
             >
-              Cancel
+              {t('common.cancel')}
             </Button>
           </div>
         </form>
@@ -403,29 +410,29 @@ function Search() {
           type="search"
           name="q"
           defaultValue={q}
-          aria-label="Search by product or brand"
-          placeholder="Product or brand"
+          aria-label={t('search.label')}
+          placeholder={t('search.placeholder')}
           className="min-h-12 min-w-0 flex-1 rounded-card border-2 border-navy bg-surface px-4 placeholder:text-muted"
         />
         <Button type="submit" className="rounded-card">
-          Search
+          {t('search.submit')}
         </Button>
       </form>
 
       {/* Two levels: the main categories, and under the chosen one its
           subcategories. The chosen chip of each level is highlighted. */}
-      <nav aria-label="Categories" className="flex flex-col gap-3">
+      <nav aria-label={t('search.categories')} className="flex flex-col gap-3">
         <ul className="flex flex-wrap gap-2">
-          {MAIN_CATEGORIES.map(({ id, name }) => (
-            <li key={id}>
+          {MAIN_CATEGORIES.map((item) => (
+            <li key={item.id}>
               <button
                 type="button"
                 // clicking the chosen main category again goes back to all of them
-                onClick={() => setParams(id === main?.id ? {} : { group: id })}
-                aria-pressed={id === main?.id}
+                onClick={() => setParams(item.id === main?.id ? {} : { group: item.id })}
+                aria-pressed={item.id === main?.id}
                 className={chipClass}
               >
-                {name}
+                {localName(item, language)}
               </button>
             </li>
           ))}
@@ -438,20 +445,20 @@ function Search() {
                 onClick={() => setParams({})}
                 className="min-h-10 text-sm font-semibold text-blue hover:underline"
               >
-                ‹ All categories
+                {t('search.allCategories')}
               </button>
-              <span className="font-heading font-semibold">{main.name}</span>
+              <span className="font-heading font-semibold">{localName(main, language)}</span>
             </div>
             <ul className={`flex flex-wrap gap-2 ${main.subcategories.length > 1 ? '' : 'hidden'}`}>
-              {main.subcategories.map(({ id, name }) => (
-                <li key={id}>
+              {main.subcategories.map((item) => (
+                <li key={item.id}>
                   <button
                     type="button"
-                    onClick={() => setParams({ group: main.id, sub: id })}
-                    aria-pressed={id === sub?.id}
+                    onClick={() => setParams({ group: main.id, sub: item.id })}
+                    aria-pressed={item.id === sub?.id}
                     className={chipClass}
                   >
-                    {name}
+                    {localName(item, language)}
                   </button>
                 </li>
               ))}
@@ -469,30 +476,30 @@ function Search() {
 
       {!requestKey ? (
         <p className="text-muted">
-          {main ? 'Pick a subcategory to see its products.' : 'Search for a product or brand, or pick a category.'}
+          {main ? t('search.pickSub') : t('search.start')}
         </p>
       ) : !current ? (
         <p role="status" className="text-muted">
-          Loading…
+          {t('common.loading')}
         </p>
       ) : current.failed ? (
         <p role="alert" className="text-danger">
-          Couldn’t load products. Try again later.
+          {t('search.loadFailed')}
         </p>
       ) : current.products.length === 0 ? (
         <p role="status" className="text-muted">
-          No products found.
+          {t('search.none')}
         </p>
       ) : q ? (
         // A name search shows the products at once, without the group rows
         <ul className="grid animate-fade grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-          {groupByComparisonGroup(current.products).flatMap((group) =>
+          {groupByComparisonGroup(current.products, language).flatMap((group) =>
             group.products.map((product) => renderProduct(product, group.title)),
           )}
         </ul>
       ) : (
         <div className="flex flex-col gap-2">
-          {groupByComparisonGroup(current.products).map((group) => (
+          {groupByComparisonGroup(current.products, language).map((group) => (
             // <details> opens and closes on click by itself, closed at first.
             // requestKey in the key: a new search starts with closed groups.
             <details
@@ -503,7 +510,7 @@ function Search() {
                 <span>
                   <span className="block font-heading font-semibold">{group.title}</span>
                   <span className="block text-sm text-muted">
-                    {group.products.length === 1 ? '1 product' : `${group.products.length} products`}
+                    {tCount('home.productCount', group.products.length)}
                   </span>
                 </span>
                 {/* the arrow turns when the group is open */}
@@ -525,9 +532,9 @@ function Search() {
           Always shown at the bottom of the page, also before a search. */}
       {session && (
         <p className="text-sm text-muted">
-          Can’t find the product?{' '}
+          {t('search.cantFind')}{' '}
           <Link to="/submit/new" className="font-semibold text-blue hover:underline">
-            Submit a new product
+            {t('mySubmissions.newProduct')}
           </Link>
         </p>
       )}

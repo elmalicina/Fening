@@ -6,12 +6,15 @@ import { displayName } from '../lib/displayName'
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import NavIcon, { type NavIconName } from '../components/NavIcon'
+import type { MessageKey } from '../i18n/bs'
 import { buttonClass } from '../lib/buttonClass'
-import { MAIN_CATEGORIES, categoryName } from '../lib/categories'
+import { MAIN_CATEGORIES, categoryName, localName } from '../lib/categories'
+import { useT } from '../lib/language'
 import { findCurrentList, type NamedList } from '../lib/namedLists'
 import { getRecentSearch, recentSearchLink } from '../lib/recentSearch'
 import { supabase } from '../lib/supabase'
 import { useSession } from '../lib/useSession'
+import { showListName } from '../lib/listNames'
 
 function Home() {
   const session = useSession() // undefined = still checking, null = Guest
@@ -24,25 +27,15 @@ function Home() {
 // ---------------------------------------------------------------- Guest
 
 // How to use Fening, shown to Guests. Icons instead of numbers.
-const STEPS: { icon: NavIconName; title: string; text: string }[] = [
-  {
-    icon: 'search',
-    title: 'Search and add',
-    text: 'Find the exact products you buy and add them to your list. Prices stay hidden while you choose.',
-  },
-  {
-    icon: 'compare',
-    title: 'Compare stores',
-    text: 'Fening adds up your whole list at Tropic, Amko and Bingo, side by side.',
-  },
-  {
-    icon: 'store',
-    title: 'Shop where it’s cheapest',
-    text: 'Go to the cheapest store, or split the list across stores to save even more.',
-  },
+// The texts are in src/i18n (home.step1.title and so on).
+const STEPS: { icon: NavIconName; title: MessageKey; text: MessageKey }[] = [
+  { icon: 'search', title: 'home.step1.title', text: 'home.step1.text' },
+  { icon: 'compare', title: 'home.step2.title', text: 'home.step2.text' },
+  { icon: 'store', title: 'home.step3.title', text: 'home.step3.text' },
 ]
 
 function GuestHome() {
+  const { t } = useT()
   return (
     <div className="flex flex-col gap-14 lg:gap-20">
       {/* HERO: a pale panel with the big "FENING" word in the background */}
@@ -60,19 +53,18 @@ function GuestHome() {
             Tropic · Amko · Bingo
           </p>
           <h1 className="animate-rise text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl [animation-delay:60ms]">
-            Same groceries. <span className="text-blue">Lowest price.</span>
+            {t('home.heroTitle')} <span className="text-blue">{t('home.heroTitleHighlight')}</span>
           </h1>
           <p className="animate-rise max-w-prose text-lg text-muted [animation-delay:120ms]">
-            Fening compares grocery prices across supermarkets in Bosnia and Herzegovina, so you know where to shop
-            before you leave home.
+            {t('home.heroText')}
           </p>
           <SearchBar className="animate-rise w-full max-w-xl [animation-delay:180ms]" />
           <div className="animate-rise flex flex-wrap justify-center gap-3 [animation-delay:240ms]">
             <Link to="/list" className={buttonClass('secondary')}>
-              My shopping list
+              {t('home.myList')}
             </Link>
             <Link to="/signup" className={buttonClass('secondary')}>
-              Create an account
+              {t('home.createAccount')}
             </Link>
           </div>
         </div>
@@ -81,7 +73,7 @@ function GuestHome() {
       {/* HOW IT WORKS: three cards with icons */}
       <section aria-labelledby="how-it-works">
         <h2 id="how-it-works" className="text-2xl sm:text-3xl">
-          How Fening works
+          {t('home.howItWorks')}
         </h2>
         <ul className="mt-6 grid gap-4 md:grid-cols-3">
           {STEPS.map((step, index) => (
@@ -93,8 +85,8 @@ function GuestHome() {
               <span className="flex size-12 items-center justify-center rounded-card bg-blue-wash text-blue">
                 <NavIcon name={step.icon} size="lg" />
               </span>
-              <h3 className="text-xl">{step.title}</h3>
-              <p className="text-muted">{step.text}</p>
+              <h3 className="text-xl">{t(step.title)}</h3>
+              <p className="text-muted">{t(step.text)}</p>
             </li>
           ))}
         </ul>
@@ -105,16 +97,14 @@ function GuestHome() {
       {/* BANNER: create an account to keep lists */}
       <section className="flex flex-col gap-5 rounded-card bg-blue px-6 py-10 text-on-blue sm:px-10 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <h2 className="text-2xl sm:text-3xl">Keep your lists for next time</h2>
-          <p className="mt-2 text-lg opacity-85">
-            With a free account your lists are saved on every device, and you can have as many as you like.
-          </p>
+          <h2 className="text-2xl sm:text-3xl">{t('home.keepListsTitle')}</h2>
+          <p className="mt-2 text-lg opacity-85">{t('home.keepListsText')}</p>
         </div>
         <Link
           to="/signup"
           className="inline-flex min-h-11 shrink-0 items-center justify-center self-start bg-surface px-5 font-bold text-navy transition hover:bg-page active:scale-[0.97] lg:self-auto"
         >
-          Create a free account
+          {t('home.createFreeAccount')}
         </Link>
       </section>
     </div>
@@ -126,6 +116,7 @@ function GuestHome() {
 type LastList = { userId: string; list: NamedList | null; failed: boolean }
 
 function UserHome({ userId, email }: { userId: string; email: string }) {
+  const { t, tCount, language } = useT()
   // The latest search is kept in this browser; read it when the page opens
   const [recent] = useState(() => getRecentSearch(userId))
 
@@ -151,8 +142,8 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
     <div className="flex flex-col gap-10 lg:gap-14">
       <section className="flex animate-rise flex-col gap-5">
         <div>
-          <h1 className="text-3xl sm:text-4xl">Welcome back</h1>
-          <p className="mt-1 text-muted">What are you shopping for today?</p>
+          <h1 className="text-3xl sm:text-4xl">{t('home.welcome')}</h1>
+          <p className="mt-1 text-muted">{t('home.whatToday')}</p>
         </div>
         <SearchBar className="w-full max-w-2xl" />
       </section>
@@ -164,19 +155,19 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
           className="flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-6 [animation-delay:80ms]"
         >
           <h2 id="latest-search" className="flex items-center gap-2 text-sm font-bold tracking-wider text-muted uppercase">
-            <NavIcon name="clock" /> Your latest search
+            <NavIcon name="clock" /> {t('home.latestSearch')}
           </h2>
           {recent ? (
             <>
               <p className="font-heading text-2xl font-semibold break-words">
-                {recent.kind === 'text' ? `“${recent.value}”` : categoryName(recent.value)}
+                {recent.kind === 'text' ? `“${recent.value}”` : categoryName(recent.value, language)}
               </p>
               <Link to={recentSearchLink(recent)} className={`${buttonClass('secondary')} mt-auto self-start`}>
-                Search again
+                {t('home.searchAgain')}
               </Link>
             </>
           ) : (
-            <p className="text-muted">Nothing yet. Your searches will show up here.</p>
+            <p className="text-muted">{t('home.noSearchYet')}</p>
           )}
         </section>
 
@@ -186,36 +177,34 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
           className="flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-6 [animation-delay:160ms]"
         >
           <h2 id="last-list" className="flex items-center gap-2 text-sm font-bold tracking-wider text-muted uppercase">
-            <NavIcon name="list" /> Your last list
+            <NavIcon name="list" /> {t('home.lastList')}
           </h2>
           {!lastList ? (
             <p role="status" className="text-muted">
-              Loading…
+              {t('home.loading')}
             </p>
           ) : lastList.failed ? (
             <p role="alert" className="text-danger">
-              Couldn’t load your lists. Try again later.
+              {t('home.listsFailed')}
             </p>
           ) : !lastList.list ? (
             <>
-              <p className="text-muted">You have no lists yet. Add a product in search and a list is made for you.</p>
+              <p className="text-muted">{t('home.noListsYet')}</p>
               <Link to="/search" className={`${buttonClass('primary')} mt-auto self-start`}>
-                Search products
+                {t('home.searchProducts')}
               </Link>
             </>
           ) : (
             <>
-              <p className="font-heading text-2xl font-semibold break-words">{lastList.list.name}</p>
-              <p className="text-muted">
-                {lastList.list.itemCount === 1 ? '1 product' : `${lastList.list.itemCount} products`}
-              </p>
+              <p className="font-heading text-2xl font-semibold break-words">{showListName(lastList.list.name, language)}</p>
+              <p className="text-muted">{tCount('home.productCount', lastList.list.itemCount)}</p>
               <div className="mt-auto flex flex-wrap gap-3">
                 <Link to={`/lists/${lastList.list.id}`} className={buttonClass('secondary')}>
-                  Open list
+                  {t('home.openList')}
                 </Link>
                 {lastList.list.itemCount > 0 && (
                   <Link to={`/compare?list=${lastList.list.id}`} className={buttonClass('primary')}>
-                    Compare stores
+                    {t('home.compareStores')}
                   </Link>
                 )}
               </div>
@@ -229,14 +218,14 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
       {/* Who is logged in, and the way out */}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         <span>
-          Logged in as <span className="font-medium text-navy">{email}</span>
+          {t('home.loggedInAs')} <span className="font-medium text-navy">{email}</span>
         </span>
         <button
           type="button"
           onClick={() => supabase.auth.signOut()}
           className="min-h-11 font-semibold text-blue hover:underline"
         >
-          Log out
+          {t('home.logOut')}
         </button>
       </p>
     </div>
@@ -249,6 +238,7 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
 // address, the same address the Search page itself uses (/search?q=milk).
 function SearchBar({ className = '' }: { className?: string }) {
   const navigate = useNavigate()
+  const { t } = useT()
 
   function handleSearch(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -269,12 +259,12 @@ function SearchBar({ className = '' }: { className?: string }) {
       <input
         type="search"
         name="q"
-        aria-label="Search by product or brand"
-        placeholder="Search mlijeko, brašno, kafa…"
+        aria-label={t('home.searchLabel')}
+        placeholder={t('home.searchPlaceholder')}
         className="min-h-14 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-muted"
       />
       <button type="submit" className={`${buttonClass('primary')} min-h-14`}>
-        Search
+        {t('home.searchButton')}
       </button>
     </form>
   )
@@ -282,29 +272,30 @@ function SearchBar({ className = '' }: { className?: string }) {
 
 // Rounded category tiles; each opens Search with that category
 function CategoryTiles() {
+  const { t, language } = useT()
   return (
     <section aria-labelledby="categories">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h2 id="categories" className="text-2xl sm:text-3xl">
-          Browse categories
+          {t('home.categories')}
         </h2>
         <Link to="/search" className="font-bold text-blue hover:underline">
-          Search all products →
+          {t('home.searchAll')}
         </Link>
       </div>
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {MAIN_CATEGORIES.map(({ id, name }, index) => (
+        {MAIN_CATEGORIES.map((category, index) => (
           <li
-            key={id}
+            key={category.id}
             className="animate-rise"
             // each tile appears a little after the one before it
             style={{ animationDelay: `${index * 30}ms` }}
           >
             <Link
-              to={`/search?group=${id}`}
+              to={`/search?group=${category.id}`}
               className="group flex min-h-20 flex-col justify-between rounded-card border border-line bg-surface p-4 transition hover:-translate-y-1 hover:border-blue"
             >
-              <span className="font-heading text-lg font-semibold">{name}</span>
+              <span className="font-heading text-lg font-semibold">{localName(category, language)}</span>
               <span aria-hidden="true" className="text-blue transition-transform group-hover:translate-x-1">
                 →
               </span>

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { buttonClass } from '../lib/buttonClass'
+import { useT } from '../lib/language'
 
 type SignInPromptProps = {
   open: boolean
@@ -12,7 +13,8 @@ type SignInPromptProps = {
 // A small window over the page that asks a Guest to log in or sign up.
 // It uses the browser's own <dialog> element: showModal() puts it on top,
 // dims the page behind it, keeps the keyboard inside it, and closes it on Esc.
-function SignInPrompt({ open, onClose, title = 'Log in to continue', message }: SignInPromptProps) {
+function SignInPrompt({ open, onClose, title, message }: SignInPromptProps) {
+  const { t } = useT()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   // React says whether it should be open; the <dialog> itself is opened and
@@ -48,15 +50,15 @@ function SignInPrompt({ open, onClose, title = 'Log in to continue', message }: 
     >
       <div className="flex flex-col gap-4 p-6">
         <h2 id="sign-in-prompt-title" className="text-xl">
-          {title}
+          {title ?? t('signInPrompt.title')}
         </h2>
         <p className="text-muted">{message}</p>
         <div className="flex flex-col gap-2">
           <Link to="/login" className={buttonClass('primary')}>
-            Log in
+            {t('common.logIn')}
           </Link>
           <Link to="/signup" className={buttonClass('secondary')}>
-            Create an account
+            {t('common.createAccount')}
           </Link>
           <button
             type="button"
@@ -64,7 +66,7 @@ function SignInPrompt({ open, onClose, title = 'Log in to continue', message }: 
             onClick={onClose}
             className="min-h-11 font-semibold text-muted hover:text-navy"
           >
-            Not now
+            {t('signInPrompt.notNow')}
           </button>
         </div>
       </div>

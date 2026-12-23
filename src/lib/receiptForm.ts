@@ -1,6 +1,7 @@
 // Ticket 17: the rules of the receipt page (src/pages/SubmitReceipt.tsx).
 // Only plain functions, so they are easy to test (receiptForm.test.ts).
 import type { ReadReceipt } from './receiptReader.ts'
+import { translate, type Language } from './translate.ts'
 import {
   parsePrice,
   parseSize,
@@ -127,7 +128,7 @@ export function linesToSend(lines: LineDraft[], storeId: string): LineDraft[] {
 
 // What is wrong with each line, by line key. Lines without a problem are left
 // out, so an empty result means everything can be sent.
-export function validateLines(lines: LineDraft[]): Record<number, LineErrors> {
+export function validateLines(lines: LineDraft[], language: Language = 'en'): Record<number, LineErrors> {
   const problems: Record<number, LineErrors> = {}
   const usedProducts = new Set<number>()
 
@@ -136,21 +137,21 @@ export function validateLines(lines: LineDraft[]): Record<number, LineErrors> {
     const note = (field: keyof LineErrors, problem: string | null) => {
       if (problem) errors[field] = problem
     }
-    note('price', validateSubmittedPrice(line.price))
+    note('price', validateSubmittedPrice(line.price, language))
 
     if (line.kind === 'new') {
       const product = line.newProduct
-      note('category', validateCategory(product.category))
-      note('brand', validateBrand(product.brand))
-      note('name', validateProductName(product.name))
-      note('size', validateSize(product.size))
-      note('unit', validateUnit(product.unit))
-      note('barcode', validateBarcode(product.barcode))
+      note('category', validateCategory(product.category, language))
+      note('brand', validateBrand(product.brand, language))
+      note('name', validateProductName(product.name, language))
+      note('size', validateSize(product.size, language))
+      note('unit', validateUnit(product.unit, language))
+      note('barcode', validateBarcode(product.barcode, language))
     } else if (!line.product) {
-      note('product', 'Choose a product, or choose “New product”.')
+      note('product', translate(language, 'receiptForm.chooseProduct'))
     } else if (usedProducts.has(line.product.id)) {
       // only one price per Store, Product and day can be approved
-      note('product', 'This product is already on another line. Send it only once.')
+      note('product', translate(language, 'receiptForm.duplicateProduct'))
     } else {
       usedProducts.add(line.product.id)
     }

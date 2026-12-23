@@ -11,6 +11,8 @@ import Button from '../components/Button'
 import TextField from '../components/TextField'
 import ZoomableImage from '../components/ZoomableImage'
 import { barcodesFromText } from '../lib/barcodeFromText'
+import type { MessageKey } from '../i18n/bs'
+import { useT } from '../lib/language'
 import { addToCurrentList } from '../lib/namedLists'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
 import { getProductByBarcode, productImage, type Product } from '../lib/products'
@@ -19,6 +21,7 @@ import { shrinkPhoto } from '../lib/receiptPhoto'
 import { pricesByStore, type StorePrice } from '../lib/scanPrices'
 import { useSession } from '../lib/useSession'
 import { validateBarcode } from '../lib/validation'
+import { showListName } from '../lib/listNames'
 
 // What the page shows after a scan
 type Outcome =
@@ -30,10 +33,10 @@ type Outcome =
 // What the page is busy with; null = nothing
 type Busy = OcrStep | 'looking'
 
-const BUSY_TEXT: Record<Busy, string> = {
-  loading: 'Getting the reader ready. The first time this can take a minute.',
-  reading: 'Reading the photo…',
-  looking: 'Looking for the product…',
+const BUSY_TEXT: Record<Busy, MessageKey> = {
+  loading: 'scan.preparing',
+  reading: 'scan.reading',
+  looking: 'scan.looking',
 }
 
 // 3.3 → "3.30 KM"
@@ -41,6 +44,7 @@ const formatKM = (km: number) => `${km.toFixed(2)} KM`
 
 function Scan() {
   const userId = useSession()?.user.id
+  const { language, t } = useT()
   const fileInput = useRef<HTMLInputElement>(null)
   const reading = useRef<AbortController | null>(null) // the photo being read, to stop it
   const [busy, setBusy] = useState<Busy | null>(null)
@@ -66,7 +70,7 @@ function Scan() {
       }
       setOutcome({ kind: 'missing', barcode: barcodes[0] })
     } catch {
-      setOutcome({ kind: 'failed', text: 'Couldn’t look for the product. Try again.' })
+      setOutcome({ kind: 'failed', text: t('scan.lookFailed') })
     } finally {
       setBusy(null)
     }
@@ -83,7 +87,15 @@ function Scan() {
     setAdded(null)
     setBusy('loading')
     try {
-      const photo = await shrinkPhoto(file)
+      let photo: Blob
+      try {
+        photo = await shrinkPhoto(file, language)
+      } catch (e) {
+        // the photo itself cannot be used: shrinkPhoto says why
+        setOutcome({ kind: 'failed', text: (e as Error).message })
+        setBusy(null)
+        return
+      }
       const rows = await readPhotoText(photo, setBusy, controller.signal)
       const barcodes = barcodesFromText(rows)
       if (barcodes.length === 0) {
@@ -94,12 +106,12 @@ function Scan() {
       await lookUp(barcodes)
     } catch (e) {
       if ((e as Error).name === 'AbortError') return // left the page, or chose another photo
-      setOutcome({ kind: 'failed', text: (e as Error).message || 'Couldn’t read the photo. Try again.' })
+      setOutcome({ kind: 'failed', text: t('scan.readFailed') })
       setBusy(null)
     }
   }
 
-  const problem = typed.trim() === '' ? 'Type the barcode.' : validateBarcode(typed)
+  const problem = typed.trim() === '' ? t('scan.typeBarcode') : validateBarcode(typed, language)
 
   async function handleTyped(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -116,9 +128,9 @@ function Scan() {
     setAdded(null)
     try {
       const { list } = await addToCurrentList(userId, product.id)
-      setAdded({ text: `Added ${product.name} to “${list.name}”.`, failed: false, listId: list.id })
+      setAdded({ text: t('search.added', { product: product.name, list: showListName(list.name, language) }), failed: false, listId: list.id })
     } catch {
-      setAdded({ text: 'Couldn’t add the product. Try again.', failed: true })
+      setAdded({ text: t('search.addFailed'), failed: true })
     } finally {
       setAdding(false)
     }
@@ -134,10 +146,9 @@ function Scan() {
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl">Scan a barcode</h1>
+        <h1 className="text-2xl sm:text-3xl">{t('scan.title')}</h1>
         <p className="mt-1 text-sm text-muted">
-          Take a photo of the barcode on the package, with the number under the stripes in the picture. Fening reads the
-          number and shows the prices in the stores.
+          {t('scan.intro')}
         </p>
       </div>
 
@@ -151,12 +162,12 @@ function Scan() {
         className="hidden"
       />
       <Button type="button" onClick={() => fileInput.current?.click()} disabled={busy !== null} className="self-start">
-        Take a photo of the barcode
+        {t('scan.takePhoto')}
       </Button>
 
       <form onSubmit={handleTyped} className="flex flex-col gap-3 border border-line bg-surface p-4">
         <TextField
-          label="Or type the number"
+          label={t('scan.orType')}
           value={typed}
           onChange={(e) => {
             setTyped(e.target.value)
@@ -164,7 +175,7 @@ function Scan() {
           }}
           inputMode="numeric"
           autoComplete="off"
-          placeholder="The number under the stripes"
+          placeholder={t('scan.placeholder')}
           disabled={busy !== null}
           errors={showProblem && problem ? [problem] : []}
         />
@@ -174,20 +185,19 @@ function Scan() {
           disabled={busy !== null || (showProblem && problem !== null)}
           className="self-start"
         >
-          See prices
+          {t('scan.seePrices')}
         </Button>
       </form>
 
       {busy && (
         <p role="status" className="border border-line bg-surface p-4">
-          {BUSY_TEXT[busy]}
+          {t(BUSY_TEXT[busy])}
         </p>
       )}
 
       {outcome?.kind === 'unreadable' && (
         <p role="alert" className="border border-danger bg-surface p-4 text-danger">
-          Couldn’t read a barcode in this photo. Take it again, closer and in good light, with the number under the
-          stripes in the picture. Or type the number above.
+          {t('scan.unreadable')}
         </p>
       )}
       {outcome?.kind === 'failed' && (
@@ -198,19 +208,20 @@ function Scan() {
 
       {outcome?.kind === 'missing' && (
         <section className="flex flex-col gap-2 border border-line bg-surface p-4">
-          <h2 className="text-lg">Product not found</h2>
+          <h2 className="text-lg">{t('scan.notFound')}</h2>
           <p>
-            No product in Fening has the barcode <span className="font-price font-semibold">{outcome.barcode}</span>{' '}
-            yet.
+            {t('scan.noProductBefore')}
+            <span className="font-price font-semibold">{outcome.barcode}</span>
+            {t('scan.noProductAfter')}
           </p>
           <p>
             <Link to={`/submit/new?barcode=${outcome.barcode}`} className="font-semibold text-blue hover:underline">
-              Submit this product
+              {t('scan.submitThis')}
             </Link>{' '}
-            with the price you saw, and an Admin will add it.
+            {t('scan.submitRest')}
           </p>
           <Button type="button" variant="secondary" onClick={scanAnother} className="self-start">
-            Scan another
+            {t('scan.another')}
           </Button>
         </section>
       )}
@@ -225,13 +236,13 @@ function Scan() {
                 {[outcome.product.brand, outcome.product.size_label].filter(Boolean).join(' · ')}
               </p>
               <p className="text-sm text-muted">
-                Barcode <span className="font-price">{outcome.barcode}</span>
+                {t('scan.barcode')} <span className="font-price">{outcome.barcode}</span>
               </p>
             </div>
           </div>
 
           {outcome.prices.length === 0 ? (
-            <p className="text-muted">No store has a price for this product yet.</p>
+            <p className="text-muted">{t('scan.noPrices')}</p>
           ) : (
             <ul className="divide-y divide-line border-y border-line">
               {outcome.prices.map((row, index) => (
@@ -239,13 +250,13 @@ function Scan() {
                   <span className="min-w-0">
                     <span className="font-semibold">{row.storeName}</span>
                     {index === 0 && outcome.prices.length > 1 && row.inStock !== false && (
-                      <span className="ml-2 text-xs font-semibold tracking-wide text-blue uppercase">Cheapest</span>
+                      <span className="ml-2 text-xs font-semibold tracking-wide text-blue uppercase">{t('compare.cheapest')}</span>
                     )}
                     <span className="block text-xs text-muted">
                       {[
-                        row.onSale ? 'On sale' : null,
-                        row.inStock === false ? 'Out of stock online' : null,
-                        row.outdated ? 'Price may be outdated' : null,
+                        row.onSale ? t('scan.onSale') : null,
+                        row.inStock === false ? t('compare.outOfStock') : null,
+                        row.outdated ? t('scan.outdated') : null,
                       ]
                         .filter(Boolean)
                         .join(' · ')}
@@ -261,16 +272,16 @@ function Scan() {
 
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" onClick={() => handleAdd(outcome.product)} disabled={adding}>
-              {adding ? 'Adding…' : 'Add to my list'}
+              {adding ? t('search.adding') : t('scan.addToMine')}
             </Button>
             <Link
               to={`/compare?product=${outcome.product.id}`}
               className="text-sm font-semibold text-blue hover:underline"
             >
-              Compare prices
+              {t('search.compare')}
             </Link>
             <Button type="button" variant="secondary" onClick={scanAnother}>
-              Scan another
+              {t('scan.another')}
             </Button>
           </div>
           {added && (
@@ -283,7 +294,7 @@ function Scan() {
                 <>
                   {' '}
                   <Link to={`/lists/${added.listId}`} className="underline">
-                    Open the list
+                    {t('scan.openList')}
                   </Link>
                 </>
               )}

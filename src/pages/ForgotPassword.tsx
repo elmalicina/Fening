@@ -4,6 +4,7 @@ import Button from '../components/Button'
 import TextField from '../components/TextField'
 import { supabase } from '../lib/supabase'
 import { validateEmail } from '../lib/validation'
+import { useT } from '../lib/language'
 
 // "Forgot your password?": the person types their email and gets a link that
 // opens /reset-password, where they choose a new password.
@@ -13,9 +14,10 @@ function ForgotPassword() {
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
+  const { language, t } = useT()
 
   // shown while typing, like on the sign-up page
-  const emailError = email || submitted ? validateEmail(email) : null
+  const emailError = email || submitted ? validateEmail(email, language) : null
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -38,24 +40,25 @@ function ForgotPassword() {
   if (sent)
     return (
       <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
-        <h1 className="text-2xl sm:text-3xl">Check your email</h1>
+        <h1 className="text-2xl sm:text-3xl">{t('forgot.checkTitle')}</h1>
         <p role="status" className="border border-line bg-surface p-3">
-          If an account exists for <strong className="break-all">{email.trim()}</strong>, we sent a link to choose a new
-          password. It can take a minute. Look in your spam folder too.
+          {t('forgot.sentBefore')}
+          <strong className="break-all">{email.trim()}</strong>
+          {t('forgot.sentAfter')}
         </p>
         <Link to="/login" className="font-semibold text-blue hover:underline">
-          Back to log in
+          {t('forgot.back')}
         </Link>
       </div>
     )
 
   return (
     <form noValidate onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-4">
-      <h1 className="text-2xl sm:text-3xl">Forgot your password?</h1>
-      <p className="text-muted">Type your email and we will send you a link to choose a new one.</p>
+      <h1 className="text-2xl sm:text-3xl">{t('login.forgot')}</h1>
+      <p className="text-muted">{t('forgot.intro')}</p>
 
       <TextField
-        label="Email"
+        label={t('field.email')}
         type="email"
         autoComplete="email"
         value={email}
@@ -64,17 +67,17 @@ function ForgotPassword() {
       />
 
       <Button type="submit" disabled={loading}>
-        {loading ? 'Sending…' : 'Send reset link'}
+        {loading ? t('forgot.sending') : t('forgot.send')}
       </Button>
 
       {failed && (
         <p role="alert" className="text-danger">
-          Couldn’t send the email. Wait a minute and try again.
+          {t('forgot.failed')}
         </p>
       )}
 
       <Link to="/login" className="font-semibold text-blue hover:underline">
-        Back to log in
+        {t('forgot.back')}
       </Link>
     </form>
   )
