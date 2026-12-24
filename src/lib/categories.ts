@@ -30,6 +30,7 @@ export type MainCategory = { id: string; name: string; nameEn: string; subcatego
 const SCRAPED = new Set([
   'mlijeko', 'jogurt', 'jaja', 'hljeb', 'brasno', 'secer', 'so', 'ulje',
   'riza', 'tjestenina', 'kafa', 'maslac', 'voda',
+  'keksi', 'grickalice', 'bombone', 'cokolada', 'kefir', 'kajmak', 'vrhnje', 'sir',
 ])
 
 const sub = (id: string, name: string, nameEn: string, legacyTypes: string[] = []): Subcategory => ({

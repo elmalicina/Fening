@@ -3,7 +3,7 @@
 // token, and reuse the exact request the page makes. No login, no protection bypass.
 // Each basket category is read page by page until the API says `last: true`.
 
-import { categoriesForStore } from '../basket.ts';
+import { asList, categoriesForStore } from '../basket.ts';
 import { MAX_PAGES_PER_CATEGORY, USER_AGENT } from '../config.ts';
 import { HttpError, sleep, withRetry } from '../lib/http.ts';
 import { collectPages } from '../lib/paging.ts';
@@ -50,20 +50,25 @@ export const amko: StoreScraper = {
       let failed = 0;
       for (const cat of categories) {
         try {
-          const items = await collectPages<AmkoOffer>(async (pageIndex) => {
-            // Amko counts pages from 0, like our helper. `page` picks the page.
-            const body = {
-              ...template, page: pageIndex, pageSize: PAGE_SIZE,
-              searchMap: { productMerchandiseGroupCode: cat.sources.amko!.group },
-            };
-            return withRetry(`amko ${cat.id} page ${pageIndex + 1}`, async () => {
-              const res = await page.request.post(req.url(), { data: body, headers, timeout: options.http.timeoutMs });
-              if (!res.ok()) throw new HttpError(res.status(), `HTTP ${res.status()}`);
-              // The answer says itself whether this was the last page (`last: true`).
-              const json = (await res.json()) as { content: AmkoOffer[]; last?: boolean };
-              return { items: json.content, isLast: json.last ?? true };
-            }, options.http);
-          }, { limit: options.limit, maxPages: MAX_PAGES_PER_CATEGORY, delayMs: options.http.delayMs });
+          // A category can have several merchandise groups (sweets: one per kind of chocolate, biscuit...).
+          const items: AmkoOffer[] = [];
+          for (const group of asList(cat.sources.amko!.group)) {
+            items.push(...(await collectPages<AmkoOffer>(async (pageIndex) => {
+              // Amko counts pages from 0, like our helper. `page` picks the page.
+              const body = {
+                ...template, page: pageIndex, pageSize: PAGE_SIZE,
+                searchMap: { productMerchandiseGroupCode: group },
+              };
+              return withRetry(`amko ${cat.id} ${group} page ${pageIndex + 1}`, async () => {
+                const res = await page.request.post(req.url(), { data: body, headers, timeout: options.http.timeoutMs });
+                if (!res.ok()) throw new HttpError(res.status(), `HTTP ${res.status()}`);
+                // The answer says itself whether this was the last page (`last: true`).
+                const json = (await res.json()) as { content: AmkoOffer[]; last?: boolean };
+                return { items: json.content, isLast: json.last ?? true };
+              }, options.http);
+            }, { limit: options.limit, maxPages: MAX_PAGES_PER_CATEGORY, delayMs: options.http.delayMs })));
+            await sleep(options.http.delayMs);
+          }
           console.log(`  amko ${cat.id}: ${items.length}`);
           for (const o of items) out.push(toRaw(o, cat.id, options.now));
         } catch (e) {

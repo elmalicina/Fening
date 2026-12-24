@@ -1,6 +1,6 @@
 # Fening grocery price scraper
 
-Collects prices for ~13 staples (milk, yogurt, eggs, bread, flour, sugar, salt, oil, rice, pasta, coffee, butter, water) from three Bosnian supermarkets. It then works out which listings are the **same product** in different stores, so prices can be compared.
+Collects prices for 21 groups of groceries (milk, yogurt, kefir, cheese, cream, kajmak, eggs, bread, flour, sugar, salt, oil, rice, pasta, coffee, butter, water, chocolate, candy, biscuits, salty snacks) from three Bosnian supermarkets. It then works out which listings are the **same product** in different stores, so prices can be compared.
 
 It is a separate Node.js tool. The React app does not import it, and it does not touch Supabase yet.
 
