@@ -10,7 +10,7 @@ Approved technical and team decisions, with the reason.
 - [Supabase client, publishable key only](supabase-client-publishable-key.md): client and connection check
 - [Matt Pocock skills configuration](agent-skills-configuration.md): issue tracker, labels, domain docs
 - [Scraper integration and product matching](scraper-product-matching.md): separate Node tool, barcode + name matching
-- [Stack additions](stack-additions.md): Playwright, React Router, PaddleOCR (ppu-paddle-ocr)
+- [Stack additions](stack-additions.md): Playwright, React Router, PaddleOCR (ppu-paddle-ocr), barcode-detector
 - [Scraper source policy](scraper-source-policy.md): check terms and robots.txt before enabling a scraper
 - [Scraper reads every page](scraper-full-pagination.md): whole categories instead of 25 products, 50 per Tropic request
 - [Ingest then match](ingest-then-match.md): listings stored first in Supabase, matching never deletes them
@@ -28,7 +28,7 @@ Approved technical and team decisions, with the reason.
 - [Admin price entry](admin-price-entry.md): Admins set a price directly, one hand-made Listing per Store and Product, scraped prices win
 - [Receipt aliases](receipt-aliases.md): an approved receipt line teaches its Store's name for the Product, suggested first next time
 - [Search order and chocolate grouping](search-order-and-grouping.md): Products sold in more Stores first, a name search is a flat grid, scraped and submitted chocolate in one group
-- [Sign-up with a username, forgot password and the Profile tab](accounts-and-profile.md): username in Supabase metadata, Google button, password reset, change username and Log out
-- [Barcodes and the Scan page](barcode-and-scan.md): Admins type a Product's barcode, Users scan a package (photo read by the receipt OCR) and see the prices
+- [Sign-up with a username, forgot password and the Profile tab](accounts-and-profile.md): username in Supabase metadata, password reset (tested), change username and Log out; no Google sign-in
+- [Barcodes and the Scan page](barcode-and-scan.md): Admins type a Product's barcode, Users take or choose a picture (read by barcode-detector) or type the number and see the prices
 - [Bosnian by default](bosnian-language.md): BS | EN switch, own dictionary in `src/i18n/`, no library
 - [Konzum removed](remove-konzum.md): three Stores (Bingo, Amko, Tropic); Konzum and its test data deleted

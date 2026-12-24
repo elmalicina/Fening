@@ -108,7 +108,7 @@ Skills must not override these approval requirements.
 - ESLint
 - Supabase
 - Git and GitHub
-- Playwright (scraper only), React Router, PaddleOCR via `ppu-paddle-ocr` (approved additions, see `bundle/decisions/stack-additions.md`)
+- Playwright (scraper only), React Router, PaddleOCR via `ppu-paddle-ocr`, `barcode-detector` for reading barcodes (approved additions, see `bundle/decisions/stack-additions.md`)
 
 Python is not part of the app: it is used only to validate the wiki and in throwaway tests in `spikes/`. OCR runs in JavaScript in the browser (see `bundle/decisions/ocr-engine.md`).
 

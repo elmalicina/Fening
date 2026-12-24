@@ -1,7 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/Button'
-import GoogleButton from '../components/GoogleButton'
 import PasswordField from '../components/PasswordField'
 import Mascot from '../components/Mascot'
 import TextField from '../components/TextField'
@@ -76,9 +75,6 @@ function SignUp() {
     >
       <Mascot pose="wave" className="mx-auto h-32" />
       <h1 className="text-2xl sm:text-3xl">{t('common.createAccount')}</h1>
-
-      <GoogleButton />
-      <p className="text-center text-sm text-muted">{t('signup.orEmail')}</p>
 
       {/* TextField shows the errors under the input; [] = no errors */}
       <TextField
