@@ -1,9 +1,12 @@
--- Correct five match decisions that were saved as "same" by mistake in the
--- Admin area (2026-12-18 and 2026-12-21). They put different products, such as
--- white and brown rice, into one Product, so Compare could show the wrong price.
+-- Correct five wrong product matches. They put different products, such as
+-- white and semi-cooked rice, into one Product, so Compare could show the
+-- wrong price. Checked on 2026-12-24 against the pictures in the web shops
+-- (mini penne has no picture, so that pair is by name).
 --
--- The app cannot change a saved decision, so it is done here. The pairs become
--- "not_same" instead of being deleted: then the matcher never offers them again.
+-- Two pairs have a wrong "same" decision. The other three have no decision:
+-- the matcher links them because their names are equal, although the Amko
+-- package shows another product. All five become "not_same", which also stops
+-- the matcher from linking or offering them again.
 -- No Listing, Price or Product is deleted.
 --
 -- Listings are found by Store and the Store's own product number.
@@ -11,20 +14,19 @@
 
 with wrong_pairs (tropic_id, amko_id, reason) as (
   values
-    ('200699', '115787', 'Tak rice 800 g: brown is not white'),
-    ('200001', '115803', 'Facile rice 1 kg: parboiled is not plain long grain'),
-    ('199915', '119152', 'Barilla 500 g: mini pipe rigate is not pipe rigate'),
-    ('251463', '119144', 'Barilla 500 g: mini penne is not mini pipe'),
-    ('193461', '108563', 'Dukat yogurt 3.2% 180 g: set (cvrsti) is not plain')
+    ('195152', '115787', 'Tak rice 800 g: Tropic is white (yellow bag), Amko is semi-cooked (blue bag)'),
+    ('199915', '119144', 'Barilla 500 g: Tropic picture is pipe rigate no. 91, Amko is mini pipe rigate'),
+    ('251463', '119144', 'Barilla 500 g: mini penne is not mini pipe (by name)'),
+    ('170416', '115803', 'Facile rice 1 kg: Tropic is medium grain, Amko is parboiled long grain'),
+    ('183508', '108563', 'Dukat yogurt 180 g: Tropic is liquid, Amko is set (cvrsti)')
 )
-update public.match_decisions d
-set decision = 'not_same',
-    decided_by = null, -- not the Admin's own decision any more
-    decided_at = now(),
-    note = 'Corrected on 2026-12-24. ' || w.reason
+insert into public.match_decisions (listing_a, listing_b, decision, note)
+select least(t.id, a.id), greatest(t.id, a.id), 'not_same', 'Corrected on 2026-12-24. ' || w.reason
 from wrong_pairs w
 join public.listings t on t.store_id = 'tropic' and t.external_id = w.tropic_id
 join public.listings a on a.store_id = 'amko' and a.external_id = w.amko_id
-where d.listing_a = least(t.id, a.id)
-  and d.listing_b = greatest(t.id, a.id)
-  and d.decision = 'same';
+on conflict (listing_a, listing_b) do update
+set decision = excluded.decision,
+    decided_by = null, -- not the Admin's own decision any more
+    decided_at = now(),
+    note = excluded.note;
