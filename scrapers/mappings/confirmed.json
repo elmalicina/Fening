@@ -3,7 +3,7 @@
     { "listing": "amko:115779", "sameAs": "tropic:199774", "note": "Riža Seti 1 kg; checked by name, 2026-12-11" },
     { "listing": "amko:132898", "sameAs": "tropic:198181", "note": "Mivela mineralna 0,5 l; checked by name, 2026-12-11" },
     { "listing": "amko:136290", "sameAs": "tropic:210116", "note": "Jogurt Farma 1.6% 1 kg (Milkos); checked by name, 2026-12-11" },
-    { "listing": "amko:115787", "sameAs": "tropic:195152", "note": "Tak riža bijela dugo zrno 800 g; checked by name, 2026-12-11" },
+    { "listing": "amko:115787", "sameAs": "tropic:200699", "note": "Tak riža dugo zrno sortex 800 g (blue bag); checked by picture, 2026-12-24" },
     { "listing": "amko:119152", "sameAs": "tropic:178518", "note": "Barilla pipe rigate 500 g; checked by name, 2026-12-11" },
     { "listing": "amko:119370", "sameAs": "tropic:222819", "note": "Pasta Zara penne rigate 500 g; checked by name, 2026-12-11" },
     { "listing": "amko:119371", "sameAs": "tropic:171689", "note": "Pasta Zara chifferi rigati 500 g; checked by name, 2026-12-11" },
@@ -24,5 +24,11 @@
     { "listing": "amko:119372", "sameAs": "tropic:175741", "note": "Pasta Zara spirali 500 g; checked by name, 2026-12-11" },
     { "listing": "amko:138222", "sameAs": "tropic:195717", "note": "Filiz vermicelli 400 g; checked by name, 2026-12-11" }
   ],
-  "notSame": []
+  "notSame": [
+    { "a": "tropic:195152", "b": "amko:115787", "note": "Tak riža: white is not semi-cooked; checked by picture, 2026-12-24" },
+    { "a": "tropic:199915", "b": "amko:119144", "note": "Barilla: pipe rigate no. 91 is not mini pipe rigate; checked by picture, 2026-12-24" },
+    { "a": "tropic:251463", "b": "amko:119144", "note": "Barilla: mini penne is not mini pipe; checked by name, 2026-12-24" },
+    { "a": "tropic:170416", "b": "amko:115803", "note": "Facile riža: medium grain is not parboiled long grain; checked by picture, 2026-12-24" },
+    { "a": "tropic:183508", "b": "amko:108563", "note": "Dukat jogurt: liquid is not čvrsti; checked by picture, 2026-12-24" }
+  ]
 }
