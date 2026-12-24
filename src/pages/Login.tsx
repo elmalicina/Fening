@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import Button from '../components/Button'
 import GoogleButton from '../components/GoogleButton'
 import PasswordField from '../components/PasswordField'
+import Mascot from '../components/Mascot'
 import TextField from '../components/TextField'
 import { loginErrorMessage } from '../lib/authMessages'
 import { supabase } from '../lib/supabase'
@@ -40,6 +41,7 @@ function Login() {
   return (
     // max-w-sm keeps the form narrow and centred, also on a wide screen
     <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-4">
+      <Mascot pose="wave" className="mx-auto h-32" />
       <h1 className="text-2xl sm:text-3xl">{t('common.logIn')}</h1>
 
       <GoogleButton />

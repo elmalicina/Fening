@@ -48,7 +48,7 @@ function ResetPassword() {
     return (
       <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
         <h1 className="text-2xl sm:text-3xl">{t('reset.doneTitle')}</h1>
-        <p role="status" className="border border-line bg-surface p-3">
+        <p role="status" className="border border-line bg-surface p-5">
           {t('reset.doneText')}
         </p>
         <Link to="/" className="font-semibold text-blue hover:underline">

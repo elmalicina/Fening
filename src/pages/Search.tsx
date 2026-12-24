@@ -13,6 +13,7 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
+import Mascot from '../components/Mascot'
 import NavIcon from '../components/NavIcon'
 import TextField from '../components/TextField'
 import ProductImage from '../components/ProductImage.tsx'
@@ -58,7 +59,7 @@ function quantitiesOf(items: { productId: number; quantity: number }[]): Map<num
 
 // The look of a category chip; aria-pressed marks the chosen one
 const chipClass =
-  'min-h-10 border border-line bg-surface px-3 text-sm font-semibold transition-colors hover:border-navy aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-surface'
+  'min-h-10 rounded-full border border-line bg-surface px-4 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-navy active:scale-95 aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-surface'
 
 function Search() {
   const [params, setParams] = useSearchParams()
@@ -330,7 +331,7 @@ function Search() {
           one temporary list.) A navy bar, like the "How it works" panel on
           the home page, so it stands out from the white search parts. */}
       {myLists && myLists.currentId !== null && (
-        <div className="flex items-center gap-3 bg-navy py-2 pr-3 pl-4 text-white dark:border dark:border-line dark:bg-blue-wash">
+        <div className="flex items-center gap-3 bg-navy p-4 text-white dark:border dark:border-line dark:bg-blue-wash">
           <span className="shrink-0 text-blue-light">
             <NavIcon name="list" />
           </span>
@@ -375,7 +376,7 @@ function Search() {
       )}
 
       {myLists && newListOpen && (
-        <form onSubmit={handleCreateList} className="flex flex-col gap-3 border border-line bg-surface p-4">
+        <form onSubmit={handleCreateList} className="flex flex-col gap-3 border border-line bg-surface p-5">
           <TextField
             label={t('search.newListName')}
             value={newListName}
@@ -412,9 +413,9 @@ function Search() {
           defaultValue={q}
           aria-label={t('search.label')}
           placeholder={t('search.placeholder')}
-          className="min-h-12 min-w-0 flex-1 rounded-card border-2 border-navy bg-surface px-4 placeholder:text-muted"
+          className="min-h-12 min-w-0 flex-1 rounded-full border-2 border-navy bg-surface px-4 placeholder:text-muted"
         />
-        <Button type="submit" className="rounded-card">
+        <Button type="submit">
           {t('search.submit')}
         </Button>
       </form>
@@ -475,9 +476,10 @@ function Search() {
       )}
 
       {!requestKey ? (
-        <p className="text-muted">
-          {main ? t('search.pickSub') : t('search.start')}
-        </p>
+        <div className="flex items-center gap-4">
+          <Mascot pose="detective" className="h-32" />
+          <p className="text-muted">{main ? t('search.pickSub') : t('search.start')}</p>
+        </div>
       ) : !current ? (
         <p role="status" className="text-muted">
           {t('common.loading')}
@@ -487,9 +489,12 @@ function Search() {
           {t('search.loadFailed')}
         </p>
       ) : current.products.length === 0 ? (
-        <p role="status" className="text-muted">
-          {t('search.none')}
-        </p>
+        <div className="flex items-center gap-4">
+          <Mascot pose="thinking" className="h-32" />
+          <p role="status" className="text-muted">
+            {t('search.none')}
+          </p>
+        </div>
       ) : q ? (
         // A name search shows the products at once, without the group rows
         <ul className="grid animate-fade grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -506,7 +511,7 @@ function Search() {
               key={`${requestKey}:${group.key}`}
               className="group animate-rise border border-line bg-surface open:border-navy"
             >
-              <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-4 py-3">
+              <summary className="flex min-h-14 cursor-pointer items-center justify-between gap-3 p-5">
                 <span>
                   <span className="block font-heading font-semibold">{group.title}</span>
                   <span className="block text-sm text-muted">
@@ -520,7 +525,7 @@ function Search() {
               </summary>
               {/* small photo cards: 2 per row on phones, up to 5 on desktop, so about
                   three rows fit on one screen */}
-              <ul className="grid animate-fade grid-cols-2 gap-3 border-t border-line p-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              <ul className="grid animate-fade grid-cols-2 gap-3 border-t border-line p-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {group.products.map((product) => renderProduct(product, group.title))}
               </ul>
             </details>

@@ -48,7 +48,7 @@ function ProductBarcodes() {
           name="search"
           aria-label={t('barcodes.searchLabel')}
           placeholder={t('barcodes.placeholder')}
-          className="min-h-12 min-w-0 flex-1 border border-line-strong bg-surface px-3 placeholder:text-muted"
+          className="min-h-12 min-w-0 flex-1 border border-line-strong bg-surface px-4 placeholder:text-muted"
         />
         <Button type="submit" variant="secondary" disabled={searching}>
           {searching ? t('barcodes.searching') : t('search.submit')}
@@ -61,7 +61,7 @@ function ProductBarcodes() {
         </p>
       )}
       {found && !found.failed && found.products.length === 0 && (
-        <p role="status" className="border border-line bg-surface p-6">
+        <p role="status" className="border border-line bg-surface p-5">
           {t('barcodes.noMatch', { text: found.text })}
         </p>
       )}
@@ -121,7 +121,7 @@ function BarcodeCard({ product }: { product: Product }) {
   }
 
   return (
-    <article className="flex flex-col gap-3 border border-line bg-surface p-4">
+    <article className="flex flex-col gap-3 border border-line bg-surface p-5">
       <div className="flex items-start gap-3">
         <ZoomableImage url={productImage(product)} name={product.name} />
         <div className="min-w-0">

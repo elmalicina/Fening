@@ -78,13 +78,13 @@ function MatchReview() {
   return (
     <div className="flex flex-col gap-4">
       {message && (
-        <p role="status" className="border border-line bg-surface p-4">
+        <p role="status" className="border border-line bg-surface p-5">
           {message}
         </p>
       )}
 
       {loaded.pairs.length === 0 ? (
-        <p role="status" className="border border-line bg-surface p-6">
+        <p role="status" className="border border-line bg-surface p-5">
           {t('matches.none')}
         </p>
       ) : (
@@ -123,7 +123,7 @@ function PairCard({
 }) {
   const { t } = useT()
   return (
-    <article className="flex flex-col gap-4 border border-line bg-surface p-4">
+    <article className="flex flex-col gap-4 border border-line bg-surface p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="text-sm text-muted">{pair.reason}</p>
         {/* the score is 0 to 1; shown as a percentage, e.g. 0.86 → 86% */}

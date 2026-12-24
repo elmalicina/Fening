@@ -7,6 +7,7 @@ import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import { CategoryField, UnitField } from '../components/SelectField'
+import Mascot from '../components/Mascot'
 import TextField from '../components/TextField'
 import type { Store } from '../lib/compare'
 import { loadStores, localDate } from '../lib/prices'
@@ -138,11 +139,14 @@ function SubmitNewProduct() {
       </div>
 
       {sent && (
-        <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-4">
-          <p className="font-semibold">{t('newProduct.sent')}</p>
-          <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
-            {t('submit.seeMine')}
-          </Link>
+        <div>
+          <Mascot pose="success" className="ml-6 h-28" />
+          <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-5">
+            <p className="font-semibold">{t('newProduct.sent')}</p>
+            <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
+              {t('submit.seeMine')}
+            </Link>
+          </div>
         </div>
       )}
 
@@ -161,7 +165,7 @@ function SubmitNewProduct() {
             {stores.map((store) => (
               <label
                 key={store.id}
-                className={`flex min-h-12 cursor-pointer items-center gap-3 border bg-surface px-3 ${
+                className={`flex min-h-12 cursor-pointer items-center gap-3 border bg-surface px-4 ${
                   storeId === store.id ? 'border-navy' : 'border-line'
                 }`}
               >

@@ -164,7 +164,7 @@ function NamedList() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleRename} className="flex flex-col gap-3 border border-line bg-surface p-4">
+            <form onSubmit={handleRename} className="flex flex-col gap-3 border border-line bg-surface p-5">
               <TextField
                 label={t('saveList.name')}
                 value={newName}
@@ -190,7 +190,7 @@ function NamedList() {
           )}
 
           {items.length === 0 ? (
-            <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
+            <div className="flex flex-col items-start gap-4 border border-line bg-surface p-5">
               <p role="status">{t('list.empty')}</p>
               <Link to="/search" className={buttonClass('primary')}>
                 {t('list.searchProducts')}
@@ -204,7 +204,7 @@ function NamedList() {
                   <li
                     key={item.productId}
                     // animate-rise: a new row slides in
-                    className="flex animate-rise flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex animate-rise flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
                       <p className="font-medium">{item.name}</p>

@@ -62,15 +62,15 @@ function BrandSpellings() {
         onChange={(e) => setFilter(e.target.value)}
         aria-label={t('brands.filterBrands')}
         placeholder={t('brands.filterBrandsPlaceholder')}
-        className="min-h-12 border border-line-strong bg-surface px-3 placeholder:text-muted"
+        className="min-h-12 border border-line-strong bg-surface px-4 placeholder:text-muted"
       />
       {message && (
-        <p role="status" className="border border-line bg-surface p-4">
+        <p role="status" className="border border-line bg-surface p-5">
           {message}
         </p>
       )}
       {shown.length === 0 ? (
-        <p role="status" className="border border-line bg-surface p-6">
+        <p role="status" className="border border-line bg-surface p-5">
           {t('brands.noBrandMatch')}
         </p>
       ) : (
@@ -124,7 +124,7 @@ function BrandCard({
   }
 
   return (
-    <article className="flex flex-col gap-3 border border-line bg-surface p-4">
+    <article className="flex flex-col gap-3 border border-line bg-surface p-5">
       <p className="font-heading font-semibold break-words">{brand.name}</p>
       <ul className="flex flex-wrap gap-2" aria-label={t('brands.spellingsOf', { brand: brand.name })}>
         {brand.aliases.map((alias) => (

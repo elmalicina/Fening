@@ -7,6 +7,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/Button'
+import Mascot from '../components/Mascot'
 import SignInPrompt from '../components/SignInPrompt'
 import type { MessageKey } from '../i18n/bs'
 import { buttonClass } from '../lib/buttonClass'
@@ -63,7 +64,7 @@ function GuestList() {
       {items.length > 0 && (
         <div
           role="note"
-          className="flex flex-col gap-3 border border-blue bg-blue-wash p-4 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-3 border border-blue bg-blue-wash p-5 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm">
             <span className="font-semibold">{t('guestList.willDelete')}</span> {t('guestList.toSave')}
@@ -80,11 +81,14 @@ function GuestList() {
       )}
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
-          <p role="status">{t('guestList.empty')}</p>
-          <Link to="/search" className={buttonClass('primary')}>
-            {t('list.searchProducts')}
-          </Link>
+        <div>
+          <Mascot pose="list" className="ml-6 h-28" />
+          <div className="flex flex-col items-start gap-4 border border-line bg-surface p-5">
+            <p role="status">{t('guestList.empty')}</p>
+            <Link to="/search" className={buttonClass('primary')}>
+              {t('list.searchProducts')}
+            </Link>
+          </div>
         </div>
       ) : (
         <>
@@ -94,7 +98,7 @@ function GuestList() {
               <li
                 key={item.productId}
                 // animate-rise: a new row slides in
-                className="flex animate-rise flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex animate-rise flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="font-medium">{item.name}</p>

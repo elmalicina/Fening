@@ -26,7 +26,7 @@ function ZoomableImage({ url, name, size = 'sm' }: { url: string | null; name: s
         ref={dialogRef}
         aria-label={t('zoom.picture', { name })}
         onClick={() => dialogRef.current?.close()} // a click anywhere closes it
-        className="m-auto w-[calc(100%-2rem)] max-w-2xl border-2 border-navy bg-surface p-4 text-navy backdrop:bg-navy/50 dark:backdrop:bg-black/60"
+        className="m-auto w-[calc(100%-2rem)] max-w-2xl border-2 border-navy bg-surface p-5 text-navy backdrop:bg-navy/50 dark:backdrop:bg-black/60"
       >
         <img
           src={url}

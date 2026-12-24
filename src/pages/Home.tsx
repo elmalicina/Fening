@@ -5,6 +5,7 @@
 import { displayName } from '../lib/displayName'
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import Mascot from '../components/Mascot'
 import NavIcon, { type NavIconName } from '../components/NavIcon'
 import type { MessageKey } from '../i18n/bs'
 import { buttonClass } from '../lib/buttonClass'
@@ -34,12 +35,15 @@ const STEPS: { icon: NavIconName; title: MessageKey; text: MessageKey }[] = [
   { icon: 'store', title: 'home.step3.title', text: 'home.step3.text' },
 ]
 
+// The accent colours, used in turn for icons and arrows (see index.css)
+const ACCENTS = ['text-blue', 'text-coral', 'text-best']
+
 function GuestHome() {
   const { t } = useT()
   return (
     <div className="flex flex-col gap-14 lg:gap-20">
       {/* HERO: a pale panel with the big "FENING" word in the background */}
-      <section className="relative overflow-hidden rounded-card border border-line bg-blue-wash">
+      <section className="relative overflow-hidden rounded-card border border-line bg-hero backdrop-blur-sm">
         {/* decoration only, so screen readers skip it */}
         <p
           aria-hidden="true"
@@ -48,7 +52,8 @@ function GuestHome() {
           FENING
         </p>
 
-        <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 px-5 py-14 text-center sm:px-10 lg:py-24">
+        <div className="relative mx-auto flex max-w-3xl flex-col items-center gap-6 p-6 text-center sm:p-10">
+          <Mascot pose="wave" float className="h-36 sm:h-44" />
           <p className="animate-rise rounded-full border border-line-strong bg-surface px-4 py-1 text-xs font-bold tracking-wider text-muted uppercase">
             Tropic · Amko · Bingo
           </p>
@@ -72,17 +77,21 @@ function GuestHome() {
 
       {/* HOW IT WORKS: three cards with icons */}
       <section aria-labelledby="how-it-works">
-        <h2 id="how-it-works" className="text-2xl sm:text-3xl">
-          {t('home.howItWorks')}
-        </h2>
-        <ul className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="flex items-end justify-between gap-4">
+          <h2 id="how-it-works" className="pb-6 text-2xl sm:text-3xl">
+            {t('home.howItWorks')}
+          </h2>
+          {/* stands on the top edge of the cards */}
+          <Mascot pose="idea" className="mr-4 h-24 sm:h-32" />
+        </div>
+        <ul className="grid gap-4 md:grid-cols-3">
           {STEPS.map((step, index) => (
             <li
               key={step.title}
-              className="flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-6"
+              className="group flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-5 transition duration-200 hover:-translate-y-1 hover:border-blue"
               style={{ animationDelay: `${index * 100}ms` }}
             >
-              <span className="flex size-12 items-center justify-center rounded-card bg-blue-wash text-blue">
+              <span className={`flex size-12 items-center justify-center rounded-card bg-blue-wash transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6 ${ACCENTS[index % ACCENTS.length]}`}>
                 <NavIcon name={step.icon} size="lg" />
               </span>
               <h3 className="text-xl">{t(step.title)}</h3>
@@ -95,18 +104,22 @@ function GuestHome() {
       <CategoryTiles />
 
       {/* BANNER: create an account to keep lists */}
-      <section className="flex flex-col gap-5 rounded-card bg-blue px-6 py-10 text-on-blue sm:px-10 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <h2 className="text-2xl sm:text-3xl">{t('home.keepListsTitle')}</h2>
-          <p className="mt-2 text-lg opacity-85">{t('home.keepListsText')}</p>
-        </div>
-        <Link
-          to="/signup"
-          className="inline-flex min-h-11 shrink-0 items-center justify-center self-start bg-surface px-5 font-bold text-navy transition hover:bg-page active:scale-[0.97] lg:self-auto"
-        >
-          {t('home.createFreeAccount')}
-        </Link>
-      </section>
+      <div>
+        {/* looks over the top edge of the banner */}
+        <Mascot pose="peek" className="-mb-1 ml-8 h-20 sm:h-24" />
+        <section className="flex flex-col gap-5 rounded-card bg-banner p-6 text-on-banner sm:p-10 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <h2 className="text-2xl sm:text-3xl">{t('home.keepListsTitle')}</h2>
+            <p className="mt-2 text-lg">{t('home.keepListsText')}</p>
+          </div>
+          <Link
+            to="/signup"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center self-start rounded-full bg-on-banner px-5 font-bold text-banner transition hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.97] lg:self-auto"
+          >
+            {t('home.createFreeAccount')}
+          </Link>
+        </section>
+      </div>
     </div>
   )
 }
@@ -141,9 +154,12 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
   return (
     <div className="flex flex-col gap-10 lg:gap-14">
       <section className="flex animate-rise flex-col gap-5">
-        <div>
-          <h1 className="text-3xl sm:text-4xl">{t('home.welcome')}</h1>
-          <p className="mt-1 text-muted">{t('home.whatToday')}</p>
+        <div className="flex items-center gap-4">
+          <Mascot pose="wave" float className="h-24 sm:h-32" />
+          <div>
+            <h1 className="text-3xl sm:text-4xl">{t('home.welcome')}</h1>
+            <p className="mt-1 text-muted">{t('home.whatToday')}</p>
+          </div>
         </div>
         <SearchBar className="w-full max-w-2xl" />
       </section>
@@ -152,7 +168,7 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
         {/* LATEST SEARCH */}
         <section
           aria-labelledby="latest-search"
-          className="flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-6 [animation-delay:80ms]"
+          className="flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-5 [animation-delay:80ms]"
         >
           <h2 id="latest-search" className="flex items-center gap-2 text-sm font-bold tracking-wider text-muted uppercase">
             <NavIcon name="clock" /> {t('home.latestSearch')}
@@ -174,7 +190,7 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
         {/* LAST USED LIST */}
         <section
           aria-labelledby="last-list"
-          className="flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-6 [animation-delay:160ms]"
+          className="flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-5 [animation-delay:160ms]"
         >
           <h2 id="last-list" className="flex items-center gap-2 text-sm font-bold tracking-wider text-muted uppercase">
             <NavIcon name="list" /> {t('home.lastList')}
@@ -250,8 +266,8 @@ function SearchBar({ className = '' }: { className?: string }) {
     <form
       onSubmit={handleSearch}
       role="search"
-      // overflow-hidden keeps the blue button inside the rounded corners
-      className={`flex overflow-hidden rounded-card border-2 border-navy bg-surface ${className}`}
+      // a pill shape; p-1 leaves a small gap around the button, which is a pill too
+      className={`flex rounded-full border-2 border-navy bg-surface p-1 ${className}`}
     >
       <span aria-hidden="true" className="flex items-center pl-4 text-blue">
         <NavIcon name="search" />
@@ -261,9 +277,9 @@ function SearchBar({ className = '' }: { className?: string }) {
         name="q"
         aria-label={t('home.searchLabel')}
         placeholder={t('home.searchPlaceholder')}
-        className="min-h-14 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-muted"
+        className="min-h-12 min-w-0 flex-1 bg-transparent px-3 text-lg outline-none placeholder:text-muted"
       />
-      <button type="submit" className={`${buttonClass('primary')} min-h-14`}>
+      <button type="submit" className={`${buttonClass('primary')} min-h-12`}>
         {t('home.searchButton')}
       </button>
     </form>
@@ -293,10 +309,10 @@ function CategoryTiles() {
           >
             <Link
               to={`/search?group=${category.id}`}
-              className="group flex min-h-20 flex-col justify-between rounded-card border border-line bg-surface p-4 transition hover:-translate-y-1 hover:border-blue"
+              className="group flex h-full min-h-20 flex-col justify-between rounded-card border border-line bg-surface p-5 transition hover:-translate-y-1 hover:border-blue"
             >
               <span className="font-heading text-lg font-semibold">{localName(category, language)}</span>
-              <span aria-hidden="true" className="text-blue transition-transform group-hover:translate-x-1">
+              <span aria-hidden="true" className={`transition-transform group-hover:translate-x-1 ${ACCENTS[index % ACCENTS.length]}`}>
                 →
               </span>
             </Link>

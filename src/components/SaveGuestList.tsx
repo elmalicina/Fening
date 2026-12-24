@@ -94,7 +94,7 @@ function SaveDialog({ userId }: { userId: string }) {
       aria-labelledby="save-guest-list-title"
       className="m-auto w-[calc(100%-2rem)] max-w-sm animate-rise border-2 border-navy bg-surface p-0 text-navy backdrop:bg-navy/50 dark:backdrop:bg-black/60"
     >
-      <form onSubmit={handleSave} noValidate className="flex flex-col gap-4 p-6">
+      <form onSubmit={handleSave} noValidate className="flex flex-col gap-4 p-5">
         <h2 id="save-guest-list-title" className="text-xl">
           {t('saveList.title')}
         </h2>
@@ -134,7 +134,7 @@ export function SaveGuestListReminder() {
   if (!session || items.length === 0) return null
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-blue-wash p-4">
+    <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-blue-wash p-5">
       <p>{t('saveList.notSaved', { products: tCount('home.productCount', items.length) })}</p>
       <Button type="button" variant="secondary" onClick={showOfferAgain}>
         {t('saveList.saveIt')}

@@ -46,11 +46,12 @@ function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-line bg-surface">
+      <header className="sticky top-0 z-10 border-b border-line bg-bar backdrop-blur-md">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 lg:h-[72px] lg:px-8">
           <Link to="/" aria-label={t('nav.logoLink')}>
-            {/* the logo letters are navy, so in dark mode they are shown white */}
-            <img src="/logo-wordmark.png" alt="Fening" className="h-7 w-auto lg:h-8 dark:brightness-0 dark:invert" />
+            {/* two files: in dark mode the letters are light */}
+            <img src="/logo-wordmark.png" alt="Fening" className="h-8 w-auto lg:h-10 dark:hidden" />
+            <img src="/logo-wordmark-dark.png" alt="Fening" className="hidden h-8 w-auto lg:h-10 dark:block" />
           </Link>
 
           <div className="flex h-full items-center gap-2 lg:gap-6">
@@ -100,7 +101,7 @@ function AppLayout({ children }: { children: ReactNode }) {
 
       <nav
         aria-label={t('nav.main')}
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bar backdrop-blur-md pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="mx-auto flex max-w-md justify-around">
           {items.map((item) => (

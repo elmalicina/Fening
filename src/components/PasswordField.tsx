@@ -28,7 +28,7 @@ function PasswordField({ label, errors = [], className = '', ...props }: Passwor
           aria-invalid={hasErrors}
           aria-describedby={hasErrors ? errorId : undefined}
           // pr-20: the typed text stops before the button
-          className={`min-h-12 w-full border border-line-strong bg-surface pr-20 pl-3 text-navy transition-colors placeholder:text-muted focus:border-navy aria-invalid:border-danger ${className}`}
+          className={`min-h-12 w-full border border-line-strong bg-surface pr-20 pl-4 text-navy transition-colors placeholder:text-muted focus:border-navy aria-invalid:border-danger ${className}`}
           {...props}
         />
         <button

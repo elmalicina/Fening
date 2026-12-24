@@ -13,30 +13,42 @@
   Every name in @theme becomes a Tailwind class: --color-navy gives
   bg-navy, text-navy, border-navy; --font-heading gives font-heading.
   Change a colour here and it changes everywhere in the app.
-  The two brand colours come from the logo.
+  Light mode uses the "ice blue" palette: #f7fbfe (page), #f0f7fd (header, windows),
+  #e6f1fa (cards), #c9deef (home panel, cheapest store) and #afcbe3 (lines, banner).
+  Text and buttons are darker blues, because those colours are too pale to read.
 */
 @theme {
   /* Brand (from the logo) */
-  --color-navy: #021c4b; /* letters of the logo: text, headings, main buttons */
+  --color-navy: #1f2f47; /* text, headings, outlines */
   --color-navy-soft: #b9c4da; /* quiet text on a navy background */
-  --color-blue: #0055e6; /* dot on the "i" and the awning: accent, links, focus */
-  --color-blue-hover: #0046bd;
+  --color-blue: #1f5a96; /* main buttons, links */
+  --color-blue-hover: #17477a;
   --color-blue-light: #8db6ff; /* the brand blue, lightened to read on navy */
   --color-on-blue: #ffffff; /* text on a blue background (buttons, banner, tags) */
 
   /* Surfaces and lines */
-  --color-page: #f7f8fa; /* page background */
-  --color-surface: #ffffff; /* header, panels, lists */
-  --color-line: #dde2ea; /* lines between rows */
-  --color-line-strong: #9aa5b8; /* input borders, dashed "incomplete" boxes */
+  --color-page: #f7fbfe; /* page background */
+  --color-surface: #e6f1facc; /* cards, inputs; cc = 80%, a little see-through */
+  --color-line: #afcbe3; /* lines between rows */
+  --color-line-strong: #6385a6; /* input borders, dashed "incomplete" boxes */
   --color-photo: #f5f8fd; /* pale panel behind product photos */
-  --color-blue-wash: #f3f7fe; /* background of the highlighted (cheapest) row */
-  --color-watermark: #e4ecfa; /* the big pale "FENING" word on the home page */
+  --color-blue-wash: #c9deef; /* background of the highlighted (cheapest) row */
+  --color-watermark: #b4cfe6; /* the big pale "FENING" word on the home page */
+  --color-bar: #f0f7fdd9; /* header and bottom bar; the last two digits (d9) make it see-through */
+  --color-hero: #c9deefb3; /* the big panel on the home page, also see-through */
+  --color-glow: #e6f1fa; /* soft light spots behind the page */
+  --color-glow-2: #d8e8f5; /* the second light spot */
+  --color-banner: #afcbe3; /* the account banner on the home page */
+  --color-on-banner: #1f2f47; /* text on the banner; also its button */
+
+  /* Accents: a little colour, so the page is not only blue */
+  --color-best: #0b5d40; /* the cheapest price */
+  --color-coral: #b02a48; /* some icons and arrows */
 
   /* Text and status (every one passes the 4.5:1 contrast minimum) */
-  --color-muted: #4a5670; /* secondary text */
-  --color-warning: #b54708; /* "items missing", "may be outdated" */
-  --color-danger: #b42318; /* errors */
+  --color-muted: #43546b; /* secondary text */
+  --color-warning: #8a3a00; /* "items missing", "may be outdated" */
+  --color-danger: #a11a1a; /* errors */
 
   /* Fonts (loaded in index.html; all have č, ć, š, ž, đ) */
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif; /* body text */
@@ -44,21 +56,13 @@
   --font-price: "Geist Mono", ui-monospace, monospace; /* prices only */
 
   /*
-    Square corners everywhere (redesign, 2026-12-15).
-    Tailwind's rounded-* classes read these values, so rounded-lg and
-    rounded-xl in the pages now give square corners without editing them.
+    Rounded corners (2026-12-24). Tailwind's rounded-* classes read these.
+    Boxes without a rounded-* class get their corners from the base rules below.
   */
-  --radius-xs: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-3xl: 0;
-  --radius-4xl: 0;
-  /* The one rounded size (2026-12-15): product cards, search bars and the
-     home page tiles use rounded-card. Everything else stays square. */
-  --radius-card: 12px;
+  --radius-md: 10px;
+  --radius-lg: 12px; /* inputs, small buttons, small boxes */
+  --radius-xl: 16px;
+  --radius-card: 20px; /* cards and panels */
 
   /*
     Animations. Each --animate-NAME gives a class animate-NAME.
@@ -66,11 +70,37 @@
     - animate-rise: content slides up a little and fades in
     - animate-fade: fades in only
     - animate-grow: a price bar grows from the left (add origin-left)
+    - animate-float, animate-wiggle, animate-jump: the mascot
   */
   --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-fade: fade 0.4s ease-out both;
   --animate-grow: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
+  --animate-float: float 4s ease-in-out infinite;
+  --animate-wiggle: wiggle 0.6s ease-in-out;
+  --animate-jump: jump 0.6s cubic-bezier(0.3, 0.7, 0.4, 1);
+
+  @keyframes float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @keyframes wiggle {
+    25% {
+      transform: rotate(-5deg);
+    }
+    75% {
+      transform: rotate(5deg);
+    }
+  }
+  @keyframes jump {
+    40% {
+      transform: translateY(-22px) scale(1.04);
+    }
+    80% {
+      transform: scale(1.04, 0.95);
+    }
+  }
   @keyframes rise {
     from {
       opacity: 0;
@@ -100,36 +130,79 @@
 }
 
 /*
-  Dark mode colours: the same token names, darker values, so every
-  bg-surface, text-navy, border-line ... switches without editing the pages.
+  Dark mode colours: the same token names, darker values, so every bg-surface,
+  text-navy, border-line ... switches without editing the pages.
+  The base is calm: #0e2234 (page, header), #6a747e (cards, see-through:
+  66 = 40%, 99 = 60%) and #a4a4a2 (input borders, price bars).
+  Three bright accents keep it lively: sky blue (buttons, links),
+  mint (the cheapest price) and coral (small details, the mascot's cheeks).
   "navy" is the main text colour, so in dark mode it is a light colour.
-  Every text colour here passes 4.5:1 on page, surface and blue-wash.
   --color-photo is not changed: store photos have white backgrounds, so the
   panel behind them stays light.
 */
 :root[data-theme="dark"] {
   color-scheme: dark; /* dark scrollbars and form controls */
-  --color-navy: #e8eefb;
-  --color-navy-soft: #b9c4da;
-  --color-blue: #7aa7ff;
-  --color-blue-hover: #9bbdff;
-  --color-blue-light: #8db6ff;
-  --color-on-blue: #0b1222;
-  --color-page: #0b1222;
-  --color-surface: #121b2e;
-  --color-line: #26324a;
-  --color-line-strong: #5b6884;
-  --color-blue-wash: #16264a;
-  --color-watermark: #17233d;
-  --color-muted: #a3b0c8;
-  --color-warning: #f5a35c;
-  --color-danger: #ff8a80;
+  --color-navy: #f7f8f9;
+  --color-navy-soft: #d6d9dc;
+  --color-blue: #7cb8ff;
+  --color-blue-hover: #a3cfff;
+  --color-blue-light: #9ccbff;
+  --color-on-blue: #0e2234;
+  --color-page: #0e2234;
+  --color-surface: #6a747e66;
+  --color-blue-wash: #6a747e99;
+  --color-bar: #0e2234e0;
+  --color-hero: #6a747e40;
+  --color-watermark: #2c4661;
+  --color-glow: #183a5a;
+  --color-glow-2: #35304c;
+  --color-banner: #2a5a92;
+  --color-on-banner: #ffffff;
+  --color-best: #7fe3b8;
+  --color-coral: #ffa3b1;
+  --color-line: #6a747e;
+  --color-line-strong: #a4a4a2;
+  --color-muted: #d3d6d9;
+  --color-warning: #ffc38a;
+  --color-danger: #ffb4ab;
+}
+
+/* Blue text is a little lighter than the blue buttons, to read well on a card */
+[data-theme="dark"] :is(.text-blue, .aria-pressed\:text-blue[aria-pressed="true"]) {
+  color: #9ccbff;
+}
+
+/* A window is never see-through: the page behind it would disturb reading */
+:is(dialog, option).bg-surface {
+  background-color: #f0f7fd;
+}
+[data-theme="dark"] :is(dialog, option).bg-surface {
+  background-color: #334352;
 }
 
 /* Defaults for plain HTML elements, so every page starts the same */
 @layer base {
   body {
     @apply bg-page font-sans text-navy antialiased;
+    /* two soft light spots, so the see-through parts have something behind them */
+    background-image:
+      radial-gradient(circle at 12% 18%, var(--color-glow), transparent 38%),
+      radial-gradient(circle at 90% 75%, var(--color-glow-2), transparent 42%);
+    background-attachment: fixed;
+  }
+
+  /* Rounded corners for boxes and controls that have no rounded-* class */
+  main :is(.bg-surface, .bg-blue-wash, .bg-navy),
+  dialog {
+    border-radius: var(--radius-card);
+  }
+  main :is(.bg-page, .bg-photo),
+  :is(main, dialog) :is(button, select, textarea, input:not([type="checkbox"], [type="radio"])) {
+    border-radius: var(--radius-lg);
+  }
+  /* the rows of a list must not stick out of its rounded corners */
+  ul.bg-surface {
+    overflow: hidden;
   }
 
   h1,
@@ -140,7 +213,7 @@
 
   /* A clear blue ring when moving through the page with the keyboard */
   :focus-visible {
-    outline: 2px solid var(--color-blue);
+    outline: 2px solid var(--color-navy);
     outline-offset: 2px;
   }
 }
@@ -152,5 +225,6 @@
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important; /* the floating mascot stands still */
   }
 }
