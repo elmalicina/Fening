@@ -22,6 +22,7 @@ export type Subcategory = {
   category: string // the category id saved on a Product ('ostalo' for "Razno")
   legacyTypes: string[] // types inside "ostalo" that belong here
   scraped: boolean // true = the scraper collects it (it is in scrapers/basket.ts)
+  flatList: boolean // true = Search shows all its Products as one list, not in comparison groups
 }
 
 export type MainCategory = { id: string; name: string; nameEn: string; subcategories: Subcategory[] }
@@ -33,6 +34,10 @@ const SCRAPED = new Set([
   'keksi', 'grickalice', 'bombone', 'cokolada', 'kefir', 'kajmak', 'vrhnje', 'sir',
 ])
 
+// Subcategories whose Products are too varied to group: Search shows them as one list,
+// the ones sold by more Stores first.
+const FLAT_LIST = new Set(['cokolada', 'bombone', 'keksi', 'grickalice'])
+
 const sub = (id: string, name: string, nameEn: string, legacyTypes: string[] = []): Subcategory => ({
   id,
   name,
@@ -40,6 +45,7 @@ const sub = (id: string, name: string, nameEn: string, legacyTypes: string[] = [
   category: id,
   legacyTypes,
   scraped: SCRAPED.has(id),
+  flatList: FLAT_LIST.has(id),
 })
 
 export const MAIN_CATEGORIES: MainCategory[] = [
@@ -154,7 +160,7 @@ export const MAIN_CATEGORIES: MainCategory[] = [
     subcategories: [
       sub('djecija', 'Dječija hrana', 'Baby food', ['Dječija hrana']),
       // everything the word rules cannot place; saved as the category "ostalo"
-      { id: 'razno', name: 'Razno', nameEn: 'Miscellaneous', category: 'ostalo', legacyTypes: ['Razno'], scraped: false },
+      { id: 'razno', name: 'Razno', nameEn: 'Miscellaneous', category: 'ostalo', legacyTypes: ['Razno'], scraped: false, flatList: false },
     ],
   },
 ]

@@ -28,8 +28,10 @@ import {
   pickCurrentList,
   type NamedList,
 } from '../lib/namedLists'
+import { sortProductsByStores } from '../lib/productOrder'
 import {
   groupByComparisonGroup,
+  groupTitle,
   productImage,
   productsInCategory,
   productsInSubcategory,
@@ -502,6 +504,17 @@ function Search() {
             group.products.map((product) => renderProduct(product, group.title)),
           )}
         </ul>
+      ) : sub?.flatList ? (
+        // Chocolate, candy, biscuits and snacks have no comparison groups: all the Products at once,
+        // the ones sold by more Stores first
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted">{tCount('home.productCount', current.products.length)}</p>
+          <ul className="grid animate-fade grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            {sortProductsByStores(current.products).map((product) =>
+              renderProduct(product, groupTitle(product.variant_key, language)),
+            )}
+          </ul>
+        </div>
       ) : (
         <div className="flex flex-col gap-2">
           {groupByComparisonGroup(current.products, language).map((group) => (
