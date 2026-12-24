@@ -15,8 +15,10 @@
 // Then we check the result with maths:
 // - quantity x unit price must be the line total
 // - all line totals together must be the receipt total
-// A value that fails a check is marked unsure. A value we cannot place is left
-// empty (null), never guessed. The User confirms everything anyway.
+// A value that fails a check is marked unsure. A unit price we cannot place is
+// worked out from the line total when that is exact, and marked unsure. Any
+// other value we cannot place is left empty (null), never guessed. The User
+// confirms everything anyway.
 
 // One piece of text as the OCR library returns it. confidence is 0 to 1.
 export type OcrPiece = { text: string; confidence: number }
@@ -208,12 +210,23 @@ function buildLines(rows: OcrRow[], total: number | null): ReceiptLine[] {
     return {
       name: name.value,
       quantity: quantity?.value ?? null,
-      unitPrice: unitPrice?.value ?? null,
+      // a worked out price is never "sure", because unitPrice is null above
+      unitPrice: unitPrice?.value ?? priceFromTotal(quantity, lineTotal),
       lineTotal: lineTotal?.value ?? null,
       nameUnsure: name.unsure,
       priceUnsure: !sure,
     }
   })
+}
+
+// OCR can lose a unit price, for example "X 1,89 1" with a stray 1. Then the
+// price of one piece is line total / quantity. Only for whole quantities that
+// divide exactly: for 0.532 kg, rounding could give a price one cent wrong.
+function priceFromTotal(quantity: Read<number> | null, lineTotal: Read<number> | null): number | null {
+  if (!quantity || !lineTotal) return null
+  if (!Number.isInteger(quantity.value) || quantity.value === 0) return null
+  const cents = toCents(lineTotal.value)
+  return cents % quantity.value === 0 ? cents / quantity.value / 100 : null
 }
 
 // Money is compared in whole cents, because 0.1 + 0.2 is not exactly 0.3 in

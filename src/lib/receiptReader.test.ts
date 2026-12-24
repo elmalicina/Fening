@@ -57,14 +57,39 @@ describe('readReceipt with the real samples', () => {
 })
 
 describe('readReceipt when something is unclear', () => {
-  it('leaves a value empty when OCR missed one, instead of guessing', () => {
+  it('works out the prices from the line totals when OCR missed one', () => {
     // the unit price of KAFA is missing, so no unit price can be placed
     const rows = receipt('KAFA 100G\n1.000X   2,00E\nSOK 1L\n1.000X   3,00   3,00E', '5,00')
     assert.deepEqual(short(rows), [
-      ['KAFA 100G', 1, null, 2],
-      ['SOK 1L', 1, null, 3],
+      ['KAFA 100G', 1, 2, 2],
+      ['SOK 1L', 1, 3, 3],
     ])
     assert.ok(readReceipt(rows).lines.every((line) => line.priceUnsure))
+  })
+
+  it('works out the price when a stray number follows it', () => {
+    const rows = receipt('KAFA 100G\n2,000   X 1,89 1   3,78E\nSOK 1L\n1,000X   3,00   3,00E', '6,78')
+    assert.deepEqual(short(rows), [
+      ['KAFA 100G', 2, 1.89, 3.78],
+      ['SOK 1L', 1, 3, 3],
+    ])
+    assert.ok(readReceipt(rows).lines.every((line) => line.priceUnsure))
+  })
+
+  it('leaves the price empty when it cannot be worked out exactly', () => {
+    // weighed goods, a total that does not divide into whole cents, quantity 0
+    for (const [quantity, total] of [['0,532', '1,01'], ['3,000', '1,00'], ['0,000', '1,00']]) {
+      const rows = receipt(`BANANE\n${quantity}X   X 1,89 1   ${total}E`, total)
+      assert.deepEqual(short(rows), [['BANANE', Number(quantity.replace(',', '.')), null, Number(total.replace(',', '.'))]])
+    }
+  })
+
+  it('leaves the price empty when the line totals cannot be placed either', () => {
+    const rows = receipt('KAFA 100G\n1,000X   X 2,00 1\nSOK 1L\n1,000X   3,00   3,00E', '5,00')
+    assert.deepEqual(short(rows), [
+      ['KAFA 100G', 1, null, null],
+      ['SOK 1L', 1, null, null],
+    ])
   })
 
   it('marks only the line where quantity x price is not the line total', () => {
@@ -123,7 +148,9 @@ describe('readReceipt with odd text', () => {
 
   it('does not take a price out of a piece with other letters', () => {
     const rows = receipt('KAFA 100G\n1,000X   AB 2,00   2,00E', '2,00')
-    assert.deepEqual(short(rows), [['KAFA 100G', 1, null, 2]])
+    // 2 is worked out from the line total, so it is marked unsure
+    assert.deepEqual(short(rows), [['KAFA 100G', 1, 2, 2]])
+    assert.equal(readReceipt(rows).lines[0].priceUnsure, true)
   })
 
   it('does not accept a date that does not exist', () => {
