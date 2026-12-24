@@ -2,7 +2,7 @@
 // Each basket category is read page by page (100 products per page) until the
 // last page, so we get every product in the category, not only the first few.
 
-import { categoriesForStore } from '../basket.ts';
+import { asList, categoriesForStore } from '../basket.ts';
 import { MAX_PAGES_PER_CATEGORY, USER_AGENT } from '../config.ts';
 import { HttpError, sleep, withRetry } from '../lib/http.ts';
 import { collectPages } from '../lib/paging.ts';
@@ -47,7 +47,7 @@ export const tropic: StoreScraper = {
           const q = new URLSearchParams({
             per_page: String(perPage), page: String(pageIndex + 1), orderby: 'title', order: 'asc',
           });
-          if (src.category) q.set('category', String(src.category));
+          if (src.category) q.set('category', asList(src.category).join(','));
           if (src.search) q.set('search', src.search);
           const label = `tropic ${cat.id} page ${pageIndex + 1}`;
           return withRetry(label, async () => {
