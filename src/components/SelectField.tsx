@@ -33,7 +33,7 @@ function SelectField({
         onChange={(e) => onChange(e.target.value)}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? errorId : undefined}
-        className="min-h-12 cursor-pointer border border-line-strong bg-surface px-3 text-navy transition-colors focus:border-navy aria-invalid:border-danger"
+        className="min-h-12 cursor-pointer border border-line-strong bg-surface px-4 text-navy transition-colors focus:border-navy aria-invalid:border-danger"
       >
         {children}
       </select>

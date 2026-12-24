@@ -58,7 +58,7 @@ function ReceiptLineCard({
 
   return (
     <li className={`border bg-surface ${line.ticked ? 'border-navy' : 'border-line'}`}>
-      <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2">
+      <label className="flex min-h-14 cursor-pointer items-center gap-3 p-5">
         <input
           type="checkbox"
           checked={line.ticked}
@@ -78,7 +78,7 @@ function ReceiptLineCard({
       </label>
 
       {line.ticked && (
-        <div className="flex flex-col gap-4 border-t border-line p-4">
+        <div className="flex flex-col gap-4 border-t border-line p-5">
           <div>
             <TextField
               label={t('line.price')}

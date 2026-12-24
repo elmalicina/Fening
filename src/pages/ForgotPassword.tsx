@@ -41,7 +41,7 @@ function ForgotPassword() {
     return (
       <div className="mx-auto flex w-full max-w-sm flex-col gap-4">
         <h1 className="text-2xl sm:text-3xl">{t('forgot.checkTitle')}</h1>
-        <p role="status" className="border border-line bg-surface p-3">
+        <p role="status" className="border border-line bg-surface p-5">
           {t('forgot.sentBefore')}
           <strong className="break-all">{email.trim()}</strong>
           {t('forgot.sentAfter')}

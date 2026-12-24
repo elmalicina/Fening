@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/Button'
+import Mascot from '../components/Mascot'
 import TextField from '../components/TextField'
 import ZoomableImage from '../components/ZoomableImage'
 import { readBarcodesFromPictures } from '../lib/barcodeFromPicture'
@@ -168,7 +169,7 @@ function Scan() {
       </div>
 
       {/* What a picture the reader can use looks like */}
-      <section aria-labelledby="scan-tips" className="border border-line bg-surface p-4">
+      <section aria-labelledby="scan-tips" className="border border-line bg-surface p-5">
         <h2 id="scan-tips" className="text-base">
           {t('scan.tipsTitle')}
         </h2>
@@ -222,7 +223,7 @@ function Scan() {
         ref={typedForm}
         hidden={!typedOpen}
         onSubmit={handleTyped}
-        className="flex flex-col gap-3 border border-line bg-surface p-4"
+        className="flex flex-col gap-3 border border-line bg-surface p-5"
       >
         <TextField
           label={t('scan.orType')}
@@ -248,44 +249,47 @@ function Scan() {
       </form>
 
       {busy && (
-        <p role="status" className="border border-line bg-surface p-4">
+        <p role="status" className="border border-line bg-surface p-5">
           {t(BUSY_TEXT[busy])}
         </p>
       )}
 
       {outcome?.kind === 'unreadable' && (
-        <p role="alert" className="border border-danger bg-surface p-4 text-danger">
+        <p role="alert" className="border border-danger bg-surface p-5 text-danger">
           {t('scan.unreadable')}
         </p>
       )}
       {outcome?.kind === 'failed' && (
-        <p role="alert" className="border border-danger bg-surface p-4 text-danger">
+        <p role="alert" className="border border-danger bg-surface p-5 text-danger">
           {outcome.text}
         </p>
       )}
 
       {outcome?.kind === 'missing' && (
-        <section className="flex flex-col gap-2 border border-line bg-surface p-4">
-          <h2 className="text-lg">{t('scan.notFound')}</h2>
-          <p>
-            {t('scan.noProductBefore')}
-            <span className="font-price font-semibold">{outcome.barcode}</span>
-            {t('scan.noProductAfter')}
-          </p>
-          <p>
-            <Link to={`/submit/new?barcode=${outcome.barcode}`} className="font-semibold text-blue hover:underline">
-              {t('scan.submitThis')}
-            </Link>{' '}
-            {t('scan.submitRest')}
-          </p>
-          <Button type="button" variant="secondary" onClick={scanAnother} className="self-start">
-            {t('scan.another')}
-          </Button>
-        </section>
+        <div>
+          <Mascot pose="thinking" className="ml-6 h-28" />
+          <section className="flex flex-col gap-2 border border-line bg-surface p-5">
+            <h2 className="text-lg">{t('scan.notFound')}</h2>
+            <p>
+              {t('scan.noProductBefore')}
+              <span className="font-price font-semibold">{outcome.barcode}</span>
+              {t('scan.noProductAfter')}
+            </p>
+            <p>
+              <Link to={`/submit/new?barcode=${outcome.barcode}`} className="font-semibold text-blue hover:underline">
+                {t('scan.submitThis')}
+              </Link>{' '}
+              {t('scan.submitRest')}
+            </p>
+            <Button type="button" variant="secondary" onClick={scanAnother} className="self-start">
+              {t('scan.another')}
+            </Button>
+          </section>
+        </div>
       )}
 
       {outcome?.kind === 'found' && (
-        <section className="flex flex-col gap-4 border border-line bg-surface p-4">
+        <section className="flex flex-col gap-4 border border-line bg-surface p-5">
           <div className="flex items-start gap-3">
             <ZoomableImage url={productImage(outcome.product)} name={outcome.product.name} />
             <div className="min-w-0">
@@ -308,7 +312,7 @@ function Scan() {
                   <span className="min-w-0">
                     <span className="font-semibold">{row.storeName}</span>
                     {index === 0 && outcome.prices.length > 1 && row.inStock !== false && (
-                      <span className="ml-2 text-xs font-semibold tracking-wide text-blue uppercase">
+                      <span className="ml-2 text-xs font-semibold tracking-wide text-best uppercase">
                         {t('compare.cheapest')}
                       </span>
                     )}
@@ -322,7 +326,7 @@ function Scan() {
                         .join(' · ')}
                     </span>
                   </span>
-                  <span className={`font-price text-xl font-semibold ${index === 0 ? 'text-blue' : ''}`}>
+                  <span className={`font-price text-xl font-semibold ${index === 0 ? 'text-best' : ''}`}>
                     {formatKM(row.price)}
                   </span>
                 </li>

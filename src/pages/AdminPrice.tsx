@@ -130,7 +130,7 @@ function AdminPrice() {
         </p>
       ) : (
         <>
-          <div className="border border-line bg-surface p-4">
+          <div className="border border-line bg-surface p-5">
             <p className="font-heading text-lg font-semibold">{current.product.name}</p>
             <p className="text-sm text-muted">
               {[current.product.brand, current.product.size_label].filter(Boolean).join(' · ')}
@@ -138,7 +138,7 @@ function AdminPrice() {
           </div>
 
           {savedAt && (
-            <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-4">
+            <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-5">
               <p className="font-semibold">{t('adminPrice.saved', { store: savedAt })}</p>
               <Link to={`/compare?product=${productId}`} className="text-sm font-semibold text-blue hover:underline">
                 {t('adminPrice.compare')}
@@ -155,7 +155,7 @@ function AdminPrice() {
                 return (
                   <label
                     key={store.id}
-                    className={`flex min-h-12 items-center gap-3 border px-3 ${
+                    className={`flex min-h-12 items-center gap-3 border px-4 ${
                       storeId === store.id ? 'border-navy' : 'border-line'
                     } ${hasOnlinePrice ? 'cursor-not-allowed bg-page text-muted' : 'cursor-pointer bg-surface'}`}
                   >

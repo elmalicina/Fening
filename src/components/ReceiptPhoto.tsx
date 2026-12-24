@@ -60,7 +60,7 @@ function ReceiptPhoto({ path }: { path: string | null }) {
       <dialog
         ref={dialogRef}
         aria-label={t('receiptPhoto.label')}
-        className="m-auto w-[calc(100%-2rem)] max-w-3xl border-2 border-navy bg-surface p-4 text-navy backdrop:bg-navy/50 dark:backdrop:bg-black/60"
+        className="m-auto w-[calc(100%-2rem)] max-w-3xl border-2 border-navy bg-surface p-5 text-navy backdrop:bg-navy/50 dark:backdrop:bg-black/60"
       >
         {/* full width and scrollable, so the small print stays readable */}
         <div className="max-h-[75vh] overflow-auto">

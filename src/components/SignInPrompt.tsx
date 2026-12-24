@@ -48,7 +48,7 @@ function SignInPrompt({ open, onClose, title, message }: SignInPromptProps) {
       aria-labelledby="sign-in-prompt-title"
       className="m-auto w-[calc(100%-2rem)] max-w-sm animate-rise border-2 border-navy bg-surface p-0 text-navy backdrop:bg-navy/50 dark:backdrop:bg-black/60"
     >
-      <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-col gap-4 p-5">
         <h2 id="sign-in-prompt-title" className="text-xl">
           {title ?? t('signInPrompt.title')}
         </h2>

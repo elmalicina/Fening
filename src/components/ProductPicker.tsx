@@ -65,7 +65,7 @@ function ProductPicker({
     return (
       <div className="flex flex-col gap-1.5">
         <span className="font-medium">{t('picker.product')}</span>
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-page px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-line bg-page p-3">
           <div className="min-w-0">
             <p className="font-medium break-words">{picked.name}</p>
             <p className="text-sm text-muted">{picked.details}</p>
@@ -132,7 +132,7 @@ function ProductPicker({
             }}
             aria-invalid={Boolean(error)}
             aria-describedby={error ? errorId : undefined}
-            className="min-h-12 min-w-0 flex-1 border border-line-strong bg-surface px-3 text-navy transition-colors placeholder:text-muted focus:border-navy aria-invalid:border-danger"
+            className="min-h-12 min-w-0 flex-1 border border-line-strong bg-surface px-4 text-navy transition-colors placeholder:text-muted focus:border-navy aria-invalid:border-danger"
           />
           <Button type="button" variant="secondary" onClick={search} disabled={busy}>
             {busy ? t('picker.wait') : t('search.submit')}
@@ -183,7 +183,7 @@ function ProductChoices({
             type="button"
             disabled={disabled}
             onClick={() => onPick(product)}
-            className="min-h-12 w-full px-3 py-2 text-left hover:bg-page"
+            className="min-h-12 w-full p-3 text-left hover:bg-page"
           >
             <span className="block font-medium break-words">{product.name}</span>
             <span className="block text-sm text-muted">{details(product)}</span>

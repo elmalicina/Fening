@@ -5,6 +5,7 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
+import Mascot from '../components/Mascot'
 import TextField from '../components/TextField'
 import type { Store } from '../lib/compare'
 import { loadStores, localDate } from '../lib/prices'
@@ -118,7 +119,7 @@ function SubmitPrice() {
         </p>
       ) : (
         <>
-          <div className="border border-line bg-surface p-4">
+          <div className="border border-line bg-surface p-5">
             <p className="font-heading text-lg font-semibold">{current.product.name}</p>
             <p className="text-sm text-muted">
               {[current.product.brand, current.product.size_label].filter(Boolean).join(' · ')}
@@ -126,11 +127,14 @@ function SubmitPrice() {
           </div>
 
           {sent && (
-            <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-4">
-              <p className="font-semibold">{t('submit.priceSent')}</p>
-              <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
-                {t('submit.seeMine')}
-              </Link>
+            <div>
+              <Mascot pose="success" className="ml-6 h-28" />
+              <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-5">
+                <p className="font-semibold">{t('submit.priceSent')}</p>
+                <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
+                  {t('submit.seeMine')}
+                </Link>
+              </div>
             </div>
           )}
 
@@ -142,7 +146,7 @@ function SubmitPrice() {
                 return (
                   <label
                     key={store.id}
-                    className={`flex min-h-12 items-center gap-3 border px-3 ${
+                    className={`flex min-h-12 items-center gap-3 border px-4 ${
                       storeId === store.id ? 'border-navy' : 'border-line'
                     } ${hasOnlinePrice ? 'cursor-not-allowed bg-page text-muted' : 'cursor-pointer bg-surface'}`}
                   >

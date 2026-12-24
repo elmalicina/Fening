@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import Button from '../components/Button'
 import { SaveGuestListReminder } from '../components/SaveGuestList'
+import Mascot from '../components/Mascot'
 import SignInPrompt from '../components/SignInPrompt'
 import { nextUnnamedName, showListName } from '../lib/listNames'
 import { createList, loadLists, type NamedList } from '../lib/namedLists'
@@ -91,11 +92,14 @@ function MyLists() {
       )}
 
       {session === null ? (
-        <div className="flex flex-col items-start gap-3 border border-line bg-surface p-6">
-          <p role="status">{t('myLists.noSavedGuest')}</p>
-          <Link to="/list" className="text-sm font-semibold text-blue hover:underline">
-            {t('myLists.toTemporary')}
-          </Link>
+        <div>
+          <Mascot pose="list" className="ml-6 h-28" />
+          <div className="flex flex-col items-start gap-3 border border-line bg-surface p-5">
+            <p role="status">{t('myLists.noSavedGuest')}</p>
+            <Link to="/list" className="text-sm font-semibold text-blue hover:underline">
+              {t('myLists.toTemporary')}
+            </Link>
+          </div>
         </div>
       ) : !current ? (
         <p role="status" className="text-muted">
@@ -106,16 +110,19 @@ function MyLists() {
           {t('myLists.loadFailed')}
         </p>
       ) : current.lists.length === 0 ? (
-        <p role="status" className="border border-line bg-surface p-6">
-          {t('myLists.none')}
-        </p>
+        <div>
+          <Mascot pose="list" className="ml-6 h-28" />
+          <p role="status" className="border border-line bg-surface p-5">
+            {t('myLists.none')}
+          </p>
+        </div>
       ) : (
         <ul className="divide-y divide-line border border-line bg-surface">
           {current.lists.map((list) => (
             <li key={list.id}>
               <Link
                 to={`/lists/${list.id}`}
-                className="flex min-h-16 animate-rise items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-blue-wash"
+                className="flex min-h-16 animate-rise items-center justify-between gap-3 p-5 transition-colors hover:bg-blue-wash"
               >
                 <span className="min-w-0 font-heading text-lg font-semibold break-words">{showListName(list.name, language)}</span>
                 <span className="shrink-0 text-sm text-muted">

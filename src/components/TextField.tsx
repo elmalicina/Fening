@@ -18,8 +18,8 @@ function TextField({ label, errors = [], className = '', ...props }: TextFieldPr
       <input
         aria-invalid={hasErrors}
         aria-describedby={hasErrors ? errorId : undefined}
-        // square box; the border turns navy while you type in it
-        className={`min-h-12 border border-line-strong bg-surface px-3 text-navy transition-colors placeholder:text-muted focus:border-navy aria-invalid:border-danger ${className}`}
+        // the border turns navy while you type in it
+        className={`min-h-12 border border-line-strong bg-surface px-4 text-navy transition-colors placeholder:text-muted focus:border-navy aria-invalid:border-danger ${className}`}
         {...props}
       />
       {errors.length === 1 && (

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 
 import { Link } from 'react-router'
 import Button from '../components/Button'
 import ReceiptLineCard from '../components/ReceiptLineCard'
+import Mascot from '../components/Mascot'
 import TextField from '../components/TextField'
 import { buttonClass } from '../lib/buttonClass'
 import type { Store } from '../lib/compare'
@@ -258,13 +259,16 @@ function SubmitReceipt() {
       </div>
 
       {sentCount > 0 && (
-        <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-4">
-          <p className="font-semibold">
-            {tCount('receipt.sent', sentCount)}
-          </p>
-          <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
-            {t('submit.seeMine')}
-          </Link>
+        <div>
+          <Mascot pose="success" className="ml-6 h-28" />
+          <div role="status" className="flex flex-col items-start gap-2 border border-line bg-surface p-5">
+            <p className="font-semibold">
+              {tCount('receipt.sent', sentCount)}
+            </p>
+            <Link to="/submissions" className="text-sm font-semibold text-blue hover:underline">
+              {t('submit.seeMine')}
+            </Link>
+          </div>
         </div>
       )}
 
@@ -280,7 +284,7 @@ function SubmitReceipt() {
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-8">
           <section className="flex flex-col items-start gap-3">
             <h2 className="text-xl">{t('receipt.step1')}</h2>
-            <p className="border border-line bg-surface p-3 text-sm">
+            <p className="border border-line bg-surface p-5 text-sm">
               <strong>{t('receipt.coverStrong')}</strong>
               {t('receipt.coverRest')}
             </p>
@@ -354,7 +358,7 @@ function SubmitReceipt() {
               {stores.map((store) => (
                 <label
                   key={store.id}
-                  className={`flex min-h-12 cursor-pointer items-center gap-3 border bg-surface px-3 ${
+                  className={`flex min-h-12 cursor-pointer items-center gap-3 border bg-surface px-4 ${
                     form.storeId === store.id ? 'border-navy' : 'border-line'
                   }`}
                 >

@@ -3,6 +3,7 @@
 // New Products (ticket 15) are marked "new product".
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import Mascot from '../components/Mascot'
 import StatusBadge from '../components/StatusBadge'
 import { buttonClass } from '../lib/buttonClass'
 import { useT } from '../lib/language'
@@ -62,18 +63,21 @@ function MySubmissions() {
           {t('mySubmissions.loadFailed')}
         </p>
       ) : current.submissions.length === 0 ? (
-        <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
-          <p role="status">
-            {t('mySubmissions.none')}
-          </p>
-          <Link to="/search" className={buttonClass('primary')}>
-            {t('list.searchProducts')}
-          </Link>
+        <div>
+          <Mascot pose="thinking" className="ml-6 h-28" />
+          <div className="flex flex-col items-start gap-4 border border-line bg-surface p-5">
+            <p role="status">
+              {t('mySubmissions.none')}
+            </p>
+            <Link to="/search" className={buttonClass('primary')}>
+              {t('list.searchProducts')}
+            </Link>
+          </div>
         </div>
       ) : (
         <ul className="divide-y divide-line border border-line bg-surface">
           {current.submissions.map((submission) => (
-            <li key={submission.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <li key={submission.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
               <div className="min-w-0">
                 <p className="font-medium break-words">{submission.productName}</p>
                 <p className="text-sm text-muted">

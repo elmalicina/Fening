@@ -178,7 +178,7 @@ function Admin() {
             type="button"
             onClick={() => setTab(name)}
             aria-pressed={tab === name}
-            className="-mb-px min-h-11 border-b-2 border-transparent px-3 font-semibold text-muted aria-pressed:border-navy aria-pressed:text-navy"
+            className="-mb-px min-h-11 rounded-none border-b-2 border-transparent px-3 font-semibold text-muted aria-pressed:border-navy aria-pressed:text-navy"
           >
             {t(`admin.tab.${name}`)}
             {name === 'waiting' && loaded && !loaded.failed && ` (${loaded.submissions.length})`}
@@ -188,7 +188,7 @@ function Admin() {
 
       {/* Matches and Missing brands show their own messages */}
       {message && tab !== 'matches' && tab !== 'brands' && tab !== 'spellings' && tab !== 'barcodes' && (
-        <p role="status" className="border border-line bg-surface p-4">
+        <p role="status" className="border border-line bg-surface p-5">
           {message}
         </p>
       )}
@@ -213,7 +213,7 @@ function Admin() {
           {t('admin.loadFailed')}
         </p>
       ) : loaded.submissions.length === 0 ? (
-        <p role="status" className="border border-line bg-surface p-6">
+        <p role="status" className="border border-line bg-surface p-5">
           {t('admin.none')}
         </p>
       ) : (
@@ -330,7 +330,7 @@ function SubmissionHistory() {
                   type="button"
                   onClick={() => setFilter(value)}
                   aria-pressed={filter === value}
-                  className="min-h-10 border border-line bg-surface px-3 text-sm font-medium aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-white"
+                  className="min-h-10 border border-line bg-surface px-3 text-sm font-medium aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-surface"
                 >
                   {t(label)} ({count})
                 </button>
@@ -341,13 +341,13 @@ function SubmissionHistory() {
       </nav>
 
       {shown.length === 0 ? (
-        <p role="status" className="border border-line bg-surface p-6">
+        <p role="status" className="border border-line bg-surface p-5">
           {loaded.submissions.length === 0 ? t('admin.noneSubmitted') : t('admin.noneWithStatus')}
         </p>
       ) : (
         <ul className="divide-y divide-line border border-line bg-surface">
           {shown.map((submission) => (
-            <li key={submission.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <li key={submission.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
               <div className="min-w-0">
                 <p className="font-medium break-words">{submission.productName}</p>
                 <p className="text-sm text-muted">
@@ -410,7 +410,7 @@ function SubmissionCard({
   )
 
   return (
-    <article className="flex flex-col gap-4 border border-line bg-surface p-4">
+    <article className="flex flex-col gap-4 border border-line bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-heading text-lg font-semibold break-words">{submission.productName}</p>
@@ -511,7 +511,7 @@ function NewProductCard({
   }, [product])
 
   return (
-    <article className="flex flex-col gap-4 border border-line bg-surface p-4">
+    <article className="flex flex-col gap-4 border border-line bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-semibold tracking-wide text-blue uppercase">{t('admin.newProduct')}</p>

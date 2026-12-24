@@ -6,6 +6,7 @@
 // sales, ranking, "may be outdated") live in src/lib/compare.ts.
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import Mascot from '../components/Mascot'
 import { buttonClass } from '../lib/buttonClass'
 import { useT } from '../lib/language'
 import { dateLocale, type Language } from '../lib/translate'
@@ -167,7 +168,7 @@ function Compare() {
       </div>
 
       {saved && session === null ? (
-        <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
+        <div className="flex flex-col items-start gap-4 border border-line bg-surface p-5">
           <p>{t('compare.logInSaved')}</p>
           <Link to="/login" className={buttonClass('primary')}>
             {t('common.logIn')}
@@ -217,11 +218,14 @@ function Compare() {
 function EmptyList() {
   const { t } = useT()
   return (
-    <div className="flex flex-col items-start gap-4 border border-line bg-surface p-6">
-      <p role="status">{t('compare.empty')}</p>
-      <Link to="/search" className={buttonClass('primary')}>
-        {t('list.searchProducts')}
-      </Link>
+    <div>
+      <Mascot pose="list" className="ml-6 h-28" />
+      <div className="flex flex-col items-start gap-4 border border-line bg-surface p-5">
+        <p role="status">{t('compare.empty')}</p>
+        <Link to="/search" className={buttonClass('primary')}>
+          {t('list.searchProducts')}
+        </Link>
+      </div>
     </div>
   )
 }
@@ -247,25 +251,25 @@ function StoreCard({
   const barWidth = complete && hasPrices && maxTotal > 0 ? `${(total / maxTotal) * 100}%` : null
 
   return (
-    // the cheapest Store: blue border on a pale blue background;
+    // the cheapest Store: a border in the "best price" colour and its own background;
     // other complete Stores: grey border; incomplete Stores: dashed
     <details
       open={openAtStart}
       className={`group ${
         cheapest
-          ? 'border-2 border-blue bg-blue-wash'
+          ? 'border-2 border-best bg-blue-wash'
           : complete
             ? 'border border-line bg-surface'
             : 'border border-dashed border-line-strong bg-surface'
       }`}
     >
-      <summary className="flex min-h-16 cursor-pointer flex-col gap-3 px-4 py-3">
+      <summary className="flex min-h-16 cursor-pointer flex-col gap-3 p-5">
         <span className="flex items-center justify-between gap-3">
           <span>
             <span className="flex flex-wrap items-center gap-2">
               <span className="font-heading text-lg font-semibold">{store.name}</span>
               {cheapest && (
-                <span className="bg-blue px-2 py-0.5 text-xs font-bold tracking-wide text-on-blue uppercase">{t('compare.cheapest')}</span>
+                <span className="rounded-full bg-best px-2 py-0.5 text-xs font-bold tracking-wide text-on-blue uppercase">{t('compare.cheapest')}</span>
               )}
             </span>
             <span className={`block text-sm ${complete ? 'text-muted' : 'text-warning'}`}>
@@ -278,7 +282,7 @@ function StoreCard({
           </span>
           <span className="flex items-center gap-3">
             {hasPrices && (
-              <span className={`font-price text-xl font-bold ${cheapest ? 'text-blue' : ''}`}>{formatKM(total)}</span>
+              <span className={`font-price text-xl font-bold ${cheapest ? 'text-best' : ''}`}>{formatKM(total)}</span>
             )}
             <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">
               ▾
@@ -287,16 +291,16 @@ function StoreCard({
         </span>
         {/* the price bar: a picture of the total, the number above says the same */}
         {barWidth && (
-          <span aria-hidden="true" className={`block h-2 ${cheapest ? 'bg-blue/15' : 'bg-line'}`}>
+          <span aria-hidden="true" className={`block h-2 overflow-hidden rounded-full ${cheapest ? 'bg-best/15' : 'bg-line'}`}>
             <span
-              className={`block h-full origin-left animate-grow ${cheapest ? 'bg-blue' : 'bg-line-strong'}`}
+              className={`block h-full origin-left animate-grow ${cheapest ? 'bg-best' : 'bg-line-strong'}`}
               style={{ width: barWidth }}
             />
           </span>
         )}
       </summary>
 
-      <div className="border-t border-line px-4 py-3">
+      <div className="border-t border-line p-5">
         {hasPrices && (
           <ul className="divide-y divide-line">
             {lines.map((line) => (
@@ -354,7 +358,7 @@ function SplitCard({ split }: { split: SplitSuggestion }) {
   const { t } = useT()
   return (
     <section aria-labelledby="split-title" className="animate-rise border-2 border-blue bg-surface [animation-delay:200ms]">
-      <div className="px-4 py-3">
+      <div className="p-5">
         <h2 id="split-title" className="font-heading text-lg font-semibold">
           {split.saving === null ? t('compare.splitTitle') : t('compare.saveMore')}
         </h2>
@@ -385,8 +389,8 @@ function SplitCard({ split }: { split: SplitSuggestion }) {
 
       <ul className="divide-y divide-line border-t border-line">
         {split.stores.map(({ store, lines, subtotal }) => (
-          <li key={store.id} className="px-4 py-3">
-            <p className="flex items-baseline justify-between gap-3 bg-page px-3 py-2">
+          <li key={store.id} className="p-5">
+            <p className="flex items-baseline justify-between gap-3 bg-page p-3">
               <span className="font-heading font-semibold">{t('compare.buyAt', { store: store.name })}</span>
               <span className="font-price font-semibold text-blue">{formatKM(subtotal)}</span>
             </p>
@@ -400,7 +404,7 @@ function SplitCard({ split }: { split: SplitSuggestion }) {
       </ul>
 
       {split.unavailable.length > 0 && (
-        <div className="border-t border-line px-4 py-3">
+        <div className="border-t border-line p-5">
           <p className="text-sm font-semibold text-warning">{t('compare.notSold')}</p>
           <ul className="mt-1 list-inside list-disc text-sm text-muted">
             {split.unavailable.map((item) => (

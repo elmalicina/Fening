@@ -102,7 +102,7 @@ function MissingBrands() {
           defaultValue={filter}
           aria-label={t('brands.filterMissing')}
           placeholder={t('brands.filterByName')}
-          className="min-h-12 min-w-0 flex-1 border border-line-strong bg-surface px-3 placeholder:text-muted"
+          className="min-h-12 min-w-0 flex-1 border border-line-strong bg-surface px-4 placeholder:text-muted"
         />
         <Button type="submit" variant="secondary">
           {t('brands.filter')}
@@ -110,13 +110,13 @@ function MissingBrands() {
       </form>
 
       {message && (
-        <p role="status" className="border border-line bg-surface p-4">
+        <p role="status" className="border border-line bg-surface p-5">
           {message}
         </p>
       )}
 
       {loaded.rows.length === 0 ? (
-        <p role="status" className="border border-line bg-surface p-6">
+        <p role="status" className="border border-line bg-surface p-5">
           {filter ? t('brands.noMatchFilter') : t('brands.allHave')}
         </p>
       ) : (
@@ -196,7 +196,7 @@ function ProductCard({
   }
 
   return (
-    <article className="flex flex-col gap-3 border border-line bg-surface p-4">
+    <article className="flex flex-col gap-3 border border-line bg-surface p-5">
       <div className="flex items-start gap-3">
         <ZoomableImage url={product.imageUrl} name={product.name} />
         <div className="min-w-0">
