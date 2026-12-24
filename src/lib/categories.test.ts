@@ -14,6 +14,18 @@ import { OSTALO_TYPES } from './ostaloTypes.ts'
 
 const subs = MAIN_CATEGORIES.flatMap((main) => main.subcategories)
 
+describe('subcategories shown as one list', () => {
+  it('shows chocolate, candy, biscuits and salty snacks as one list, without comparison groups', () => {
+    for (const id of ['cokolada', 'bombone', 'keksi', 'grickalice']) assert.equal(findSubcategory(id)?.flatList, true, id)
+  })
+
+  it('keeps the comparison groups of every other subcategory', () => {
+    for (const sub of subs.filter((item) => !['cokolada', 'bombone', 'keksi', 'grickalice'].includes(item.id))) {
+      assert.equal(sub.flatList, false, sub.id)
+    }
+  })
+})
+
 describe('category tree', () => {
   it('has no subcategory id twice, and no category id twice', () => {
     assert.equal(new Set(subs.map((sub) => sub.id)).size, subs.length)
