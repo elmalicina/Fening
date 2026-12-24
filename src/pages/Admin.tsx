@@ -34,6 +34,7 @@ import StatusBadge from '../components/StatusBadge'
 import { compareStores, type ListingPrice, type Store } from '../lib/compare'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
 import { rankLikelyProducts, type CandidateProduct } from '../lib/likelyProducts'
+import LinkProductSearch from '../components/LinkProductSearch'
 import { groupByReceipt, priceWarning } from '../lib/review'
 import {
   deleteFinishedReceiptPhotos,
@@ -571,6 +572,15 @@ function NewProductCard({
           </ul>
         )}
       </div>
+
+      {likely && !likely.failed && (
+        <LinkProductSearch
+          alreadyShown={likely.products}
+          submittedBarcode={product.barcode}
+          busy={busy}
+          onLink={(candidate) => onDecide({ kind: 'link', product: candidate })}
+        />
+      )}
 
       {error && (
         <p role="alert" className="text-sm text-danger">
