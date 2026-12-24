@@ -1,22 +1,21 @@
 // Scan a barcode (barcode and scan): /scan
-// A logged-in User takes a photo of the barcode on a package (or types the
-// number). The reader (PaddleOCR, in the browser, like for receipts) reads the
-// number printed under the stripes, and Fening shows the prices of that
-// Product in each Store. Only numbers with a correct check digit are used, so
-// a misread digit never shows a wrong Product (see barcodeFromText.ts).
-// The photo never leaves the phone.
+// A logged-in User takes a photo of the barcode on a package, chooses a
+// picture they already have, or types the number. A barcode reader (in the
+// browser) reads the stripes, and Fening shows the prices of that Product in
+// each Store. Only numbers with a correct check digit are used, so a misread
+// never shows a wrong Product (see validBarcodes.ts). The picture never
+// leaves the device.
 import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/Button'
 import TextField from '../components/TextField'
 import ZoomableImage from '../components/ZoomableImage'
-import { barcodesFromText } from '../lib/barcodeFromText'
+import { readBarcodesFromPictures } from '../lib/barcodeFromPicture'
 import type { MessageKey } from '../i18n/bs'
 import { useT } from '../lib/language'
 import { addToCurrentList } from '../lib/namedLists'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
 import { getProductByBarcode, productImage, type Product } from '../lib/products'
-import { readPhotoText, type OcrStep } from '../lib/receiptOcr'
 import { shrinkPhoto } from '../lib/receiptPhoto'
 import { pricesByStore, type StorePrice } from '../lib/scanPrices'
 import { useSession } from '../lib/useSession'
@@ -31,10 +30,9 @@ type Outcome =
   | { kind: 'failed'; text: string }
 
 // What the page is busy with; null = nothing
-type Busy = OcrStep | 'looking'
+type Busy = 'reading' | 'looking'
 
 const BUSY_TEXT: Record<Busy, MessageKey> = {
-  loading: 'scan.preparing',
   reading: 'scan.reading',
   looking: 'scan.looking',
 }
@@ -45,17 +43,30 @@ const formatKM = (km: number) => `${km.toFixed(2)} KM`
 function Scan() {
   const userId = useSession()?.user.id
   const { language, t } = useT()
-  const fileInput = useRef<HTMLInputElement>(null)
-  const reading = useRef<AbortController | null>(null) // the photo being read, to stop it
+  const cameraInput = useRef<HTMLInputElement>(null)
+  const galleryInput = useRef<HTMLInputElement>(null)
+  const typedForm = useRef<HTMLFormElement>(null)
+  const latestPicture = useRef(0) // numbers the pictures, so an old answer never replaces a newer one
   const [busy, setBusy] = useState<Busy | null>(null)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const [typedOpen, setTypedOpen] = useState(false) // the box for typing the number is hidden until asked for
   const [typed, setTyped] = useState('')
   const [showProblem, setShowProblem] = useState(false) // after the first key press
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState<{ text: string; failed: boolean; listId?: number } | null>(null)
 
-  // Leaving the page stops a reading that is still going (it uses a lot of memory)
-  useEffect(() => () => reading.current?.abort(), [])
+  // Opening the box for the number puts the cursor in it
+  useEffect(() => {
+    if (typedOpen) typedForm.current?.querySelector('input')?.focus()
+  }, [typedOpen])
+
+  // Leaving the page: an answer that arrives later is ignored
+  useEffect(
+    () => () => {
+      latestPicture.current++
+    },
+    [],
+  )
 
   // The first of these barcodes that a Product has is shown.
   async function lookUp(barcodes: string[]) {
@@ -80,32 +91,33 @@ function Scan() {
     const file = event.target.files?.[0]
     event.target.value = '' // so the same photo can be chosen again
     if (!file) return
-    reading.current?.abort()
-    const controller = new AbortController()
-    reading.current = controller
+    const mine = ++latestPicture.current
     setOutcome(null)
     setAdded(null)
-    setBusy('loading')
+    setBusy('reading')
     try {
-      let photo: Blob
+      let smaller: Blob
       try {
-        photo = await shrinkPhoto(file, language)
+        smaller = await shrinkPhoto(file, language)
       } catch (e) {
-        // the photo itself cannot be used: shrinkPhoto says why
-        setOutcome({ kind: 'failed', text: (e as Error).message })
-        setBusy(null)
+        // the file cannot be used as a picture: shrinkPhoto says why
+        if (mine === latestPicture.current) {
+          setOutcome({ kind: 'failed', text: (e as Error).message })
+          setBusy(null)
+        }
         return
       }
-      const rows = await readPhotoText(photo, setBusy, controller.signal)
-      const barcodes = barcodesFromText(rows)
+      // the picture as it is first; if no barcode is found, the smaller copy
+      const barcodes = await readBarcodesFromPictures([file, smaller])
+      if (mine !== latestPicture.current) return // left the page, or chose another picture
       if (barcodes.length === 0) {
         setOutcome({ kind: 'unreadable' })
         setBusy(null)
         return
       }
       await lookUp(barcodes)
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return // left the page, or chose another photo
+    } catch {
+      if (mine !== latestPicture.current) return
       setOutcome({ kind: 'failed', text: t('scan.readFailed') })
       setBusy(null)
     }
@@ -128,7 +140,11 @@ function Scan() {
     setAdded(null)
     try {
       const { list } = await addToCurrentList(userId, product.id)
-      setAdded({ text: t('search.added', { product: product.name, list: showListName(list.name, language) }), failed: false, listId: list.id })
+      setAdded({
+        text: t('search.added', { product: product.name, list: showListName(list.name, language) }),
+        failed: false,
+        listId: list.id,
+      })
     } catch {
       setAdded({ text: t('search.addFailed'), failed: true })
     } finally {
@@ -141,31 +157,73 @@ function Scan() {
     setAdded(null)
     setTyped('')
     setShowProblem(false)
+    setTypedOpen(false)
   }
 
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">
       <div>
         <h1 className="text-2xl sm:text-3xl">{t('scan.title')}</h1>
-        <p className="mt-1 text-sm text-muted">
-          {t('scan.intro')}
-        </p>
+        <p className="mt-1 text-sm text-muted">{t('scan.intro')}</p>
       </div>
 
-      {/* capture: on a phone this opens the camera; on a computer it opens the file chooser */}
+      {/* What a picture the reader can use looks like */}
+      <section aria-labelledby="scan-tips" className="border border-line bg-surface p-4">
+        <h2 id="scan-tips" className="text-base">
+          {t('scan.tipsTitle')}
+        </h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+          <li>{t('scan.tip1')}</li>
+          <li>{t('scan.tip2')}</li>
+          <li>{t('scan.tip3')}</li>
+          <li>{t('scan.tip4')}</li>
+          <li>{t('scan.tip5')}</li>
+        </ul>
+      </section>
+
+      {/* capture: on a phone the first one opens the camera (on a computer, the file chooser);
+          the second always opens the gallery or the file chooser */}
       <input
-        ref={fileInput}
+        ref={cameraInput}
         type="file"
         accept="image/*"
         capture="environment"
         onChange={handlePhoto}
         className="hidden"
       />
-      <Button type="button" onClick={() => fileInput.current?.click()} disabled={busy !== null} className="self-start">
-        {t('scan.takePhoto')}
-      </Button>
+      <input ref={galleryInput} type="file" accept="image/*" onChange={handlePhoto} className="hidden" />
+      <div className="flex flex-wrap gap-3">
+        <Button type="button" onClick={() => cameraInput.current?.click()} disabled={busy !== null}>
+          {t('scan.takePhoto')}
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => galleryInput.current?.click()}
+          disabled={busy !== null}
+        >
+          {t('scan.choosePicture')}
+        </Button>
+        {/* shows or hides the box below, on this same page */}
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => setTypedOpen((open) => !open)}
+          aria-expanded={typedOpen}
+          aria-controls="scan-typed"
+          className={typedOpen ? 'border-blue text-blue' : ''}
+        >
+          {t('scan.typeNumber')}
+        </Button>
+      </div>
 
-      <form onSubmit={handleTyped} className="flex flex-col gap-3 border border-line bg-surface p-4">
+      <form
+        id="scan-typed"
+        ref={typedForm}
+        hidden={!typedOpen}
+        onSubmit={handleTyped}
+        className="flex flex-col gap-3 border border-line bg-surface p-4"
+      >
         <TextField
           label={t('scan.orType')}
           value={typed}
@@ -250,7 +308,9 @@ function Scan() {
                   <span className="min-w-0">
                     <span className="font-semibold">{row.storeName}</span>
                     {index === 0 && outcome.prices.length > 1 && row.inStock !== false && (
-                      <span className="ml-2 text-xs font-semibold tracking-wide text-blue uppercase">{t('compare.cheapest')}</span>
+                      <span className="ml-2 text-xs font-semibold tracking-wide text-blue uppercase">
+                        {t('compare.cheapest')}
+                      </span>
                     )}
                     <span className="block text-xs text-muted">
                       {[
