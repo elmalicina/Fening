@@ -1,7 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import Button from '../components/Button'
-import GoogleButton from '../components/GoogleButton'
 import PasswordField from '../components/PasswordField'
 import Mascot from '../components/Mascot'
 import TextField from '../components/TextField'
@@ -43,9 +42,6 @@ function Login() {
     <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-4">
       <Mascot pose="wave" className="mx-auto h-32" />
       <h1 className="text-2xl sm:text-3xl">{t('common.logIn')}</h1>
-
-      <GoogleButton />
-      <p className="text-center text-sm text-muted">{t('login.orEmail')}</p>
 
       <TextField
         label={t('field.email')}
