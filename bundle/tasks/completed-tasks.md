@@ -316,3 +316,11 @@ Phase 0 (project setup), all on 2026-12-04:
     - App only: the `flatList` flag in `src/lib/categories.ts` (cokolada, bombone, keksi, grickalice) and `src/pages/Search.tsx`, which shows all their Products at once under a count, those sold by more Stores first. Every other subcategory keeps its groups. No migration, no dependency, no scraper change.
     - Tests: the test was written first (`src/lib/categories.test.ts`). `npm test` 242/242, `test:scrapers` 161/161, lint, typecheck and build pass. In real Chrome as a Guest: the four pages show no groups (1,315, 925, 1,295 and 1,021 cards), Sir and Kafa still show theirs; the first Chocolate cards are the ones sold by two Stores.
     - Not confirmed: the page on a phone (about 1,300 cards, the pictures load only when they come into view).
+
+## Brands: bulk import (2026-12-25)
+
+52. **Two commands to add many brands at once**, on branch `feature/brand-import`. Reason: 7,017 Products had no brand after the sweets and dairy scrape, and the Admin screen adds one at a time. Rules and steps: [Brands table and Admin brand tabs](../decisions/admin-brands.md).
+    - `npm run brands:suggest` (reads Supabase, writes a CSV for Excel) and `npm run brands:import` (adds the checked rows; `--dry-run` first). New files in `scrapers/` and two lines in `package.json`; no change to `match`, `ingest`, the scrapers or the app.
+    - One migration, `20261225110804_scraper_can_write_brands.sql`: the `scrapers/` key may add a brand and change spellings (before, it could only read). Applied by the user after telling the team (`db push --dry-run` first).
+    - Tests were written first: 25 new (`npm run test:scrapers` 186/186), typecheck and eslint clean. A real read-only run of `brands:suggest` gave 478 suggested brands found in about 5,480 of the 7,017 names, and `brands:import --dry-run` on that file listed them all without writing.
+    - Not done yet: applying the migration, the real import, and `npm run match` afterwards.

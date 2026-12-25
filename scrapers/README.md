@@ -29,6 +29,8 @@ It is a separate Node.js tool. The React app does not import it, and it does not
 | `npm run scrape:all` | Both of the above |
 | `npm run ingest` | Upload the raw files to Supabase (Stores, Listings, Prices). See "Upload to Supabase" below |
 | `npm run match` | Match the Listings in Supabase into Products. See "Matching in Supabase" below |
+| `npm run brands:suggest` | Suggest brands for the Products that have none: reads Supabase, writes `scrapers/data/brand-suggestions.csv` (see "Brands") |
+| `npm run brands:import` | Add the brands and spellings of a checked CSV file to the `brands` table (see "Brands") |
 | `npm run test:scrapers` | Offline tests (no internet) |
 | `npm run typecheck:scrapers` | TypeScript check of the scraper |
 
@@ -105,6 +107,15 @@ Edit `mappings/confirmed.json`, using the ids from `review-queue.json`, then run
 ### Brands
 
 Brands are found from the list in `lib/brands.ts`. Add new brands and store spellings there (for example, Amko writes "Agrald" for Agragold). A brand that is not in the list is `null`, so it is not matched automatically.
+
+To add many brands at once (instead of one by one in the Admin area):
+
+1. `npm run brands:suggest` reads the Products without a brand and writes `scrapers/data/brand-suggestions.csv` (columns `brand,spelling,products,examples`; if your Excel puts everything in one column, add `--sep=";"`; `--min=5` keeps only brands found in at least 5 names, the default is 3). It only reads Supabase.
+2. Open the file in Excel and delete the rows that are not brands (for example "mix" or "bijela"); fix a name if needed. Save as "CSV UTF-8", so č, ć, š, ž, đ stay.
+3. `npm run brands:import -- scrapers/data/brand-suggestions.csv --dry-run` shows what would be added and which rows are skipped; without `--dry-run` it adds them. Tell the team first: the table is shared. It needs the migration `*_scraper_can_write_brands.sql`.
+4. `npm run match -- --dry-run`, then `npm run match`, so the Products get their brands.
+
+The import only adds (a brand, or a spelling for a brand that exists). It skips an empty spelling, one over 60 characters, and one that another brand already has, the same rules as the Admin "Brands" tab.
 
 ## Adding another supermarket
 
