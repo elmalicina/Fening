@@ -324,3 +324,17 @@ Phase 0 (project setup), all on 2026-12-04:
     - One migration, `20261225110804_scraper_can_write_brands.sql`: the `scrapers/` key may add a brand and change spellings (before, it could only read). Applied by the user after telling the team (`db push --dry-run` first).
     - Tests were written first: 25 new (`npm run test:scrapers` 186/186), typecheck and eslint clean. A real read-only run of `brands:suggest` gave 478 suggested brands found in about 5,480 of the 7,017 names, and `brands:import --dry-run` on that file listed them all without writing.
     - Not done yet: applying the migration, the real import, and `npm run match` afterwards.
+
+## Search: English names for the new groups (2026-12-25)
+
+53. **English group titles for the sweets and dairy categories**, on branch `feature/attribute-names`. The user saw "Kefir and whey surutka · plain" and "Cheese bijeli i svježi" in the English Search page. A read of all 8,670 Products found 35 words of the new categories with no English name; they are in `src/i18n/attributes.ts`. Rules: [Bosnian language and English](../decisions/bosnian-language.md).
+    - `groupTitle` moved from `src/lib/products.ts` to `src/lib/groupTitle.ts` (products.ts exports it again), so it can be tested; a value that only repeats the first word of the category is left out. Of the 204 group titles in the database, only the Bombone one and the Kefir ones change, in Bosnian too.
+    - Tests first: `src/i18n/attributes.test.ts` and `src/lib/groupTitle.test.ts`. `npm test` 282/282, `tsc -b` and eslint clean. No migration, no scraper change.
+    - Left as it is: "Kefir and whey whey" (the Kefir group named "surutka"), and the one Product whose key is only "bombone" now has the same title as the "bombone" group.
+
+## Search: all subcategories as lists (2026-12-25)
+
+54. **Every subcategory is shown as one list, without comparison groups**, on branch `feature/attribute-names` (user's choice). The four sweets subcategories already worked like this (item 51); now Mlijeko, Jogurt, Jaja, Hljeb, Kafa, Sir and all the others do too. "Razno" keeps its groups. Rules: [search order and product lists](../decisions/search-order-and-grouping.md).
+    - App only: `flatList` is true for every subcategory in `src/lib/categories.ts` (the `FLAT_LIST` set is gone) and `Search.tsx` takes the small label on each card from the comparison group of the Product. No migration, no scraper change.
+    - Test first (`src/lib/categories.test.ts`). `npm test` 283/283, `tsc -b`, eslint and `npm run build` pass. In real Chrome as a Guest: Mlijeko, Jogurt, Jaja, Hljeb, Kafa and Sir show no group rows (about 171, 181, 67, 359, 829 and 750 cards), "Razno" still shows its groups.
+    - Not confirmed: how the labels on the cards look, and the pages on a phone (Kafa has about 830 cards).

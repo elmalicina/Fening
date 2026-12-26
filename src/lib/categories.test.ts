@@ -15,14 +15,18 @@ import { OSTALO_TYPES } from './ostaloTypes.ts'
 const subs = MAIN_CATEGORIES.flatMap((main) => main.subcategories)
 
 describe('subcategories shown as one list', () => {
-  it('shows chocolate, candy, biscuits and salty snacks as one list, without comparison groups', () => {
-    for (const id of ['cokolada', 'bombone', 'keksi', 'grickalice']) assert.equal(findSubcategory(id)?.flatList, true, id)
+  it('shows the Products of every subcategory as one list, without comparison groups', () => {
+    for (const sub of subs.filter((item) => item.id !== 'razno')) assert.equal(sub.flatList, true, sub.id)
   })
 
-  it('keeps the comparison groups of every other subcategory', () => {
-    for (const sub of subs.filter((item) => !['cokolada', 'bombone', 'keksi', 'grickalice'].includes(item.id))) {
-      assert.equal(sub.flatList, false, sub.id)
+  it('names some of the ones that used to have groups', () => {
+    for (const id of ['mlijeko', 'jogurt', 'jaja', 'hljeb', 'kafa', 'sir', 'cokolada', 'bombone']) {
+      assert.equal(findSubcategory(id)?.flatList, true, id)
     }
+  })
+
+  it('keeps the groups of "Razno", which are the types of everything the word rules cannot place', () => {
+    assert.equal(findSubcategory('razno')?.flatList, false)
   })
 })
 

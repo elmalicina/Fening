@@ -2,11 +2,13 @@
 // Only the products table is used here, so prices cannot show up, and
 // Listings that are not matched to a Product are never included.
 import { categoryName, findSubcategory, localName, subcategoryOfOstaloType, type Subcategory } from './categories'
-import { ATTRIBUTE_VALUES_EN } from '../i18n/attributes'
+import { groupTitle } from './groupTitle'
 import type { Language } from './translate'
 import { OTHER_TYPE, ostaloType } from './ostaloTypes'
 import { multiStoreCount, sortProductsByStores } from './productOrder'
 import { supabase } from './supabase'
+
+export { groupTitle }
 
 export type Product = {
   id: number
@@ -136,26 +138,6 @@ async function readAllPages(
     all.push(...page)
     if (page.length < PAGE_SIZE) return all
   }
-}
-
-// A readable name made from the comparison group, e.g. "Mlijeko 3.2% · svježe".
-// Unknown values and the ordinary "obično" are left out. Every other value is
-// kept, so that two groups do not get the same name.
-// In English, the category and the attribute values are translated
-// ("Flour wheat T-500"); the Product names themselves never are.
-export function groupTitle(variantKey: string, language: Language = 'bs'): string {
-  const [categoryId, ...attributes] = variantKey.split('|')
-  const values = attributes
-    .map((attribute) => {
-      const [name, value] = attribute.split('=')
-      // yes/no attributes ("integralna=da"): show the name for yes, nothing for no
-      if (value === 'da') return name
-      if (value === 'ne') return ''
-      return value
-    })
-    .filter((value) => value && !value.includes('nepoznato') && value !== 'obično')
-    .map((value) => (language === 'en' ? (ATTRIBUTE_VALUES_EN[value] ?? value) : value))
-  return [categoryName(categoryId, language), values.join(' · ')].filter(Boolean).join(' ')
 }
 
 // The key of the "Razno" group (see the key in groupByComparisonGroup)

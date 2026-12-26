@@ -31,7 +31,6 @@ import {
 import { sortProductsByStores } from '../lib/productOrder'
 import {
   groupByComparisonGroup,
-  groupTitle,
   productImage,
   productsInCategory,
   productsInSubcategory,
@@ -307,6 +306,12 @@ function Search() {
   }, [userId, requestKey, q, sub, wholeCategory])
 
   const current = result?.requestKey === requestKey ? result : null
+  // The label on a card in a flat list: the name of the comparison group the Product is in
+  const titleOf = new Map<number, string>(
+    current && sub?.flatList
+      ? groupByComparisonGroup(current.products, language).flatMap((group) => group.products.map((product) => [product.id, group.title] as const))
+      : [],
+  )
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -505,14 +510,12 @@ function Search() {
           )}
         </ul>
       ) : sub?.flatList ? (
-        // Chocolate, candy, biscuits and snacks have no comparison groups: all the Products at once,
-        // the ones sold by more Stores first
+        // No comparison groups: all the Products of the subcategory at once, the ones sold by more
+        // Stores first. The small label on a card is still the name of its comparison group.
         <div className="flex flex-col gap-3">
           <p className="text-sm text-muted">{tCount('home.productCount', current.products.length)}</p>
           <ul className="grid animate-fade grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {sortProductsByStores(current.products).map((product) =>
-              renderProduct(product, groupTitle(product.variant_key, language)),
-            )}
+            {sortProductsByStores(current.products).map((product) => renderProduct(product, titleOf.get(product.id) ?? ''))}
           </ul>
         </div>
       ) : (
