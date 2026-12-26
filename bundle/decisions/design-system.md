@@ -67,7 +67,7 @@ Fonts, all with č, ć, š, ž, đ: **Outfit** for headings, **Figtree** for bod
 
 ## Layout and components
 
-- Mobile first. Below `lg` (1024px) the navigation is a bar at the bottom; from `lg` it is in a 72px header. Content is at most `max-w-6xl` wide.
+- Mobile first. Below `lg` (1024px) the navigation is a bar at the bottom; from `lg` it is in a 72px header. Labels in the bottom bar stay on one line. The Admin tabs are in two columns below `sm` (640px). Content is at most `max-w-6xl` wide.
 - Shared parts: `AppLayout`, `Button`, `TextField`, `NavIcon`, `ProductImage` (`sm` or `lg`), `ThemeToggle`, `SignInPrompt`, and `buttonClass` so a `Link` can look like a button.
 - Logo files: `public/logo-wordmark.png` (light), `public/logo-wordmark-dark.png` (white letters, light blue details) and `public/logo-icon.png`.
 

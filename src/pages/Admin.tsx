@@ -171,15 +171,17 @@ function Admin() {
         </p>
       </div>
 
-      {/* The tabs. aria-pressed tells screen readers which one is open. */}
-      <div className="flex gap-2 border-b border-line">
+      {/* The tabs. aria-pressed tells screen readers which one is open.
+          Phone: two columns, so all six fit without scrolling sideways.
+          From sm (640px) up: one row. */}
+      <div className="grid grid-cols-2 gap-x-2 border-b border-line sm:flex sm:gap-2">
         {(['waiting', 'history', 'matches', 'brands', 'spellings', 'barcodes'] as const).map((name) => (
           <button
             key={name}
             type="button"
             onClick={() => setTab(name)}
             aria-pressed={tab === name}
-            className="-mb-px min-h-11 rounded-none border-b-2 border-transparent px-3 font-semibold text-muted aria-pressed:border-navy aria-pressed:text-navy"
+            className="-mb-px min-h-11 rounded-none border-b-2 border-transparent px-1 text-sm font-semibold text-muted aria-pressed:border-navy aria-pressed:text-navy sm:px-3 sm:text-base"
           >
             {t(`admin.tab.${name}`)}
             {name === 'waiting' && loaded && !loaded.failed && ` (${loaded.submissions.length})`}

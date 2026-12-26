@@ -109,9 +109,11 @@ function AppLayout({ children }: { children: ReactNode }) {
               <NavLink
                 to={item.to}
                 end={item.to === '/'}
-                // The active tab gets a blue line along its top edge
+                // The active tab gets a blue line along its top edge.
+                // whitespace-nowrap: every label stays on one line, so the
+                // icons are all at the same height
                 className={({ isActive }) =>
-                  `flex min-h-16 flex-col items-center justify-center gap-1 border-t-[3px] text-xs transition-colors ${
+                  `flex min-h-16 flex-col items-center justify-center gap-1 border-t-[3px] text-xs whitespace-nowrap transition-colors ${
                     isActive ? 'border-blue font-bold text-blue' : 'border-transparent font-medium text-muted'
                   }`
                 }
