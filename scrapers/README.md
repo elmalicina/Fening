@@ -31,7 +31,6 @@ It is a separate Node.js tool. The React app uses only four helper files from `l
 | `npm run match` | Match the Listings in Supabase into Products. See "Matching in Supabase" below |
 | `npm run brands:suggest` | Suggest brands for the Products that have none: reads Supabase, writes `scrapers/data/brand-suggestions.csv` (see "Brands") |
 | `npm run brands:import` | Add the brands and spellings of a checked CSV file to the `brands` table (see "Brands") |
-| `npm run test:scrapers` | Offline tests (no internet) |
 | `npm run typecheck:scrapers` | TypeScript check of the scraper |
 
 Options for `scrape` (put them after `--`):
@@ -60,7 +59,6 @@ scrapers/
   stores/               one file per supermarket + index.ts (the list of stores)
   lib/                  shared logic: http, size, normalize, brands, barcode, matching, catalog, io, images, runner
   mappings/confirmed.json   matches confirmed by people (committed to Git)
-  test/                 tests + small fixture files
   data/                 everything generated (ignored by Git)
 ```
 
@@ -167,7 +165,7 @@ Still open: the per-store scraper on/off switch (ticket 02) is postponed, so eve
 `npm run match` reads all Listings and Admin match decisions from Supabase, runs the same matcher as `scrape:build` (`lib/matching.ts`), and saves the result. It never scrapes and can be re-run at any time.
 
 - Every Listing gets a **Product** (`listings.product_id`); Listings that match nothing get a product of their own.
-- **Product ids stay the same between runs**: a group keeps the product its Listings already have, new products are only created for new groups, and products are never deleted (shopping lists will point to them). Logic and tests: `lib/products.ts`, `test/products.test.ts`.
+- **Product ids stay the same between runs**: a group keeps the product its Listings already have, new products are only created for new groups, and products are never deleted (shopping lists will point to them). Logic: `lib/products.ts`.
 - **Decisions** (`match_decisions`, "same" or "not_same") always win over the matcher, and a decided pair is never put on the review list again.
 - **Review list** (`match_review_items`): uncertain pairs (score 0.70 to 0.90, unknown brand, conflicts) for Admins. It is the only thing refreshed on each run.
 - Tables and security rules: `supabase/migrations/20261211150000_create_products_and_matching.sql`.

@@ -23,7 +23,7 @@ English option.
 - **Reading receipts:** PaddleOCR in the browser (`ppu-paddle-ocr`)
 - **Reading barcodes:** `barcode-detector`
 - **Collecting prices:** Node.js scripts and Playwright
-- **Checks:** ESLint and the Node.js test runner
+- **Checks:** ESLint and TypeScript
 
 ## How to run it
 
@@ -67,8 +67,6 @@ newer (23.6 or newer for version 23). It works on Windows and macOS.
 | `npm run build` | checks the types and builds the app into `dist/` |
 | `npm run preview` | shows the built app |
 | `npm run lint` | checks the code with ESLint |
-| `npm test` | runs the tests of the app |
-| `npm run test:scrapers` | runs the tests of the scraper |
 | `npm run typecheck:scrapers` | checks the types of the scraper |
 
 The commands that collect prices and save them to the database are in
@@ -86,7 +84,6 @@ The commands that collect prices and save them to the database are in
 | `scrapers/` | scripts that collect prices and match the same products |
 | `supabase/migrations/` | SQL files that create the database |
 | `scripts/` | check of the Supabase connection |
-| `docs/ocr-samples/` | text of sample receipts, used by the tests |
 
 ## Database
 
