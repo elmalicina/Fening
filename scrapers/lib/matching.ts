@@ -1,25 +1,3 @@
-// Hybrid product matching: decides which store listings are EXACTLY the same product.
-//
-// A "listing" is one product in one store ("tropic:202481"). A "product" is the real
-// item on the shelf, which can be sold by several stores. Each listing goes through
-// these steps; stronger evidence comes first:
-//
-//   1. confirmed   – a person confirmed it in mappings/confirmed.json
-//   2. barcode     – same valid EAN/GTIN barcode
-//   3. name-exact  – same category, brand, size, variant attributes and name words
-//   4. name-fuzzy  – same category, brand and size, and very similar name words
-//   5. review      – uncertain or conflicting pairs are NOT linked; they are written
-//                    to the review queue for a person to decide
-//
-// Rules that prevent wrong matches:
-//   - unknown brand or unknown size: never linked automatically across stores
-//   - different variant attributes (fat %, flavour type, ...): never linked automatically
-//   - a fuzzy link may never put two listings of the SAME store into one product
-//   - pairs confirmed as "notSame" are never linked
-//
-// This is separate from the variantKey (comparison group), which groups similar,
-// interchangeable products (e.g. all 2.8% UHT milk of any brand).
-
 import type { MatchThresholds } from '../config.ts';
 import { diceSimilarity } from './normalize.ts';
 
@@ -27,19 +5,14 @@ export interface MatchListing {
   listingId: string;
   store: string;
   name: string;
-  /** Basket category id, or 'ostalo' when unknown. */
   category: string;
   brand: string | null;
-  /** From size.ts sizeKey(), null when unknown. */
   sizeKey: string | null;
-  /** Variant attributes, e.g. "masnoća=2.8%|vrsta=svježe". */
   attrsKey: string;
   tokens: string[];
-  /** Valid GTIN-14 or null. */
   gtin14: string | null;
 }
 
-/** Content of mappings/confirmed.json (edited by people). */
 export interface ConfirmedMappings {
   sameAs: { listing: string; sameAs: string; note?: string }[];
   notSame: { a: string; b: string; note?: string }[];
@@ -71,7 +44,6 @@ export function matchListings(listings: MatchListing[], mappings: ConfirmedMappi
   const review: ReviewItem[] = [];
   const methodOf = new Map<string, MatchMethod>();
 
-  // --- "Union-find": every listing starts as its own group; linking merges groups. ---
   const parent = new Map(listings.map((l) => [l.listingId, l.listingId]));
   const root = (id: string): string => {
     let r = id;
@@ -91,7 +63,6 @@ export function matchListings(listings: MatchListing[], mappings: ConfirmedMappi
     });
   };
 
-  /** Merge the groups of x and y. Returns false if a "notSame" rule forbids it. */
   const link = (x: string, y: string, method: MatchMethod): boolean => {
     const rx = root(x), ry = root(y);
     if (rx === ry) return true;
@@ -109,16 +80,14 @@ export function matchListings(listings: MatchListing[], mappings: ConfirmedMappi
     review.push({ a: p.listingId, b: q.listingId, nameA: p.name, nameB: q.name, score: round2(score), reason });
   };
 
-  // 1. Confirmed mappings
   for (const m of mappings.sameAs) {
     const a = byId.get(m.listing), b = byId.get(m.sameAs);
-    if (!a || !b) continue; // listing not in this run (store not scraped): nothing to do
+    if (!a || !b) continue;
     if (!link(a.listingId, b.listingId, 'confirmed')) {
       warnings.push(`confirmed mapping ${m.listing} = ${m.sameAs} conflicts with a "notSame" entry – not applied`);
     }
   }
 
-  // 2. Barcodes
   const byGtin = groupBy(listings.filter((l) => l.gtin14), (l) => l.gtin14!);
   for (const group of byGtin.values()) {
     for (const other of group.slice(1)) {
@@ -128,12 +97,10 @@ export function matchListings(listings: MatchListing[], mappings: ConfirmedMappi
     }
   }
 
-  // 3. Exact name key (only when category, brand and size are all known)
   const known = listings.filter((l) => l.category !== 'ostalo' && l.brand && l.sizeKey);
   const byKey = groupBy(known, (l) => [l.category, l.brand, l.sizeKey, l.attrsKey, l.tokens.join(' ')].join('|'));
   for (const group of byKey.values()) for (const other of group.slice(1)) link(group[0].listingId, other.listingId, 'name-exact');
 
-  // 4. Fuzzy, within the same category + brand + size, across different stores
   const autoPairs: { a: MatchListing; b: MatchListing; score: number }[] = [];
   for (const group of groupBy(known, (l) => `${l.category}|${l.brand}|${l.sizeKey}`).values()) {
     for (const [a, b] of pairs(group)) {
@@ -145,7 +112,6 @@ export function matchListings(listings: MatchListing[], mappings: ConfirmedMappi
       else addReview(a, b, score, 'similar name, not sure');
     }
   }
-  // Best scores first, so each listing gets its closest match.
   autoPairs.sort((p, q) => q.score - p.score || p.a.listingId.localeCompare(q.a.listingId) || p.b.listingId.localeCompare(q.b.listingId));
   for (const { a, b, score } of autoPairs) {
     const ra = root(a.listingId), rb = root(b.listingId);
@@ -155,19 +121,17 @@ export function matchListings(listings: MatchListing[], mappings: ConfirmedMappi
     else link(a.listingId, b.listingId, 'name-fuzzy');
   }
 
-  // 5. Candidates with an unknown brand: never linked, only suggested when names are nearly equal
   const noBrand = listings.filter((l) => l.category !== 'ostalo' && l.sizeKey && (!l.brand));
   for (const a of noBrand) {
     for (const b of listings) {
       if (b.store === a.store || b.category !== a.category || b.sizeKey !== a.sizeKey) continue;
-      if (!b.brand && b.listingId < a.listingId) continue; // each brandless pair once
+      if (!b.brand && b.listingId < a.listingId) continue;
       if (root(a.listingId) === root(b.listingId) || isNotSame(a.listingId, b.listingId)) continue;
       const score = diceSimilarity(a.tokens, b.tokens);
       if (score >= thresholds.autoMatch) addReview(a, b, score, 'brand unknown – please confirm');
     }
   }
 
-  // --- Product ids: barcode if there is one, else the first listing id of the group ---
   const productIdOf = new Map<string, string>();
   for (const ids of members.values()) {
     const sorted = [...ids].sort();
@@ -180,7 +144,6 @@ export function matchListings(listings: MatchListing[], mappings: ConfirmedMappi
     }
   }
 
-  // Drop review pairs that were linked anyway (except data conflicts), remove repeats, stable order.
   const seen = new Set<string>();
   const finalReview = review
     .filter((r) => r.reason.startsWith('same barcode') || productIdOf.get(r.a) !== productIdOf.get(r.b))

@@ -1,7 +1,3 @@
-// Turns rows of the `brands` table into the Brand list the matcher uses.
-// The table keeps what an Admin typed, so each spelling is written here the
-// way product names are compared (lowercase, no diacritics, see normalize.ts).
-
 import type { Brand } from './brands.ts';
 import { normalizeText } from './normalize.ts';
 

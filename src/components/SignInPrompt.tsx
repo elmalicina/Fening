@@ -10,15 +10,10 @@ type SignInPromptProps = {
   message: string
 }
 
-// A small window over the page that asks a Guest to log in or sign up.
-// It uses the browser's own <dialog> element: showModal() puts it on top,
-// dims the page behind it, keeps the keyboard inside it, and closes it on Esc.
 function SignInPrompt({ open, onClose, title, message }: SignInPromptProps) {
   const { t } = useT()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  // React says whether it should be open; the <dialog> itself is opened and
-  // closed with its own functions.
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
@@ -29,19 +24,13 @@ function SignInPrompt({ open, onClose, title, message }: SignInPromptProps) {
   return (
     <dialog
       ref={dialogRef}
-      // Esc: tell the page straight away, and let the effect above close the
-      // dialog. (If the browser closed it by itself, it would only say so a
-      // moment later, and a button clicked in between would not reopen it.)
       onCancel={(event) => {
         event.preventDefault()
         onClose()
       }}
-      // any other way it gets closed: pass it on only if it is really still
-      // closed (a late message must not close a window opened again since)
       onClose={() => {
         if (!dialogRef.current?.open) onClose()
       }}
-      // a click on the dimmed area (the dialog itself, not its content) closes it
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
@@ -62,7 +51,6 @@ function SignInPrompt({ open, onClose, title, message }: SignInPromptProps) {
           </Link>
           <button
             type="button"
-            // tell the page straight away; the effect above then closes the dialog
             onClick={onClose}
             className="min-h-11 font-semibold text-muted hover:text-navy"
           >

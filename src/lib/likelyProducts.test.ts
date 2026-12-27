@@ -1,4 +1,3 @@
-// Tests for ranking likely existing Products (ticket 15). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { rankLikelyProducts, words, type CandidateProduct } from './likelyProducts.ts'
@@ -35,9 +34,9 @@ describe('rankLikelyProducts', () => {
 
   it('ranks by shared words, and the same size counts extra', () => {
     const products = [
-      product(1, 'Mlijeko trajno 2.8%', 'Meggle', '0.5 l'), // meggle, mlijeko, trajno, 2.8 = 4
-      product(2, 'Mlijeko trajno 2.8%', 'Meggle', '1 l'), // the same 4 + size = 5
-      product(3, 'Jogurt', 'Meggle', '1 l'), // meggle + size = 2
+      product(1, 'Mlijeko trajno 2.8%', 'Meggle', '0.5 l'),
+      product(2, 'Mlijeko trajno 2.8%', 'Meggle', '1 l'),
+      product(3, 'Jogurt', 'Meggle', '1 l'),
     ]
     assert.deepEqual(
       rankLikelyProducts(submitted, products).map((p) => p.id),

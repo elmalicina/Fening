@@ -23,28 +23,24 @@ dist-ssr
 *.sln
 *.sw?
 
-# Claude Code
-# .claude/skills is a link to .agents/skills, created on each computer
-# by scripts/setup-skills.mjs. The real skills in .agents/skills ARE committed.
-/.claude/skills
-# Personal Claude Code settings (not shared with the team)
-/.claude/settings.local.json
+# Claude Code tools and settings: only on each computer, not part of the project
+/.agents/
+/.claude/
+/.impeccable/
+/skills-lock.json
 
 # Environment files (secrets). Only the example file is shared.
 .env
 .env.*
 !.env.example
 
-# Python virtual environment (only used to validate the project wiki)
+# Python virtual environment
 .venv/
 
 # Scraper: everything it generates (raw store data, catalog, review queue,
 # downloaded images, test-run folders). mappings/confirmed.json IS committed.
 /scrapers/data/
 /scrapers/**/*.tmp
-
-# OCR spike (ticket 06): real receipt photos must never be committed
-/spikes/ocr/receipts/
 
 # ------------------------------------------------------------------
 # Rules from the original GitHub Node.js .gitignore (remote repository).

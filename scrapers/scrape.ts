@@ -1,14 +1,3 @@
-// Scrape the staple basket from each store into <data>/raw/<store>.json.
-//
-// Usage (from the repo root):
-//   npm run scrape                                   all stores, all categories
-//   npm run scrape -- tropic amko                    only these stores
-//   npm run scrape -- --categories=mlijeko,jaja      only these basket categories
-//   npm run scrape -- --limit=5 --max-pages=1        fewer products / pages (default: all)
-//   npm run scrape -- --delay=4000                   slower (ms between requests)
-//   npm run scrape -- --images                       also download product images
-//   npm run scrape -- --out=test-run                 write to scrapers/data/test-run
-
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { CATEGORIES } from './basket.ts';
@@ -53,7 +42,6 @@ try {
   ctx = {
     options: {
       categories,
-      // No --limit: take every product in each category.
       limit: flags.limit === undefined ? undefined : positiveInt('limit', flags.limit, 1),
       maxPages: positiveInt('max-pages', flags['max-pages'], 30),
       http: { ...HTTP, delayMs: positiveInt('delay', flags.delay, HTTP.delayMs) },
@@ -69,7 +57,6 @@ if (unknownStores.length) fail(`unknown store: ${unknownStores.join(', ')}. Know
 const chosen = positionals.length ? STORE_SCRAPERS.filter((s) => positionals.includes(s.id)) : STORE_SCRAPERS;
 
 console.log(`Output folder: ${outDir}`);
-// Playwright is loaded only when a chosen store needs a browser.
 const needsBrowser = chosen.some((s) => s.needsBrowser);
 const browser = needsBrowser ? await (await import('playwright')).chromium.launch() : undefined;
 let results;

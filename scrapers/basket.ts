@@ -1,28 +1,11 @@
-// The staple basket: what to fetch from each store, and how to recognise
-// and sub-classify products once they're scraped.
-//
-// sources:  per-store query (Tropic: WooCommerce category id or search term,
-//           Amko: merchandise group code). Bingo has no search – all its
-//           online items are scraped and classified by name.
-// match:    product name must match this ...
-// exclude:  ... and must not match this.
-// attrs:    attribute extractors -> value string (or undefined = unknown).
-//           category + attrs together form the variant key (the comparison group:
-//           similar/interchangeable products, NOT the exact product identity).
-// A product the store itself files under a source *category/group* (not a search)
-// is accepted even if its name lacks the keyword (e.g. "Knjaz Milos 1,5 l"), unless excluded.
-
-/** Reads one attribute (e.g. fat %) from a product name; undefined = unknown. */
 export type AttrFn = (name: string) => string | undefined;
 
-/** How one store is queried for one category. */
 export interface StoreSource {
-  category?: number | number[]; // Tropic: WooCommerce category id (or several, joined with commas)
-  search?: string; // Tropic: search term
-  group?: string | string[]; // Amko: merchandise group code (or several; a parent code like "02.04." takes its children too)
+  category?: number | number[];
+  search?: string;
+  group?: string | string[];
 }
 
-/** One value, a list of values or nothing, always as a list. */
 export function asList<T>(value: T | T[] | undefined): T[] {
   if (value === undefined) return [];
   return Array.isArray(value) ? value : [value];
@@ -48,15 +31,10 @@ const percent: AttrFn = (n) => {
 };
 const bio = has(/\b(bio|organsk\w*|eko)\b/i, 'bio', 'obično');
 
-// Flavoured milk ("Čokoladno mlijeko", "Mlijeko sa ukusom jagode") is milk.
-// A flavour word anywhere else means another product, e.g. a chocolate bar.
-// (\s+ because some shop names have double spaces)
 const flavouredMilk = /([čc]okoladno|cok)\s+mlijeko|mlijeko\s+([čc]okoladno|sa\s+(u|o)kusom)/;
 const flavourWord = /[čc]okolad|kakao|kokos|vanil|jagod|banan/;
 const notMilk = /zob|riž|riz|soj|badem|kiselo|kondenz|biljn|[šs]e[ćc]ernic|^set\s|kafa|cappuc|desert|puding|tijelo|čišćenj|ciscenj|losion|sir\b|vrhnj|frappuc|starbucks/;
 
-// Fruit, protein and B.Aktiv yogurts are yogurt. Their words are only accepted
-// when the name starts as a yogurt, so a "jagoda jogurt" sweet stays out.
 const yogurtStart = /^\s*((gr[čc]ki(\s+tip)?|vo[ćc]ni|sutas)\s+)?(mojjogurt|jogurt|skyr|b[.-]?\s?aktiv)/;
 const yogurtExtra = /vo[ćc]n|voocn|jagod|bor[eo]|vanil|čokolad|cokolad|breskv|[šs]umsk|banan|protein|aktiv|drink/;
 const notYogurt = /griz|musli|piće|pice|kefir|surutk|keks|bombon|sladoled|[šs]ampon|namaz|[čc]ips|chips/;
@@ -66,10 +44,8 @@ export const CATEGORIES: Category[] = [
     id: 'mlijeko', name: 'Mlijeko',
     sources: { tropic: { category: 12953 }, amko: { group: '04.01.01.' } },
     match: /\bmlijeko\b/i,
-    // not milk, or: a flavour word in a name that does not say flavoured milk
     exclude: new RegExp(`${notMilk.source}|^(?!.*(${flavouredMilk.source})).*(${flavourWord.source})`, 'i'),
     attrs: {
-      // keeps flavoured milk out of the comparison groups of plain milk
       'okus': pick([
         [/[čc]okolad|cok\s+mlijeko|kakao/i, 'čokoladno'],
         [/jagod/i, 'jagoda'],
@@ -82,7 +58,6 @@ export const CATEGORIES: Category[] = [
         [/svje[žz]|pasteriz/i, 'svježe'],
         [/trajno|uht|dugotraj/i, 'trajno (UHT)'],
       ], 'trajno (UHT)'),
-      // powdered milk is not compared with liquid milk
       'oblik': has(/u\s+prahu/i, 'u prahu', 'obično'),
       'bio': bio,
     },
@@ -95,7 +70,6 @@ export const CATEGORIES: Category[] = [
     attrs: {
       'masnoća': percent,
       'vrsta': has(/gr[čc]k/i, 'grčki', 'obični'),
-      // keeps these out of the comparison groups of plain yogurt
       'dodaci': pick([
         [/protein|skyr/i, 'proteinski'],
         [/aktiv/i, 'B.Aktiv'],
@@ -147,8 +121,6 @@ export const CATEGORIES: Category[] = [
     id: 'secer', name: 'Šećer',
     sources: { tropic: { search: 'secer' }, amko: { group: '03.01.03.' } },
     match: /[šs]e[ćc]er/i,
-    // The name has to START as sugar: dispensers, coffee "sa šećerom" and
-    // products "bez šećera" only mention it.
     exclude: /vanil|kukuruz|limunt|bombon|čokolad|cokolad|arom|^(?!\s*((bijeli|sme[đd]i|kokosov|organski|prirodni|vo[ćc]ni|imperijal|bosanska)\s+)*([šs]e[ćc]er(?![a-z])|kocka))/i,
     attrs: {
       'vrsta': pick([[/sme[đd]/i, 'smeđi'], [/prah/i, 'u prahu'], [/kock/i, 'kocke'], [/kokos/i, 'kokosov']], 'bijeli kristal'),
@@ -217,11 +189,9 @@ export const CATEGORIES: Category[] = [
     id: 'kafa', name: 'Kafa',
     sources: { tropic: { category: 12743 }, amko: { group: '01.03.01.' } },
     match: /kaf[ae]|coffee|espresso|kapsul|dolce gusto|cappuc/i,
-    // also out: whitener, coffee substitutes, cocoa and children's drinks
     exclude: /aparat|šolj|solj|filter za|mlin|bjelilo|dodatak za kafu|zamjena za kafu|cikorij|topla [čc]okolada|[čc]okolada vru[ćc]a|^napitak (kakao|topla)|^(instant )?napitak \d|instant napitak|kakao \d|nesqu|boni quick|dje[čc]ij|pahuljice|set (kutija|za)|gugul/i,
     attrs: {
       'oblik': pick([
-        // ready to drink (sold in ml); iced coffee powder stays "instant"
         [/hladna kafa|kafa hladna|ledena kafa|kafa ledena|\d\s?ml\b|flert/i, 'hladna'],
         [/kapsul|caps|pod/i, 'kapsule'],
         [/instant|3 ?u ?1|2 ?u ?1|cappuc|nes/i, 'instant'],
@@ -240,29 +210,23 @@ export const CATEGORIES: Category[] = [
     id: 'voda', name: 'Voda',
     sources: { tropic: { category: 12486 }, amko: { group: '01.02.02.' } },
     match: /\bvoda\b/i,
-    // juices and iced tea are sold next to water, but are not water
     exclude: /toaletn|parfem|micel|kolonj|destil|oksidan|za pegl|^sok |[čc]aj ledeni/i,
     attrs: {
-      // the first match wins: "prirodna gazirana" is sparkling, "prirodna mineralna" is still
       'vrsta': pick([
         [/negazir|still/i, 'negazirana'],
         [/gazir/i, 'gazirana / mineralna'],
         [/prirodn|izvorsk/i, 'negazirana'],
         [/mineral|soda|kiseljak|knjaz/i, 'gazirana / mineralna'],
-        // a water that says nothing is still, so it shares a group with 'negazirana'
       ], 'negazirana'),
-      // flavoured water and vitamin / functional drinks
       'okus': has(
         /aroma|okus|vitamin|napitak|funkcional|detox|kolagen|b\.c\.a\.a|aloe|antiox|immun|imuno|aquarius|cedevita go|exotic|remix|tonic|limun|limet|\blim\b|lemon|menta|marakuj|jagod|breskv|\bnar\b|naran[džcč]|bazg|zova|kru[šs]k|jabuk|ananas|mango|ribizl|borovnic|kupin|dunja|smokv|kokos/i,
         'aromatizirana', 'bez okusa'),
     },
   },
-  // ---- sweets and snacks, then dairy (order matters: when a name fits two categories and the
-  // store's own category is not one of them, the first one in this list wins)
   {
     id: 'keksi', name: 'Keksi i kolači',
     sources: {
-      tropic: { category: [12361, 12825] }, // Keks, Industrijski kolači
+      tropic: { category: [12361, 12825] },
       amko: { group: ['02.01.01.', '02.01.02.', '02.01.03.', '02.01.04.', '02.01.05.', '02.01.06.', '02.01.07.'] },
     },
     match: /keks|biskvit|napolitan|kroasan|croissant|[šs]trudl|pi[šs]kot|rolat|medenjak|kola[čc]|vafl|wafer|oblatn|\bpetit\b|plazma|krofn|ma?fin|muffin|piti[cč]|cream pita|roler|stangl|lisnat/i,
@@ -280,7 +244,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: 'grickalice', name: 'Slane grickalice',
-    sources: { tropic: { category: 12491 }, amko: { group: '02.04.' } }, // Slani konditori; Grickalice
+    sources: { tropic: { category: 12491 }, amko: { group: '02.04.' } },
     match: /[čc]ips|chips|clipsy|flips|smoki|krek|perec|kikiriki|koki[čc]|grisin|tortilj|nachos|bruschett|tarallin|grickal|bake rolls|hljebn/i,
     exclude: /maslac\s+(od\s+)?kikiri|kikiri\w*\s+maslac|namaz|bra[šs]no|sirup|mlijeko/i,
     attrs: {
@@ -297,7 +261,6 @@ export const CATEGORIES: Category[] = [
   {
     id: 'bombone', name: 'Bombone i žvake',
     sources: {
-      // Bombone, Žvake, Lizalice, Žele, Ratluk
       tropic: { category: [12356, 12723, 13427, 13868, 13937] },
       amko: { group: ['02.01.08.', '02.01.09.'] },
     },
@@ -314,13 +277,10 @@ export const CATEGORIES: Category[] = [
   {
     id: 'cokolada', name: 'Čokolada',
     sources: {
-      // Čokolada, Praline, Bombonjera, Čoko dražeji i deserti
       tropic: { category: [12518, 12300, 12932, 12502] },
-      // čokolade (three weights), bombonjere, čokoladna jaja, praline i pločice
       amko: { group: ['02.01.10.', '02.01.11.', '02.01.12.', '02.01.13.', '02.01.14.', '02.01.15.'] },
     },
     match: /[čc]okolad|[čc]oko\b|(^|[^a-zčćšžđ])[čc]ok(?![a-zčćšžđ])|choco|prali[nm]|bombonjer|dra[žz]e/i,
-    // hot chocolate is a drink (Kakao i topla čokolada), not a bar
     exclude: /vru[ćc]a|topla|instant|cappuc|nescaf|napit|drink|shake|puding|sladoled|\bsok\b|sirup/i,
     attrs: {
       'vrsta': pick([
@@ -334,8 +294,7 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: 'kefir', name: 'Kefir i surutka',
-    // Amko files kefir under its yogurt group, so it is found there by name
-    sources: { tropic: { category: [13285, 13196] } }, // Kefir, Surutka
+    sources: { tropic: { category: [13285, 13196] } },
     match: /kefir|surutk|acidophil|acidofil/i,
     exclude: /sladoled|kozmet|[šs]ampon|losion/i,
     attrs: {
@@ -346,7 +305,6 @@ export const CATEGORIES: Category[] = [
   },
   {
     id: 'kajmak', name: 'Kajmak',
-    // Amko files kajmak with cream (04.02.02.), so it is found there by name
     sources: { tropic: { category: 13109 } },
     match: /kajmak/i,
     exclude: /punjen|paprik|burek|pita\b|[čc]evap|sendvi|pljeskav|lepinj/i,
@@ -355,9 +313,7 @@ export const CATEGORIES: Category[] = [
   {
     id: 'vrhnje', name: 'Pavlaka i vrhnje',
     sources: {
-      // Pavlaka, Vrhnje za kuvanje, Mileram, Šlagovi i kreme
       tropic: { category: [13033, 13210, 13375, 13628] },
-      // cream, kajmak and cheese spreads: kajmak and cheese are sorted out by name
       amko: { group: '04.02.02.' },
     },
     match: /pavlak|vrhnj|mileram|vajkrem|creamy|[šs]lag|krem za kuh|krem za kuvan/i,
@@ -387,7 +343,6 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-/** Basket categories this store has a source for, optionally limited to `onlyIds`. */
 export function categoriesForStore(store: string, onlyIds?: string[]): Category[] {
   return CATEGORIES.filter((c) => c.sources[store] && (!onlyIds || onlyIds.includes(c.id)));
 }

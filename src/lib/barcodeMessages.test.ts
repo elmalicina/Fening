@@ -1,4 +1,3 @@
-// Tests for the message an Admin sees when saving a barcode fails. Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { saveBarcodeError } from './barcodeMessages.ts'

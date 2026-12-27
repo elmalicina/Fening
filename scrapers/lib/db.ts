@@ -1,12 +1,7 @@
-// Supabase connection for the scraper's own commands (npm run ingest, npm run match).
-// Uses the SECRET key from scrapers/.env.local. The secret key skips all security
-// rules: it never goes into Git, a VITE_ variable or the React app.
-
 import path from 'node:path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { SCRAPER_DIR } from '../config.ts';
 
-/** True for a secret key (sb_secret_...) or a legacy service_role key. */
 export function isSecretKey(k: string): boolean {
   if (k.startsWith('sb_secret_')) return true;
   try {
@@ -16,7 +11,6 @@ export function isSecretKey(k: string): boolean {
   }
 }
 
-/** Connect with the secret key, or throw a clear error (the key itself is never shown). */
 export function secretClient(): SupabaseClient {
   try {
     process.loadEnvFile(path.join(SCRAPER_DIR, '.env.local'));
@@ -30,7 +24,6 @@ export function secretClient(): SupabaseClient {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-/** Supabase returns at most 1000 rows per read, so read page by page. */
 export async function readAll<T>(
   label: string,
   page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,

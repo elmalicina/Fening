@@ -1,6 +1,3 @@
-// Every text of the app in English. The keys are the same as in bs.ts:
-// the type below makes TypeScript report a missing or extra key.
-// English has only two plural forms, so .few is the same as .other.
 import type { MessageKey } from './bs.ts'
 
 export const en: Record<MessageKey, string> = {
@@ -62,7 +59,6 @@ export const en: Record<MessageKey, string> = {
   'home.categories': 'Browse categories',
   'home.searchAll': 'Search all products →',
 
-  // form checks (src/lib/validation.ts)
   'validation.emailRequired': 'Email is required.',
   'validation.emailInvalid': 'Enter a valid email address, for example name@example.com.',
   'validation.usernameRequired': 'Username is required.',
@@ -103,7 +99,6 @@ export const en: Record<MessageKey, string> = {
   'validation.barcodeStoreCode': 'This is a store’s own code (for example on weighed food), not a product barcode. Leave it empty.',
   'validation.barcodeInvalid': 'This barcode is not valid.',
 
-  // login, barcode, brand and receipt messages (src/lib)
   'auth.wrongCredentials': 'The email or the password is wrong. Check both and try again.',
   'auth.notConfirmed': 'Your email is not confirmed yet. Open the link we sent you, then log in.',
   'auth.tooManyAttempts': 'Too many attempts. Wait a few minutes and try again.',
@@ -119,7 +114,6 @@ export const en: Record<MessageKey, string> = {
   'receiptForm.chooseProduct': 'Choose a product, or choose “New product”.',
   'receiptForm.duplicateProduct': 'This product is already on another line. Send it only once.',
 
-  // shared components
   'common.loading': 'Loading…',
   'common.logIn': 'Log in',
   'common.createAccount': 'Create an account',
@@ -149,7 +143,6 @@ export const en: Record<MessageKey, string> = {
   'unit.l': 'l (litres)',
   'unit.kom': 'kom (pieces)',
 
-  // login messages (App.tsx)
   'requireLogin.list': 'Log in to see this list.',
   'requireLogin.submitPrice': 'Log in to submit a price you saw in a store.',
   'requireLogin.newProduct': 'Log in to submit a product that is not in Fening yet.',
@@ -158,7 +151,6 @@ export const en: Record<MessageKey, string> = {
   'requireLogin.profile': 'Log in to see your profile.',
   'requireLogin.submissions': 'Log in to see the prices you submitted.',
 
-  // auth pages
   'field.email': 'Email',
   'field.password': 'Password',
   'field.username': 'Username',
@@ -201,7 +193,6 @@ export const en: Record<MessageKey, string> = {
   'profile.saved': 'Username saved.',
   'profile.logOut': 'Log out',
 
-  // shopping lists
   'guestList.newListTitle': 'Log in to make more lists',
   'guestList.newListText': 'As a guest you have one temporary list. Log in or create an account to make several named lists.',
   'guestList.renameTitle': 'Log in to name your list',
@@ -239,7 +230,6 @@ export const en: Record<MessageKey, string> = {
   'saveList.notSaved': 'Your temporary list ({products}) is not saved yet.',
   'saveList.saveIt': 'Save it…',
 
-  // my submissions
   'mySubmissions.title': 'My submissions',
   'mySubmissions.intro': 'Prices and new products you sent in. An approved price shows up in comparisons.',
   'mySubmissions.fromReceipt': 'Send prices from a receipt',
@@ -250,7 +240,6 @@ export const en: Record<MessageKey, string> = {
   'mySubmissions.seen': 'seen {date}',
   'mySubmissions.isNew': 'new product',
 
-  // one list and compare
   'list.saveFailed': 'Couldn’t save the change. Try again.',
   'list.confirmDelete': 'Delete “{name}” and all its products? This can’t be undone.',
   'list.deleteFailed': 'Couldn’t delete the list. Try again.',
@@ -299,7 +288,6 @@ export const en: Record<MessageKey, string> = {
   'compare.outdated.few': 'May be outdated ({count} days old)',
   'compare.outdated.other': 'May be outdated ({count} days old)',
 
-  // search
   'search.created': 'Created “{name}”. Products you add now go there.',
   'search.added': 'Added {product} to “{list}”.',
   'search.addFailed': 'Couldn’t add the product. Try again.',
@@ -327,7 +315,6 @@ export const en: Record<MessageKey, string> = {
   'search.none': 'No products found.',
   'search.cantFind': 'Can’t find the product?',
 
-  // submit a price and a new product
   'submit.chooseStore': 'Choose a store.',
   'submit.priceFailed': 'Couldn’t send the price. The store may have an online price now. Try again or choose another store.',
   'submit.back': '← Back to search',
@@ -355,13 +342,11 @@ export const en: Record<MessageKey, string> = {
   'field.barcodePlaceholder': 'The number under the stripes on the package',
   'newProduct.send': 'Send product',
 
-  // receipt photo errors
   'photo.notPhoto': 'This file could not be opened as a photo. Choose a JPEG or PNG photo.',
   'photo.noCanvas': 'This browser could not prepare the photo.',
   'photo.tooLarge': 'This photo is too large. Try another one.',
   'photo.unusable': 'This photo could not be used.',
 
-  // receipt page
   'receipt.confirmStartOver': 'Remove the photo and all lines, and start over?',
   'receipt.noneRead': 'No products could be read. Add the lines by hand below, or try a sharper photo.',
   'receipt.found.one': 'Found {count} line. Tick the ones you want to send and check every value.',
@@ -405,7 +390,6 @@ export const en: Record<MessageKey, string> = {
   'receipt.sendPrices.other': 'Send {count} prices',
   'receipt.startOver': 'Start over',
 
-  // receipt line and product picker
   'line.hardToRead': 'Name was hard to read',
   'line.noPrice': 'No price',
   'line.checkPrice': 'Check the price',
@@ -435,7 +419,6 @@ export const en: Record<MessageKey, string> = {
   'picker.showing': 'Showing {shown} of {total}. Add a word to find the right one.',
   'picker.choose': 'Choose the product from the receipt:',
 
-  // scan
   'scan.reading': 'Reading the barcode…',
   'scan.looking': 'Looking for the product…',
   'scan.lookFailed': 'Couldn’t look for the product. Try again.',
@@ -469,7 +452,6 @@ export const en: Record<MessageKey, string> = {
   'scan.addToMine': 'Add to my list',
   'scan.openList': 'Open the list',
 
-  // admin barcodes
   'barcodes.intro': 'Search a product, then type the barcode printed under the stripes on its package. Users can scan it on the Scan page.',
   'barcodes.searchLabel': 'Search a product',
   'barcodes.placeholder': 'Product name, for example Kafa',
@@ -487,7 +469,6 @@ export const en: Record<MessageKey, string> = {
   'barcodes.remove': 'Remove barcode',
   'barcodes.notSaved': 'The barcode was not saved. Are you logged in as an Admin?',
 
-  // admin area
   'admin.approved': 'Approved: {product} at {store} now shows {price}.',
   'admin.rejected': 'Rejected: {product} at {store}. Nothing public changed.',
   'admin.linked': 'Linked to {product}: {store} now shows {price}.',
@@ -549,7 +530,6 @@ export const en: Record<MessageKey, string> = {
   'admin.receiptLine': 'Receipt line:',
   'admin.remembers': 'Approving remembers this name for {store}.',
 
-  // admin set price and matches
   'adminPrice.saveFailed': 'Couldn’t save the price. Try again.',
   'adminPrice.title': 'Set a price',
   'adminPrice.intro': 'For stores without an online price for this product. The price is shown to everyone right away. To correct a price, enter the right one: the newest price is shown.',
@@ -572,7 +552,6 @@ export const en: Record<MessageKey, string> = {
   'matches.unknown': 'Brand and size unknown',
   'matches.openShop': 'Open in the store’s web shop',
 
-  // admin brands
   'brands.setTo': 'brand set to {brand}.',
   'brands.setToNew': 'brand set to {brand} (new brand added).',
   'brands.markedNone': 'marked as “no brand, on purpose”.',
@@ -606,7 +585,6 @@ export const en: Record<MessageKey, string> = {
   'brands.notSaved': 'The brand was not saved. Are you logged in as an Admin?',
   'brands.spellingNotSaved': 'The spelling was not saved. Are you logged in as an Admin?',
 
-  // picture zoom and fallbacks
   'zoom.enlarge': 'Enlarge the picture of {name}',
   'zoom.picture': 'Picture of {name}',
 }

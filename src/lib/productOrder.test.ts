@@ -1,9 +1,7 @@
-// Tests for ordering search results by how many Stores sell a Product. Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { multiStoreCount, sortProductsByStores, storeCount } from './productOrder.ts'
 
-// a Product sold by the given Stores (a Store can have two Listings of it)
 const sold = (name: string, ...stores: string[]) => ({ name, listings: stores.map((store_id) => ({ store_id })) })
 
 describe('storeCount', () => {

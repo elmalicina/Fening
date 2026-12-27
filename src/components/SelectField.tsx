@@ -1,5 +1,3 @@
-// Labelled dropdowns, used by the new-product form (ticket 15) and the receipt
-// page (ticket 17).
 import { useId, type ReactNode } from 'react'
 import { MAIN_CATEGORIES, localName } from '../lib/categories'
 import { useLanguage, useT } from '../lib/language'
@@ -7,10 +5,8 @@ import { UNITS } from '../lib/validation'
 
 type FieldProps = { value: string; onChange: (value: string) => void; error?: string }
 
-// What the unit codes mean, for the dropdown (texts in src/i18n, unit.*)
 const UNIT_NAMES = { g: 'unit.g', kg: 'unit.kg', ml: 'unit.ml', l: 'unit.l', kom: 'unit.kom' } as const
 
-// A labelled dropdown with its error right below it, styled like TextField.
 function SelectField({
   label,
   value,
@@ -22,7 +18,7 @@ function SelectField({
   value: string
   onChange: (value: string) => void
   error?: string
-  children: ReactNode // the <option> elements
+  children: ReactNode
 }) {
   const errorId = useId()
   return (
@@ -46,8 +42,6 @@ function SelectField({
   )
 }
 
-// Every subcategory, grouped under its main category, also the ones with no
-// products yet. The value is the category id.
 export function CategoryField(props: FieldProps) {
   const language = useLanguage()
   const { t } = useT()

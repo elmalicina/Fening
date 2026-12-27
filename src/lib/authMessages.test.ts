@@ -1,4 +1,3 @@
-// Tests for the messages shown when logging in fails. Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { loginErrorMessage } from './authMessages.ts'

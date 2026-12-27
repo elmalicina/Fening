@@ -1,6 +1,3 @@
-// Tests for keeping only real product barcodes from what the barcode reader found.
-// Run: npm test
-// The codes are real ones: 3870281009576 (EAN-13), 96385074 (EAN-8), 036000291452 (UPC-A).
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { validBarcodes } from './validBarcodes.ts'

@@ -1,5 +1,3 @@
-// Tests for the price comparison (ticket 09). Run: npm test
-// Every test builds a tiny made-up example, so no Supabase is needed.
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
@@ -20,7 +18,6 @@ const bingo: Store = { id: 'bingo', name: 'Bingo' }
 const milk: CompareItem = { productId: 1, name: 'Milk', quantity: 1 }
 const coffee: CompareItem = { productId: 2, name: 'Coffee', quantity: 1 }
 
-// A price with sensible defaults; each test changes only what it is about.
 let nextListingId = 1
 function price(storeId: string, productId: number, km: number, extra: Partial<ListingPrice> = {}): ListingPrice {
   return {
@@ -81,7 +78,6 @@ describe('ranking', () => {
       [price('amko', 1, 5.0), price('tropic', 1, 9.0), price('tropic', 2, 1.0)],
       [bingo, amko, tropic],
     )
-    // Tropic is complete; Amko misses 1 item; Bingo (no prices) misses 2
     assert.deepEqual(
       result.map((b) => [b.store.id, b.missing.length]),
       [
@@ -126,7 +122,6 @@ describe('missing items', () => {
   })
 
   it('never uses a different Product instead of the selected one', () => {
-    // Amko sells Product 3 (another coffee), but not the selected Product 2
     const [amkoResult] = compare([coffee], [price('amko', 3, 1.0)], [amko])
     assert.deepEqual(amkoResult.missing, [coffee])
     assert.equal(amkoResult.lines.length, 0)
@@ -144,13 +139,13 @@ describe('quantities and subtotals', () => {
   it('multiplies the unit price by the quantity', () => {
     const [result] = compare([{ ...milk, quantity: 3 }], [price('tropic', 1, 1.1)], [tropic])
     assert.equal(result.lines[0].unitPrice, 1.1)
-    assert.equal(result.lines[0].subtotal, 3.3) // not 3.3000000000000003
+    assert.equal(result.lines[0].subtotal, 3.3)
     assert.equal(result.total, 3.3)
   })
 
   it('adds up subtotals without rounding errors', () => {
     const [result] = compare([milk, coffee], [price('tropic', 1, 0.1), price('tropic', 2, 0.2)], [tropic])
-    assert.equal(result.total, 0.3) // not 0.30000000000000004
+    assert.equal(result.total, 0.3)
   })
 })
 
@@ -286,8 +281,6 @@ describe('split across Stores', () => {
   }
 
   it('buys each item where it is cheapest and says how much that saves', () => {
-    // Tropic: 2.00 + 10.00 = 12.00 (the cheapest complete Store). Amko: 1.50 + 11.00 = 12.50.
-    // Split: milk at Amko 1.50 + coffee at Tropic 10.00 = 11.50, saving 0.50.
     const result = split(
       [milk, coffee],
       [price('tropic', 1, 2.0), price('tropic', 2, 10.0), price('amko', 1, 1.5), price('amko', 2, 11.0)],
@@ -309,8 +302,6 @@ describe('split across Stores', () => {
 
   it('lists an item no Store sells as unavailable and counts it nowhere', () => {
     const sugar: CompareItem = { productId: 3, name: 'Sugar', quantity: 1 }
-    // Sugar has no price anywhere. The base is the cheapest Store with milk and coffee:
-    // Tropic 2.00 + 10.00 = 12.00. Split: milk at Amko 1.50 + coffee at Tropic 10.00 = 11.50.
     const result = split(
       [milk, coffee, sugar],
       [price('tropic', 1, 2.0), price('tropic', 2, 10.0), price('amko', 1, 1.5), price('amko', 2, 11.0)],
@@ -324,8 +315,6 @@ describe('split across Stores', () => {
 
   it('buys at the base Store when its price ties with another Store', () => {
     const cocoa: CompareItem = { productId: 3, name: 'Cocoa', quantity: 1 }
-    // Both Stores cost 17.00 for the whole list, so Amko (A-Z) is the base.
-    // Milk costs 2.00 in both: it stays at Amko. Coffee is cheaper at Tropic.
     const result = split(
       [milk, coffee, cocoa],
       [
@@ -346,7 +335,6 @@ describe('split across Stores', () => {
   })
 
   it('buys at the first Store A-Z when the tie does not involve the base Store', () => {
-    // Amko is the base (13.00). Milk costs 2.00 at both Bingo and Tropic: Bingo comes first A-Z.
     const result = split(
       [milk, coffee],
       [
@@ -369,7 +357,6 @@ describe('split across Stores', () => {
   })
 
   it('gives no suggestion when splitting saves nothing', () => {
-    // Tropic is cheaper for both items, so the split is the same as shopping at Tropic.
     const result = split(
       [milk, coffee],
       [price('tropic', 1, 2.0), price('tropic', 2, 10.0), price('amko', 1, 3.0), price('amko', 2, 11.0)],
@@ -378,8 +365,6 @@ describe('split across Stores', () => {
   })
 
   it('still shows the split, without a saving, when no Store sells all the items', () => {
-    // Milk only at Tropic, coffee only at Amko: buying at two Stores is the only way,
-    // and there is no single Store to compare with.
     const result = split([milk, coffee], [price('tropic', 1, 2.0), price('amko', 2, 9.0)])
     assert.ok(result)
     assert.deepEqual(
@@ -406,8 +391,6 @@ describe('split across Stores', () => {
 
   it('uses quantities, sale prices and exact cents', () => {
     const threeMilks: CompareItem = { ...milk, quantity: 3 }
-    // Tropic: 3 × 1.10 + 0.10 (coffee on sale, regular 0.30) = 3.40. Amko: 3 × 1.05 + 0.20 = 3.35 (the base).
-    // Split: milk at Amko 3.15 + coffee at Tropic 0.10 = 3.25. Saving 0.10, not 0.1000000000000003.
     const result = split(
       [threeMilks, coffee],
       [

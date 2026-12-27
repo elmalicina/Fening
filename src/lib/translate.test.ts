@@ -1,9 +1,8 @@
-// Tests for the app's languages (translate.ts). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { bs } from '../i18n/bs.ts'
 import { en } from '../i18n/en.ts'
-import { pluralForm, translate, translateCount } from './translate.ts'
+import { formatDate, pluralForm, translate, translateCount } from './translate.ts'
 
 describe('translate', () => {
   it('gives the text in the chosen language', () => {
@@ -41,6 +40,21 @@ describe('translateCount', () => {
     assert.equal(translateCount('bs', 'home.productCount', 21), '21 proizvod')
     assert.equal(translateCount('en', 'home.productCount', 1), '1 product')
     assert.equal(translateCount('en', 'home.productCount', 3), '3 products')
+  })
+})
+
+describe('formatDate', () => {
+  it('writes Bosnian dates with numbers', () => {
+    assert.equal(formatDate('2026-12-24', 'bs'), '24. 12. 2026.')
+    assert.equal(formatDate('2026-03-05', 'bs'), '5. 3. 2026.')
+  })
+
+  it('writes English dates with the month name', () => {
+    assert.equal(formatDate('2026-12-24', 'en'), '24 Dec 2026')
+  })
+
+  it('uses the UTC day of a full timestamp', () => {
+    assert.equal(formatDate('2026-12-24T23:30:00+00:00', 'bs'), '24. 12. 2026.')
   })
 })
 

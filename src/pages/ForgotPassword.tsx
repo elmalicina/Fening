@@ -6,8 +6,6 @@ import { supabase } from '../lib/supabase'
 import { validateEmail } from '../lib/validation'
 import { useT } from '../lib/language'
 
-// "Forgot your password?": the person types their email and gets a link that
-// opens /reset-password, where they choose a new password.
 function ForgotPassword() {
   const [email, setEmail] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -16,7 +14,6 @@ function ForgotPassword() {
   const [failed, setFailed] = useState(false)
   const { language, t } = useT()
 
-  // shown while typing, like on the sign-up page
   const emailError = email || submitted ? validateEmail(email, language) : null
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -31,8 +28,6 @@ function ForgotPassword() {
     })
     setLoading(false)
 
-    // Supabase gives no error for an email that has no account, so nobody can
-    // find out who is registered. Only real failures (e.g. too many requests) show.
     if (error) setFailed(true)
     else setSent(true)
   }

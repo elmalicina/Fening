@@ -1,9 +1,3 @@
-// The "Barcodes" tab of the Admin area (barcode and scan).
-//
-// The Admin searches a Product by name, then types its barcode (the number
-// under the stripes on the package), changes it, or removes it. A User can
-// then scan the barcode on the Scan page and see the prices. The next
-// `npm run match` keeps a barcode typed here (keepStoredBarcodes).
 import { useState, type SubmitEvent } from 'react'
 import Button from './Button'
 import TextField from './TextField'
@@ -13,7 +7,6 @@ import { setProductBarcode } from '../lib/productBarcode'
 import { productImage, searchProducts, type Product } from '../lib/products'
 import { validateBarcode } from '../lib/validation'
 
-// Enough to find a Product; a longer list asks for a more exact search
 const MAX_SHOWN = 20
 
 type Found = { text: string; products: Product[]; failed: boolean }
@@ -86,10 +79,10 @@ function ProductBarcodes() {
 }
 
 function BarcodeCard({ product }: { product: Product }) {
-  const [saved, setSaved] = useState(product.barcode) // the barcode in the database now
+  const [saved, setSaved] = useState(product.barcode)
   const [typed, setTyped] = useState('')
-  const [showProblem, setShowProblem] = useState(false) // after the first key press, like the sign-up form
-  const [busy, setBusy] = useState(false) // disables the buttons, so it is saved only once
+  const [showProblem, setShowProblem] = useState(false)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
   const { language, t } = useT()

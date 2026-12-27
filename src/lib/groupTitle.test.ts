@@ -1,4 +1,3 @@
-// The readable name of a comparison group, e.g. "Cheese hard and semi-hard". Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { groupTitle } from './groupTitle.ts'

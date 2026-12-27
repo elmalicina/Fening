@@ -6,8 +6,6 @@ import Mascot from './Mascot'
 import { useT } from '../lib/language'
 import { useSession } from '../lib/useSession'
 
-// Shows its content only to logged-in Users. Guests see a short message with
-// a way to log in, instead of being sent away without knowing why.
 function RequireLogin({ children, message }: { children: ReactNode; message: MessageKey }) {
   const session = useSession()
   const { t } = useT()

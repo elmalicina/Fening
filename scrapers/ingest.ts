@@ -1,16 +1,3 @@
-// Upload scraped data (<data>/raw/<store>.json) into Supabase (ticket 04).
-// It does NOT scrape: run `npm run scrape` first, then this.
-//
-// Usage (from the repo root):
-//   npm run ingest                          all stores from scrapers/data/raw
-//   npm run ingest -- --from=full-test      read scrapers/data/full-test/raw instead
-//   npm run ingest -- tropic amko           only these stores
-//   npm run ingest -- --dry-run             only read Supabase and say what would change
-//
-// Needs scrapers/.env.local with SUPABASE_URL and SUPABASE_SECRET_KEY
-// (copy scrapers/.env.example). The secret key skips all security rules:
-// never commit it, never put it in a VITE_ variable or in the React app.
-
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -23,16 +10,15 @@ import { cleanRecords } from './lib/runner.ts';
 import { STORE_SCRAPERS } from './stores/index.ts';
 import type { RawProduct } from './stores/types.ts';
 
-const BATCH = 500; // rows per write request
-const READ_PAGE = 1000; // Supabase returns at most 1000 rows per read
-const ID_BATCH = 200; // listing ids per "in (...)" filter, keeps the URL short
+const BATCH = 500;
+const READ_PAGE = 1000;
+const ID_BATCH = 200;
 
 function fail(message: string): never {
   console.error(`Error: ${message}`);
   process.exit(2);
 }
 
-// ---- 1. Options -------------------------------------------------------------
 const { values: flags, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -54,7 +40,6 @@ const unknown = positionals.filter((id) => !known.includes(id));
 if (unknown.length) fail(`unknown store: ${unknown.join(', ')}. Known: ${known.join(', ')}`);
 const storeIds = positionals.length ? positionals : known;
 
-// ---- 2. Connect with the secret key from scrapers/.env.local ----------------
 let db: SupabaseClient;
 try {
   db = secretClient();
@@ -62,9 +47,6 @@ try {
   fail((e as Error).message);
 }
 
-// ---- 3. Database helpers ----------------------------------------------------
-
-/** Every Listing of one Store that is already in the database. */
 async function storedListings(client: SupabaseClient, storeId: string): Promise<Map<string, StoredListing>> {
   const stored = new Map<string, StoredListing>();
   for (let from = 0; ; from += READ_PAGE) {
@@ -80,7 +62,6 @@ async function storedListings(client: SupabaseClient, storeId: string): Promise<
   }
 }
 
-/** Newest stored price of each of these Listings. */
 async function latestPrices(client: SupabaseClient, listingIds: number[]): Promise<Map<number, PriceValues>> {
   const latest = new Map<number, PriceValues>();
   for (const ids of chunk(listingIds, ID_BATCH)) {
@@ -100,7 +81,6 @@ async function latestPrices(client: SupabaseClient, listingIds: number[]): Promi
   return latest;
 }
 
-// ---- 4. Ingest one Store ----------------------------------------------------
 interface StoreSummary {
   store: string;
   read: number;
@@ -116,11 +96,8 @@ async function ingestStore(storeId: string, products: RawProduct[]): Promise<Sto
   const fresh = notOlderThanStored(products, stored);
   const newCount = fresh.filter((p) => !stored.has(p.id)).length;
 
-  // Save the Listings (insert new ones, update known ones) and get their ids.
   const listingIds = new Map<string, number>();
   if (dryRun) {
-    // Nothing is written: known Listings keep their id, new ones get a
-    // temporary negative id (they have no price yet, so they count as new).
     let temp = -1;
     for (const p of fresh) listingIds.set(p.id, stored.get(p.id)?.id ?? temp--);
   } else {
@@ -134,12 +111,10 @@ async function ingestStore(storeId: string, products: RawProduct[]): Promise<Sto
     }
   }
 
-  // Add a Price row only where something changed.
   const knownIds = [...listingIds.values()].filter((id) => id > 0);
   const { rows, unchanged } = planPriceRows(fresh, listingIds, await latestPrices(db, knownIds));
   if (!dryRun) {
     for (const group of chunk(rows, BATCH)) {
-      // ignoreDuplicates: if the same observation is somehow sent twice, skip it.
       const { error } = await db
         .from('prices')
         .upsert(group, { onConflict: 'listing_id,source,observed_at', ignoreDuplicates: true });
@@ -158,7 +133,6 @@ async function ingestStore(storeId: string, products: RawProduct[]): Promise<Sto
   };
 }
 
-// ---- 5. Run -----------------------------------------------------------------
 console.log(`Reading from: ${path.join(dataDir, 'raw')}${dryRun ? '  (dry run: nothing is written)' : ''}`);
 const summaries: StoreSummary[] = [];
 let failed = false;
@@ -175,7 +149,6 @@ for (const storeId of storeIds) {
     console.log(`Ingesting ${storeId} (${products.length} products)...`);
     summaries.push(await ingestStore(storeId, products));
   } catch (e) {
-    // One Store failing does not stop the others.
     failed = true;
     console.error(`  ✗ ${storeId} failed: ${(e as Error).message}`);
   }

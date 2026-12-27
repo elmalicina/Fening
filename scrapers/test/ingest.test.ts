@@ -40,7 +40,6 @@ describe('save a Price row only when something changed', () => {
   });
 
   it('compares money in cents, so rounding noise is not a change', () => {
-    // 1.1 + 0.2 is 1.3000000000000003 in JavaScript
     assert.equal(priceChanged(values(1.3), values(1.1 + 0.2)), false);
   });
 });
@@ -49,7 +48,7 @@ describe('planning Price rows', () => {
   const ids = new Map([['1', 11], ['2', 12], ['3', 13]]);
 
   it('adds rows only for new or changed prices and counts the unchanged ones', () => {
-    const latest = new Map([[11, values(3.1)], [12, values(5)]]); // 13 has no price yet
+    const latest = new Map([[11, values(3.1)], [12, values(5)]]);
     const { rows, unchanged } = planPriceRows([p('1'), p('2', { price: 4.5, regularPrice: 5, onSale: true }), p('3')], ids, latest);
     assert.deepEqual(rows.map((r) => r.listing_id), [12, 13]);
     assert.equal(unchanged, 1);
@@ -58,7 +57,6 @@ describe('planning Price rows', () => {
   it('running the same data twice creates no duplicates', () => {
     const products = [p('1'), p('2', { price: 2 })];
     const first = planPriceRows(products, ids, new Map());
-    // What the database holds after the first run:
     const latest = new Map(first.rows.map((r) => [r.listing_id, values(r.price, r.regular_price, r.on_sale)]));
     const second = planPriceRows(products, ids, latest);
     assert.equal(first.rows.length, 2);

@@ -35,7 +35,6 @@ describe('the brands table is filled from brands.ts', () => {
     assert.ok(file, 'migration *_add_brands_table.sql not found');
     const sql = await fs.readFile(new URL(file, dir), 'utf8');
 
-    // rows look like:  ('Meggle', array['meggle']),
     const text = (value: string) => value.replace(/''/g, "'");
     const rows = [...sql.matchAll(/^\s*\('((?:[^']|'')+)', array\[((?:'(?:[^']|'')+'(?:, )?)+)\]\)[,;]\s*$/gm)].map((m) => ({
       name: text(m[1]),

@@ -36,7 +36,6 @@ describe('barcode validation', () => {
     assert.equal(checkBarcode('').valid, false);
     assert.equal(checkBarcode('40063813339A1').valid, false);
     assert.equal(checkBarcode('00000000').valid, false);
-    // prefix 2xx = restricted circulation (printed by the store itself, e.g. weighed goods)
     assert.deepEqual(checkBarcode('2000000000015'), { valid: false, reason: 'store-internal (restricted circulation) code' });
   });
 });

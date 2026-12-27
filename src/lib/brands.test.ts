@@ -1,4 +1,3 @@
-// Tests for the brand suggestions in the Admin "Missing brands" tab (ticket 20). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { checkNewSpelling, findBrand, suggestBrands, type Brand } from './brands.ts'
@@ -67,7 +66,6 @@ describe('checkNewSpelling', () => {
       ok: false,
       error: '“pomorzanka” is already a spelling of Pomorze.',
     })
-    // the brand name itself counts too
     assert.equal(checkNewSpelling('pomorze', pomorze, brands).ok, false)
   })
 

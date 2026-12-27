@@ -1,18 +1,11 @@
-// Amko (amkoshop.ba): Angular shop with a JSON API behind an anonymous token.
-// We open one normal shop page in Chromium, let the site obtain its own public
-// token, and reuse the exact request the page makes. No login, no protection bypass.
-// Each basket category is read page by page until the API says `last: true`.
-
 import { asList, categoriesForStore } from '../basket.ts';
 import { MAX_PAGES_PER_CATEGORY, USER_AGENT } from '../config.ts';
 import { HttpError, sleep, withRetry } from '../lib/http.ts';
 import { collectPages } from '../lib/paging.ts';
 import type { RawProduct, StoreScraper } from './types.ts';
 
-/** Products per Amko request (the shop page itself asks for 36). */
 const PAGE_SIZE = 50;
 
-// Only the fields we use from the Amko API response.
 interface AmkoOffer {
   regularPrice: number;
   quantityOnStock: number;
@@ -50,11 +43,9 @@ export const amko: StoreScraper = {
       let failed = 0;
       for (const cat of categories) {
         try {
-          // A category can have several merchandise groups (sweets: one per kind of chocolate, biscuit...).
           const items: AmkoOffer[] = [];
           for (const group of asList(cat.sources.amko!.group)) {
             items.push(...(await collectPages<AmkoOffer>(async (pageIndex) => {
-              // Amko counts pages from 0, like our helper. `page` picks the page.
               const body = {
                 ...template, page: pageIndex, pageSize: PAGE_SIZE,
                 searchMap: { productMerchandiseGroupCode: group },
@@ -62,7 +53,6 @@ export const amko: StoreScraper = {
               return withRetry(`amko ${cat.id} ${group} page ${pageIndex + 1}`, async () => {
                 const res = await page.request.post(req.url(), { data: body, headers, timeout: options.http.timeoutMs });
                 if (!res.ok()) throw new HttpError(res.status(), `HTTP ${res.status()}`);
-                // The answer says itself whether this was the last page (`last: true`).
                 const json = (await res.json()) as { content: AmkoOffer[]; last?: boolean };
                 return { items: json.content, isLast: json.last ?? true };
               }, options.http);
@@ -103,7 +93,7 @@ function toRaw(o: AmkoOffer, query: string, now: string): RawProduct {
     url: `https://amkoshop.ba/shop/proizvod/${encodeURIComponent(name.replace(/\s+/g, '-'))}/${p.id}`,
     imageUrl: img && `${IMAGE_BASE}${img.path}`,
     imageUrls: (p.images ?? []).map((i) => `${IMAGE_BASE}${i.path}`),
-    sku: p.code, // Amko's own article code, not a barcode
+    sku: p.code,
     barcode: null,
     storeCategory: p.productMerchandiseGroup?.name,
     unitOfMeasurement: p.unitOfMeasurement?.code,

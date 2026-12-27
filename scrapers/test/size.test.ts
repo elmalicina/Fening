@@ -20,7 +20,7 @@ describe('quantity and unit normalization', () => {
   it('keeps multipacks apart from single items', () => {
     const s = parseSize('Voda 6 x 1,5 l')!;
     assert.equal(s.label, '6 × 1.5 l');
-    assert.equal(s.qty, 9); // total litres, used for the price per litre
+    assert.equal(s.qty, 9);
     assert.equal(sizeKey(s), '6x1500ml');
     assert.notEqual(sizeKey(s), sizeKey(parseSize('Voda 1,5 l')));
   });

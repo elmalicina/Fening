@@ -2,7 +2,7 @@
 
 Collects prices for 21 groups of groceries (milk, yogurt, kefir, cheese, cream, kajmak, eggs, bread, flour, sugar, salt, oil, rice, pasta, coffee, butter, water, chocolate, candy, biscuits, salty snacks) from three Bosnian supermarkets. It then works out which listings are the **same product** in different stores, so prices can be compared.
 
-It is a separate Node.js tool. The React app does not import it, and it does not touch Supabase yet.
+It is a separate Node.js tool. The React app uses only four helper files from `lib/` (`barcode.ts`, `normalize.ts`, `brands.ts`, `size.ts`). `npm run ingest` and `npm run match` save the results to Supabase.
 
 | Store | Source | How |
 |---|---|---|
@@ -178,4 +178,4 @@ npm run match                          match and save
 npm run match -- --import-confirmed    first copy new pairs from mappings/confirmed.json into match_decisions (pairs already there are skipped)
 ```
 
-After every new scrape: `npm run scrape`, then `npm run ingest`, then `npm run match`. The 23 pairs of `confirmed.json` were imported on 2026-12-11. Until the Admin review screen exists (ticket 13), record new decisions in `confirmed.json` and run `npm run match -- --import-confirmed`; after that, Admins decide in the app.
+After every new scrape: `npm run scrape`, then `npm run ingest`, then `npm run match`. The 23 pairs of `confirmed.json` were imported on 2026-12-11. Admins decide about uncertain pairs in the app ("Product matches").

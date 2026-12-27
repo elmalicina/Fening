@@ -2,12 +2,9 @@ import { useId, type InputHTMLAttributes } from 'react'
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
-  errors?: string[] // what is wrong with the value; empty = nothing wrong
+  errors?: string[]
 }
 
-// A labelled input with its error messages right below it.
-// aria-describedby links the errors to the input, so a screen reader
-// reads them when the input gets focus.
 function TextField({ label, errors = [], className = '', ...props }: TextFieldProps) {
   const errorId = useId()
   const hasErrors = errors.length > 0
@@ -18,7 +15,6 @@ function TextField({ label, errors = [], className = '', ...props }: TextFieldPr
       <input
         aria-invalid={hasErrors}
         aria-describedby={hasErrors ? errorId : undefined}
-        // the border turns navy while you type in it
         className={`min-h-12 border border-line-strong bg-surface px-4 text-navy transition-colors placeholder:text-muted focus:border-navy aria-invalid:border-danger ${className}`}
         {...props}
       />

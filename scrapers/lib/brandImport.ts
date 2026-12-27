@@ -1,15 +1,10 @@
-// Reading the brand file (the one `npm run brands:suggest` writes, after a person
-// has checked it) and planning what to add to the `brands` table. Only plain
-// functions here, no database, so they are easy to test (brand-import.test.ts).
-// The command that writes is scrapers/brands-import.ts.
-
 import { foldDiacritics, normalizeText } from './normalize.ts';
 
-export const MAX_SPELLING_LENGTH = 60; // the same limits as the Admin screen and the table
+export const MAX_SPELLING_LENGTH = 60;
 export const MAX_NAME_LENGTH = 60;
 
 export interface ImportRow {
-  line: number; // line in the file, the header is line 1
+  line: number;
   brand: string;
   spelling: string;
 }
@@ -27,7 +22,7 @@ export interface Skipped {
   brand: string;
   spelling: string;
   reason: SkipReason;
-  other?: string; // the brand that has the spelling, for 'other-brand'
+  other?: string;
 }
 
 export interface ImportPlan {
@@ -36,13 +31,9 @@ export interface ImportPlan {
   skipped: Skipped[];
 }
 
-const WINDOWS_1252 = new Map<string, number>(); // character -> byte
+const WINDOWS_1252 = new Map<string, number>();
 for (let byte = 0; byte < 256; byte++) WINDOWS_1252.set(new TextDecoder('windows-1252').decode(Uint8Array.of(byte)), byte);
 
-/**
- * Excel sometimes reads a UTF-8 file as Windows-1252 and saves it like that, so "Kraš" becomes
- * "KraÅ¡". This undoes it. Gives null when the text does not look broken, or cannot be undone.
- */
 export function repairBrokenLetters(text: string): string | null {
   if (!/[ÃÅÄ][\u0080-\uFFFF]/.test(text)) return null;
   const bytes: number[] = [];
@@ -58,7 +49,6 @@ export function repairBrokenLetters(text: string): string | null {
   }
 }
 
-/** Split text into cells. Handles quotes ("" inside quotes is one quote) and line ends of any kind. */
 function readCells(text: string, separator: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -91,20 +81,13 @@ function readCells(text: string, separator: string): string[][] {
   return rows;
 }
 
-/**
- * Read the file: a header line with the columns `brand` and `spelling` (more columns are
- * ignored), then one brand per line. Excel (Bosnian settings) saves with ";", other
- * programs with ","; the header line shows which one it is. An empty spelling means
- * "the name of the brand is the spelling".
- */
 export function parseBrandCsv(text: string): { rows: ImportRow[]; problems: string[]; repaired: boolean } {
   const repairedText = repairBrokenLetters(text.replace(/^\uFEFF/, ''));
   const repaired = repairedText !== null;
   const withoutMark = repairedText ?? text.replace(/^\uFEFF/, '');
-  // "sep=;" on the first line only tells Excel the separator; it is not data.
   const hint = /^sep=(.)(?:\r\n|\n|\r)/i.exec(withoutMark);
   const clean = hint ? withoutMark.slice(hint[0].length) : withoutMark;
-  const skipped = hint ? 1 : 0; // lines before the header, so line numbers match the file
+  const skipped = hint ? 1 : 0;
   const header = clean.split(/\r\n|\n|\r/, 1)[0];
   const separator = hint ? hint[1] : header.split(';').length >= header.split(',').length ? ';' : ',';
   const lines = readCells(clean, separator);
@@ -131,19 +114,13 @@ export function parseBrandCsv(text: string): { rows: ImportRow[]; problems: stri
   return { rows, problems, repaired };
 }
 
-/** "Čedevita" and "cedevita" are the same brand name here (the table only ignores capitals). */
 const nameKey = (name: string) =>
   foldDiacritics(name.toLowerCase())
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-/**
- * What to do with the rows: new brands, spellings for brands that exist, and rows that
- * are skipped (with the reason). Same rules as the Admin screen: a spelling is never
- * empty, never over 60 characters, never in two brands. The first brand to ask wins.
- */
 export function planBrandImport(rows: ImportRow[], stored: StoredBrandRow[]): ImportPlan {
-  const owner = new Map<string, string>(); // spelling -> brand name that has it
+  const owner = new Map<string, string>();
   const byName = new Map<string, { id?: number; name: string; aliases: string[]; added: string[]; fresh: boolean }>();
   for (const brand of stored) {
     const aliases = brand.aliases.map(normalizeText);
@@ -181,7 +158,6 @@ export function planBrandImport(rows: ImportRow[], stored: StoredBrandRow[]): Im
       continue;
     }
     if (!target) {
-      // A new brand also gets its own name as a spelling, as the Admin screen does.
       const ownName = normalizeText(brand);
       if (ownName !== text && owner.has(ownName)) {
         skip('other-brand', owner.get(ownName));

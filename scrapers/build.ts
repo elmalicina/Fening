@@ -1,11 +1,3 @@
-// Build the catalog from the raw store files (no network needed).
-//
-// Usage (from the repo root):
-//   npm run scrape:build                     reads scrapers/data/raw/*.json
-//   npm run scrape:build -- --out=test-run   reads scrapers/data/test-run/raw/*.json
-//
-// Writes <data>/catalog.json and <data>/review-queue.json.
-
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { MAPPINGS_FILE, resolveOutDir } from './config.ts';

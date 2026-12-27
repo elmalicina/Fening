@@ -1,7 +1,3 @@
-// Bingo (bingotuzla.ba/trgovina): plain HTML pages read with Playwright.
-// Bingo only publishes a few (mostly promo) items online and has no search,
-// so we read the shop pages and classify the products by name later.
-
 import { USER_AGENT } from '../config.ts';
 import { HttpError, sleep, withRetry } from '../lib/http.ts';
 import type { RawProduct, StoreScraper } from './types.ts';
@@ -22,13 +18,12 @@ export const bingo: StoreScraper = {
         const status = await withRetry(`bingo page ${n}`, async () => {
           const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: options.http.timeoutMs });
           const code = res?.status() ?? 0;
-          if (code === 404) return 404; // past the last page: normal end
+          if (code === 404) return 404;
           if (!res || !res.ok()) throw new HttpError(code, `HTTP ${code}`);
           return code;
         }, options.http);
         if (status === 404) break;
 
-        // This callback runs inside the web page, not in Node.
         const items = await page.$$eval('li.product', (els) => els.map((el) => {
           const num = (s?: string | null) => (s ? parseFloat(s.replace(/[^\d.,]/g, '').replace(',', '.')) : undefined);
           const img = el.querySelector('img');
@@ -53,7 +48,6 @@ export const bingo: StoreScraper = {
         console.log(`  bingo page ${n}: ${items.length}`);
         if (!items.length) break;
         for (const { rawHtml, ...i } of items) {
-          // Incomplete items (no id/name/price) are filtered out later with a warning.
           out.push({
             store: 'bingo',
             ...i,
@@ -61,7 +55,7 @@ export const bingo: StoreScraper = {
             name: i.name ?? '',
             price: i.price ?? NaN,
             imageUrls: [i.imageUrl].filter((u): u is string => !!u),
-            sku: undefined, // Bingo shows no article code; i.id is a web-page id
+            sku: undefined,
             barcode: null,
             query: 'trgovina',
             scrapedAt: options.now,

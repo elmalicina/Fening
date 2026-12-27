@@ -4,7 +4,6 @@ import { useSession } from './useSession'
 
 export type Role = 'user' | 'admin'
 
-// undefined = still checking, null = not logged in or no profile found
 export function useRole() {
   const session = useSession()
   const userId = session?.user.id
@@ -15,7 +14,7 @@ export function useRole() {
 
   useEffect(() => {
     if (!userId) return
-    let cancelled = false // ignore the answer if we left the page meanwhile
+    let cancelled = false
 
     supabase
       .from('profiles')
@@ -31,8 +30,8 @@ export function useRole() {
     }
   }, [userId])
 
-  if (session === undefined) return undefined // still checking login
-  if (!userId) return null // nobody logged in
-  if (result?.userId !== userId) return undefined // still loading the role
+  if (session === undefined) return undefined
+  if (!userId) return null
+  if (result?.userId !== userId) return undefined
   return result.role
 }

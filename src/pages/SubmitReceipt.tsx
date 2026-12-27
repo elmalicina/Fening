@@ -1,10 +1,3 @@
-// Send prices from a receipt (ticket 17): /submit/receipt
-// One photo, one Store and one date, and many lines. OCR can fill in the form
-// (in the browser, the photo is not sent anywhere for it), but the User checks
-// everything and ticks the lines to send. Nothing leaves the device before
-// "Send". An Admin checks every line before anyone else sees it.
-// The unsent receipt is kept in receiptDraft.ts, so it is still there after
-// visiting another page of Fening.
 import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/Button'
@@ -41,7 +34,6 @@ type Errors = { photo?: string; store?: string; date?: string; noLines?: string;
 
 const NO_ERRORS: Errors = { lines: {} }
 
-// The same empty list every time, so the suggestions are not ranked again for nothing
 const NO_ALIASES: ReceiptAlias[] = []
 
 function SubmitReceipt() {
@@ -49,25 +41,20 @@ function SubmitReceipt() {
   const today = localDate(new Date())
   const { language, t, tCount } = useT()
 
-  const [stores, setStores] = useState<Store[] | null>(null) // null = still loading
+  const [stores, setStores] = useState<Store[] | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
-  // For the suggestions. The search works without them.
   const [products, setProducts] = useState<PreparedProduct<Product>[] | 'loading' | 'failed'>('loading')
-  // Receipt names approved before at the chosen Store (ticket 19), with the
-  // Store they belong to, so a list for another Store is never used
   const [aliases, setAliases] = useState<{ storeId: string; list: ReceiptAlias[] } | null>(null)
 
-  // What the User is working on; it survives leaving this page
   const { photo, form, readResult, sending, sendError, sentCount } = useReceiptDraft()
 
-  // Only for this visit to the page
   const [photoError, setPhotoError] = useState<string | null>(null)
-  const [reading, setReading] = useState<OcrStep | null>(null) // null = not reading
+  const [reading, setReading] = useState<OcrStep | null>(null)
   const [errors, setErrors] = useState<Errors>(NO_ERRORS)
-  const stopReading = useRef<AbortController | null>(null) // stops the OCR that is running now
+  const stopReading = useRef<AbortController | null>(null)
 
   useEffect(() => {
-    let cancelled = false // ignore the answer if we left the page meanwhile
+    let cancelled = false
     loadStores().then(
       (loaded) => {
         if (!cancelled) setStores(loaded)
@@ -81,8 +68,6 @@ function SubmitReceipt() {
     }
   }, [])
 
-  // All Products are loaded once, and only when OCR found a line to suggest for.
-  // If it fails, the lines offer "Try again", which sets it back to 'loading'.
   const hasOcrLines = form.lines.some((line) => line.receiptName !== null)
   useEffect(() => {
     if (!hasOcrLines || products !== 'loading') return
@@ -101,9 +86,6 @@ function SubmitReceipt() {
     }
   }, [hasOcrLines, products])
 
-  // Ticket 19: the receipt names approved before at this Store, loaded when
-  // there are lines OCR read and the Store is chosen. Without them the
-  // suggestions still work, so a failure only leaves them out.
   const aliasStore = hasOcrLines ? form.storeId : ''
   useEffect(() => {
     if (!aliasStore) return
@@ -123,7 +105,6 @@ function SubmitReceipt() {
   }, [aliasStore])
   const storeAliases = aliases?.storeId === form.storeId ? aliases.list : NO_ALIASES
 
-  // Leaving the page: stop the OCR, and do not show old messages again later
   useEffect(
     () => () => {
       stopReading.current?.abort()
@@ -132,7 +113,6 @@ function SubmitReceipt() {
     [],
   )
 
-  // After sending, the thank-you message is at the top
   useEffect(() => {
     if (sentCount > 0) window.scrollTo({ top: 0 })
   }, [sentCount])
@@ -147,7 +127,7 @@ function SubmitReceipt() {
 
   async function choosePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    event.target.value = '' // so the same file can be chosen again
+    event.target.value = ''
     if (!file) return
     stopReading.current?.abort()
     setPhotoError(null)
@@ -155,7 +135,6 @@ function SubmitReceipt() {
     try {
       setDraftPhoto(await shrinkPhoto(file, language))
       setErrors((old) => ({ ...old, photo: undefined }))
-      // lines OCR found on the previous photo do not belong to this one
       changeForm((old) => ({ ...old, lines: withoutUnusedOcrLines(old.lines) }))
     } catch (error) {
       setPhotoError(error instanceof Error ? error.message : t('photo.unusable'))
@@ -171,7 +150,6 @@ function SubmitReceipt() {
     try {
       const rows = await readPhotoText(photo.file, setReading, controller.signal)
       const receipt = readReceipt(rows)
-      // "old" is the form as it is now, with everything typed while reading
       changeForm((old) => addReadReceipt(old, receipt))
       changeDraft({
         readResult:
@@ -180,11 +158,9 @@ function SubmitReceipt() {
             : tCount('receipt.found', receipt.lines.length),
       })
     } catch {
-      // Stopped on purpose: nothing to explain
       if (!controller.signal.aborted)
         changeDraft({ readResult: t('receipt.readFailed') })
     } finally {
-      // a newer reading may have started meanwhile: leave its message alone
       if (stopReading.current === controller) setReading(null)
     }
   }
@@ -202,7 +178,6 @@ function SubmitReceipt() {
     event.preventDefault()
     if (!userId) return
 
-    // Check everything first, and show every problem at once
     const found: Errors = {
       photo: photo ? undefined : t('receipt.choosePhoto'),
       store: form.storeId ? undefined : t('submit.chooseStore'),
@@ -222,8 +197,6 @@ function SubmitReceipt() {
     }
 
     stopReading.current?.abort()
-    // sending disables the button, so a double click sends only one. It is part
-    // of the draft, so leaving the page and coming back cannot send it twice.
     changeDraft({ sending: true, sendError: null })
     try {
       await submitReceipt({
@@ -233,7 +206,6 @@ function SubmitReceipt() {
         date: form.date,
         items: chosen.map(toReceiptItem),
       })
-      // The User logged out meanwhile: the draft was already cleared
       if (!getDraft().sending) return
       clearDraft()
       changeDraft({ sentCount: chosen.length })
@@ -295,10 +267,7 @@ function SubmitReceipt() {
                 className="max-h-96 max-w-full self-center border border-line object-contain"
               />
             )}
-            {/* the labels look like buttons; the real file inputs are hidden in them */}
             <div className="flex flex-wrap gap-3">
-              {/* Only on phones and tablets (pointer-coarse = used with a finger):
-                  capture opens the camera there, but a computer ignores it. */}
               <div className="hidden pointer-coarse:block">
                 <label
                   className={`${buttonClass(photo ? 'secondary' : 'primary')} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2`}
@@ -307,7 +276,7 @@ function SubmitReceipt() {
                   <input
                     type="file"
                     accept="image/*"
-                    capture="environment" // the camera on the back
+                    capture="environment"
                     onChange={choosePhoto}
                     className="sr-only"
                   />
@@ -381,7 +350,7 @@ function SubmitReceipt() {
             <TextField
               label={t('receipt.date')}
               type="date"
-              max={today} // the date picker offers no days in the future
+              max={today}
               value={form.date}
               onChange={(e) => {
                 const date = e.target.value

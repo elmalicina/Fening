@@ -1,4 +1,3 @@
-// Tests for the price warning on the Admin review screen (ticket 14). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { groupByReceipt, priceWarning } from './review.ts'

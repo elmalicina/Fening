@@ -1,29 +1,8 @@
-// Admin area (ticket 14): review submitted prices. Only Admins get here
-// (RequireAdmin in App.tsx), and the database checks it again.
-//
-// Six tabs:
-// - Prices to review: each pending submission next to the same Product's current
-//   prices at the other Stores, so a wrong number stands out. Approve adds
-//   the Price; Reject changes nothing public.
-// - Price history: every submission of every User and its status, newest first
-//   (read only: decisions are never changed or deleted).
-// - Product matches (ticket 13): pairs of Listings the matcher was not sure about;
-//   see components/MatchReview.tsx.
-// - Missing brands (ticket 20): Products without a brand; see components/MissingBrands.tsx.
-// - Brands (ticket 20): the spellings of each brand; see components/BrandSpellings.tsx.
-// - Barcodes (barcode and scan): the barcode of a Product, for the Scan page; see components/ProductBarcodes.tsx.
-//
-// A submitted new Product (ticket 15) shows in "Prices to review" with the
-// existing Products it may be the same as: the Admin links it to one of them,
-// creates a new Product, or rejects it.
-//
-// Prices from one receipt (ticket 17) are shown together with its photo, but
-// still decided one by one. The photo is deleted after the last decision.
 import { useEffect, useState } from 'react'
 import { categoryName } from '../lib/categories'
 import type { MessageKey } from '../i18n/bs'
 import { useT } from '../lib/language'
-import { dateLocale, type Language } from '../lib/translate'
+import { formatDate } from '../lib/translate'
 import Button from '../components/Button'
 import MatchReview from '../components/MatchReview'
 import BrandSpellings from '../components/BrandSpellings'
@@ -59,18 +38,16 @@ type Loaded = {
 function Admin() {
   const [tab, setTab] = useState<'waiting' | 'history' | 'matches' | 'brands' | 'spellings' | 'barcodes'>('waiting')
   const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [busyId, setBusyId] = useState<number | null>(null) // the submission being decided
-  const [errors, setErrors] = useState<Record<number, string>>({}) // per submission
-  const [message, setMessage] = useState<string | null>(null) // what the last decision did
+  const [busyId, setBusyId] = useState<number | null>(null)
+  const [errors, setErrors] = useState<Record<number, string>>({})
+  const [message, setMessage] = useState<string | null>(null)
   const { language, t, tCount } = useT()
 
   useEffect(() => {
-    let cancelled = false // ignore the answer if we left the page meanwhile
+    let cancelled = false
 
     async function load() {
       const submissions = await loadPendingSubmissions()
-      // The current prices of every Product in the queue, in one go
-      // (a new Product has no id yet, so it has no prices to show)
       const productIds = [...new Set(submissions.flatMap((s) => (s.productId === null ? [] : [s.productId])))]
       const [stores, prices] = await Promise.all([loadStores(), loadPrices(productIds)])
       return { submissions, stores, prices, failed: false }
@@ -89,14 +66,10 @@ function Admin() {
     }
   }, [])
 
-  // A photo may be left from before, if deleting it failed or the Admin
-  // closed the page too early. So try again each time this page opens. If it
-  // fails now too, nothing is lost: the next visit tries again.
   useEffect(() => {
     deleteFinishedReceiptPhotos().catch(() => {})
   }, [])
 
-  // An existing Product: approve or reject
   function decide(submission: PendingSubmission, approve: boolean) {
     return runDecision(
       submission,
@@ -107,7 +80,6 @@ function Admin() {
     )
   }
 
-  // A new Product (ticket 15): link it to an existing one, create it, or reject it
   function decideNew(submission: PendingSubmission, choice: NewProductChoice) {
     if (choice.kind === 'reject') return decide(submission, false)
     const linkTo = choice.kind === 'link' ? choice.product.id : null
@@ -122,36 +94,28 @@ function Admin() {
     )
   }
 
-  // Runs one decision: the card's buttons are disabled meanwhile, and on
-  // success the submission leaves the queue.
   async function runDecision(submission: PendingSubmission, work: () => Promise<void>, success: string) {
-    setBusyId(submission.id) // disables the buttons, so it is decided only once
+    setBusyId(submission.id)
     setMessage(null)
     setErrors((current) => {
-      // clear this card's old error (a copy, so React sees the change)
       const next = { ...current }
       delete next[submission.id]
       return next
     })
     try {
       await work()
-      // Decided: take it off the queue
       setLoaded((current) =>
         current && { ...current, submissions: current.submissions.filter((s) => s.id !== submission.id) },
       )
       setMessage(success)
       if (submission.receipt) await cleanUpPhoto(submission.receipt.id, success)
     } catch (error) {
-      // The database explains what went wrong (e.g. the Store got an online price)
       setErrors((current) => ({ ...current, [submission.id]: (error as Error).message }))
     } finally {
       setBusyId(null)
     }
   }
 
-  // After a decision on a receipt line: if it was the last one, the photo is
-  // deleted. The decision itself is already saved, so a problem here is only
-  // mentioned; it is not shown as a failed decision.
   async function cleanUpPhoto(receiptId: number, success: string) {
     try {
       const finished = await deleteFinishedReceiptPhotos()
@@ -171,9 +135,6 @@ function Admin() {
         </p>
       </div>
 
-      {/* The tabs. aria-pressed tells screen readers which one is open.
-          Phone: two columns, so all six fit without scrolling sideways.
-          From sm (640px) up: one row. */}
       <div className="grid grid-cols-2 gap-x-2 border-b border-line sm:flex sm:gap-2">
         {(['waiting', 'history', 'matches', 'brands', 'spellings', 'barcodes'] as const).map((name) => (
           <button
@@ -189,14 +150,12 @@ function Admin() {
         ))}
       </div>
 
-      {/* Matches and Missing brands show their own messages */}
       {message && tab !== 'matches' && tab !== 'brands' && tab !== 'spellings' && tab !== 'barcodes' && (
         <p role="status" className="border border-line bg-surface p-5">
           {message}
         </p>
       )}
 
-      {/* History and Matches are loaded each time their tab opens, so they show the latest data */}
       {tab === 'barcodes' ? (
         <ProductBarcodes />
       ) : tab === 'spellings' ? (
@@ -247,9 +206,7 @@ function Admin() {
                   )}
                 </li>
               ))
-              // Sent without a receipt: just the card
               if (!receipt) return cards
-              // Lines of one receipt share its Store and date, and one photo
               return (
                 <li key={`receipt-${receipt.id}`}>
                   <section className="flex flex-col gap-3 border border-line-strong bg-page p-3">
@@ -282,8 +239,6 @@ const FILTERS: { value: HistoryFilter; label: MessageKey }[] = [
   { value: 'pending', label: 'admin.filter.pending' },
 ]
 
-// Every submission of every User, newest first, like "My submissions".
-// Names are not shown: only "you" for the Admin's own submissions and decisions.
 function SubmissionHistory() {
   const session = useSession()
   const me = session?.user.id
@@ -292,7 +247,7 @@ function SubmissionHistory() {
   const { language, t } = useT()
 
   useEffect(() => {
-    let cancelled = false // ignore the answer if the tab was closed meanwhile
+    let cancelled = false
     loadAllSubmissions().then(
       (submissions) => {
         if (!cancelled) setLoaded({ submissions, failed: false })
@@ -398,10 +353,8 @@ function SubmissionCard({
   onDecide: (approve: boolean) => void
 }) {
   const { language, t, tCount } = useT()
-  // The same rules as the compare page (sales, cheapest Listing, outdated),
-  // for this one Product at every other Store.
   const others = compareStores({
-    items: [{ productId: submission.productId ?? 0, name: submission.productName, quantity: 1 }], // always set here: new Products use NewProductCard
+    items: [{ productId: submission.productId ?? 0, name: submission.productName, quantity: 1 }],
     prices,
     stores: stores.filter((store) => store.id !== submission.storeId),
     today: localDate(new Date()),
@@ -481,8 +434,6 @@ type NewProductChoice =
   | { kind: 'create' }
   | { kind: 'reject' }
 
-// A new Product someone submitted (ticket 15). The existing Products it may
-// be the same as are listed first: linking to one avoids a duplicate.
 function NewProductCard({
   submission,
   busy,
@@ -494,12 +445,12 @@ function NewProductCard({
   error: string | undefined
   onDecide: (choice: NewProductChoice) => void
 }) {
-  const product = submission.newProduct! // this card is only used for new Products
+  const product = submission.newProduct!
   const { language, t } = useT()
   const [likely, setLikely] = useState<{ products: CandidateProduct[]; failed: boolean } | null>(null)
 
   useEffect(() => {
-    let cancelled = false // ignore the answer if the card is gone meanwhile
+    let cancelled = false
     loadLinkCandidates(product).then(
       (candidates) => {
         if (!cancelled) setLikely({ products: rankLikelyProducts(product, candidates), failed: false })
@@ -602,8 +553,6 @@ function NewProductCard({
   )
 }
 
-// Ticket 19: the name OCR read on the receipt. Approving remembers it, so the
-// same name at this Store suggests this Product first next time.
 function ReceiptLineNote({ submission }: { submission: AdminSubmission }) {
   const { t } = useT()
   if (!submission.receiptLine) return null
@@ -615,19 +564,8 @@ function ReceiptLineNote({ submission }: { submission: AdminSubmission }) {
   )
 }
 
-// 1.89 → "1.89 KM"
 function formatKM(km: number): string {
   return `${km.toFixed(2)} KM`
-}
-
-// '2026-12-16' → "16 Dec 2026" (shown in UTC, so the day never moves)
-function formatDate(date: string, language: Language): string {
-  return new Date(date).toLocaleDateString(dateLocale(language), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
 }
 
 export default Admin

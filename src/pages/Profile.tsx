@@ -1,5 +1,3 @@
-// The Profile page: who is logged in, change the username, log out.
-// (A profile picture is not part of it.)
 import { useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import Button from '../components/Button'
@@ -13,9 +11,8 @@ import { useT } from '../lib/language'
 function Profile() {
   const session = useSession()
   const user = session?.user
-  if (!user) return null // RequireLogin in App.tsx shows the "log in" message instead
+  if (!user) return null
 
-  // The page is remembered per account (key), so a new login starts fresh
   return <ProfileContent key={user.id} user={user} />
 }
 
@@ -26,11 +23,10 @@ function ProfileContent({ user }: { user: User }) {
   const saved = typeof user.user_metadata?.username === 'string' ? user.user_metadata.username : ''
   const [username, setUsername] = useState(saved)
   const [loading, setLoading] = useState(false)
-  const [touched, setTouched] = useState(false) // true after the first key press
+  const [touched, setTouched] = useState(false)
   const [message, setMessage] = useState<{ text: string; failed: boolean } | null>(null)
   const { language, t } = useT()
 
-  // shown while typing, like on the sign-up page
   const usernameError = validateUsername(username, language)
   const unchanged = username.trim() === saved
 

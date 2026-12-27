@@ -1,5 +1,3 @@
-// The app's category tree and the scraper's categories must agree
-// (src/lib/categories.ts and scrapers/basket.ts). Run: npm run test:scrapers
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { MAIN_CATEGORIES } from '../../src/lib/categories.ts';

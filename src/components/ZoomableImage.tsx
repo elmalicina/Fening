@@ -1,6 +1,3 @@
-// A small product picture that opens large in a window when clicked, so an
-// Admin can read the package. Click anywhere, press Esc or "Close" to shut it.
-// It uses the browser's own <dialog> element (like SignInPrompt does).
 import { useRef } from 'react'
 import ProductImage from './ProductImage'
 import { useT } from '../lib/language'
@@ -9,7 +6,6 @@ function ZoomableImage({ url, name, size = 'sm' }: { url: string | null; name: s
   const { t } = useT()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  // No picture: nothing to enlarge
   if (!url) return <ProductImage url={null} size={size} />
 
   return (
@@ -25,7 +21,7 @@ function ZoomableImage({ url, name, size = 'sm' }: { url: string | null; name: s
       <dialog
         ref={dialogRef}
         aria-label={t('zoom.picture', { name })}
-        onClick={() => dialogRef.current?.close()} // a click anywhere closes it
+        onClick={() => dialogRef.current?.close()}
         className="m-auto w-[calc(100%-2rem)] max-w-2xl border-2 border-navy bg-surface p-5 text-navy backdrop:bg-navy/50 dark:backdrop:bg-black/60"
       >
         <img

@@ -31,7 +31,7 @@ describe('flavoured milk', () => {
   });
 
   it('does not turn chocolate or plant drinks into milk', () => {
-    assert.equal(milk('Čokolada Milka Alpsko mlijeko 100g')?.id, 'cokolada'); // chocolate, not milk
+    assert.equal(milk('Čokolada Milka Alpsko mlijeko 100g')?.id, 'cokolada');
     assert.equal(milk('KOKOSOVO MLIJEKO BEZ SECERA 1L'), undefined);
     assert.equal(milk('ZOBENO MLIJEKO BEZ SECERA 1L'), undefined);
   });
@@ -67,7 +67,7 @@ describe('products that only mention a category', () => {
 
   it('keeps other products out of rice, sugar, coffee and pasta', () => {
     assert.equal(category('HRANA ZA PSE RIBA I RIŽA 3kg', 'riza'), undefined);
-    assert.equal(category('Cokolada riza 200 g Kandit', 'riza'), 'cokolada'); // chocolate, not rice
+    assert.equal(category('Cokolada riza 200 g Kandit', 'riza'), 'cokolada');
     assert.equal(category('DOZER ZA ŠEĆER', 'secer'), undefined);
     assert.equal(category('Kafa mljevena 400g+ secer', 'secer'), 'kafa');
     assert.equal(category('Bjelilo za kafu 200g', 'kafa'), undefined);
@@ -85,7 +85,7 @@ describe('products that only mention a category', () => {
     assert.equal(attr('HLADNA KAFA LATTE 250ml NESCAFE', 'oblik'), 'hladna');
     assert.equal(attr('Instant kafa 18 g stapic Ice Coffe Jacobs', 'oblik'), 'instant');
     assert.equal(attr('Jogurt vocni bobica 330g Dukat', 'dodaci'), 'voćni');
-    assert.equal(category('Bombone jagoda jogurt 100g'), 'bombone'); // candy, not yogurt
+    assert.equal(category('Bombone jagoda jogurt 100g'), 'bombone');
     assert.equal(attr('Mlijeko u prahu 250 g Topingo', 'oblik'), 'u prahu');
     assert.equal(attr('COK  MLIJEKO CRNA  COKOLADA 0.5L D', 'okus'), 'čokoladno');
   });
@@ -124,14 +124,14 @@ describe('catalog from fixtures', () => {
   });
 
   it('matches the same product across stores by name', () => {
-    assert.equal(productOf('tropic:171775'), productOf('amko:102619')); // flour, diacritics differ
-    assert.equal(productOf('tropic:186097'), productOf('amko:112635')); // water, word order differs
-    assert.equal(productOf('tropic:300001'), productOf('amko:112755')); // Meggle milk 2.8% 1 l
+    assert.equal(productOf('tropic:171775'), productOf('amko:102619'));
+    assert.equal(productOf('tropic:186097'), productOf('amko:112635'));
+    assert.equal(productOf('tropic:300001'), productOf('amko:112755'));
   });
 
   it('keeps different fat % and sizes apart', () => {
-    assert.notEqual(productOf('tropic:300002'), productOf('amko:112755')); // 3.2% vs 2.8%
-    assert.notEqual(productOf('amko:112755'), productOf('amko:112756')); // 1 l vs 0.5 l
+    assert.notEqual(productOf('tropic:300002'), productOf('amko:112755'));
+    assert.notEqual(productOf('amko:112755'), productOf('amko:112756'));
   });
 
   it('matches by barcode and ignores an invalid barcode', () => {
@@ -153,7 +153,7 @@ describe('catalog from fixtures', () => {
   });
 
   it('calculates the price per kg / l', () => {
-    const milk = out.catalog.prices.find((p) => p.listingId === 'amko:112756')!; // 1.45 KM for 0.5 l
+    const milk = out.catalog.prices.find((p) => p.listingId === 'amko:112756')!;
     assert.deepEqual([milk.unitPrice, milk.unitPriceLabel], [2.9, 'KM/l']);
   });
 });
@@ -204,9 +204,7 @@ describe('smoke test with the real local data', () => {
     for (const s of Object.keys(STORES)) {
       try {
         raw[s] = JSON.parse(await fs.readFile(path.join(rawDir, `${s}.json`), 'utf8'));
-      } catch {
-        // store not scraped locally
-      }
+      } catch {}
     }
     const a = buildCatalog({ raw, stores: STORES, generatedAt: NOW });
     const b = buildCatalog({ raw, stores: STORES, generatedAt: NOW });

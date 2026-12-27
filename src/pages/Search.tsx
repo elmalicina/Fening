@@ -1,15 +1,3 @@
-// Search and category browsing, without prices. Works without logging in.
-// What is being looked for is kept in the address (/search?q=meggle or
-// /search?group=pica&sub=kafa), so the browser's Back button returns to the
-// results. Categories have two levels: a main category (group) and its
-// subcategory (sub). Old links like /search?category=kafa still work.
-//
-// "Add to list" puts the Product on the list the List page shows, and the
-// page stays on search so more products can be added:
-// - Guest: the temporary list in this tab;
-// - logged-in User: their current named list (the one opened or chosen
-//   last), or a new "Lista bez imena 1" when they have none (ticket 11).
-//   With two or more lists, a dropdown above the results changes it.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
@@ -44,13 +32,10 @@ import { useSession } from '../lib/useSession'
 import { validateListName } from '../lib/validation'
 import { showListName } from '../lib/listNames'
 
-// What search knows about a logged-in User's lists: all of them (for the
-// dropdown), which one products go to, and how many of each Product that
-// list has (to show "Add one more (2 in list)").
 type MyLists = {
   userId: string
-  lists: NamedList[] // newest first
-  currentId: number | null // null = no lists yet
+  lists: NamedList[]
+  currentId: number | null
   quantities: Map<number, number>
 }
 
@@ -58,28 +43,25 @@ function quantitiesOf(items: { productId: number; quantity: number }[]): Map<num
   return new Map(items.map((item) => [item.productId, item.quantity]))
 }
 
-// The look of a category chip; aria-pressed marks the chosen one
 const chipClass =
   'min-h-10 rounded-full border border-line bg-surface px-4 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-navy active:scale-95 aria-pressed:border-navy aria-pressed:bg-navy aria-pressed:text-surface'
 
 function Search() {
   const [params, setParams] = useSearchParams()
   const guestList = useGuestList()
-  const session = useSession() // undefined = still checking, null = Guest
-  const { language, t, tCount } = useT() // texts and category names follow the app's language
+  const session = useSession()
+  const { language, t, tCount } = useT()
   const userId = session?.user.id
-  const isAdmin = useRole() === 'admin' // ticket 16: Admins set prices directly
+  const isAdmin = useRole() === 'admin'
 
   const [loadedLists, setLoadedLists] = useState<MyLists | null>(null)
-  // The "New list" box above the results (a logged-in User makes and names a list here)
   const [newListOpen, setNewListOpen] = useState(false)
   const [newListName, setNewListName] = useState('')
   const [newListError, setNewListError] = useState<string | null>(null)
   const [creatingList, setCreatingList] = useState(false)
-  const [addingId, setAddingId] = useState<number | null>(null) // the Product being saved
+  const [addingId, setAddingId] = useState<number | null>(null)
   const [addMessage, setAddMessage] = useState<{ text: string; failed: boolean } | null>(null)
 
-  // A logged-in User: load their lists and the current list's items once.
   useEffect(() => {
     if (!userId) return
     let cancelled = false
@@ -91,14 +73,12 @@ function Search() {
           setLoadedLists({ userId, lists, currentId: current?.id ?? null, quantities: quantitiesOf(items) })
       })
       .catch(() => {
-        // Only the dropdown and the "(2 in list)" numbers are missing; adding still works.
       })
     return () => {
       cancelled = true
     }
   }, [userId])
 
-  // Only use what was loaded for the person logged in now.
   const myLists = loadedLists?.userId === userId ? loadedLists : null
 
   function quantityOnList(productId: number): number {
@@ -106,26 +86,19 @@ function Search() {
     return guestList.items.find((item) => item.productId === productId)?.quantity ?? 0
   }
 
-  // The User picked another list in the dropdown: remember it (the List
-  // page and the next visit use it too) and load its quantities.
   async function handleChooseList(listId: number) {
     if (!userId || !myLists) return
     setCurrentListId(userId, listId)
     setAddMessage(null)
-    // switch at once; the quantities follow when they arrive
     setLoadedLists({ ...myLists, currentId: listId, quantities: new Map() })
     try {
       const items = await loadListItems(listId)
-      // only if the User has not picked yet another list meanwhile
       setLoadedLists((latest) =>
         latest && latest.currentId === listId ? { ...latest, quantities: quantitiesOf(items) } : latest,
       )
-    } catch {
-      // the numbers stay empty; adding still works
-    }
+    } catch {}
   }
 
-  // Makes a list with the typed name and sends the next products to it.
   async function handleCreateList(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!userId || creatingList) return
@@ -138,12 +111,12 @@ function Search() {
     setNewListError(null)
     try {
       const list = await createList(newListName)
-      setCurrentListId(userId, list.id) // the List page and the next visit use it too
+      setCurrentListId(userId, list.id)
       setLoadedLists((latest) => ({
         userId,
-        lists: [list, ...(latest?.userId === userId ? latest.lists : [])], // newest first
+        lists: [list, ...(latest?.userId === userId ? latest.lists : [])],
         currentId: list.id,
-        quantities: new Map(), // a new list is empty
+        quantities: new Map(),
       }))
       setNewListOpen(false)
       setNewListName('')
@@ -158,7 +131,6 @@ function Search() {
   async function handleAdd(product: Product, variant: string) {
     setAddMessage(null)
     if (!userId) {
-      // Guest: a copy of what the list page shows; the group title is the variant
       guestList.add({
         productId: product.id,
         name: product.name,
@@ -169,14 +141,13 @@ function Search() {
       return
     }
 
-    setAddingId(product.id) // disables the button, so a double click adds only once
+    setAddingId(product.id)
     try {
       const { list, items } = await addToCurrentList(userId, product.id)
       setLoadedLists((latest) => {
         const lists = latest?.userId === userId ? latest.lists : []
         return {
           userId,
-          // a list made just now ("Lista bez imena 1") joins the dropdown, as the newest
           lists: lists.some((known) => known.id === list.id) ? lists : [list, ...lists],
           currentId: list.id,
           quantities: quantitiesOf(items),
@@ -190,7 +161,6 @@ function Search() {
     }
   }
 
-  // One product card: picture, name, and the buttons. `variant` is the group title (kept on a Guest list).
   function renderProduct(product: Product, variant: string) {
     const quantity = quantityOnList(product.id)
     return (
@@ -200,19 +170,16 @@ function Search() {
       >
         <ProductImage url={productImage(product)} size="lg" />
         <div className="flex flex-1 flex-col gap-1 p-3">
-          {/* line-clamp-2: long names stop after two lines with "…" (title shows all) */}
           <p title={product.name} className="line-clamp-2 text-sm font-semibold break-words">
             {product.name}
           </p>
           <p className="truncate text-xs text-muted">
             {[product.brand, product.size_label].filter(Boolean).join(' · ')}
           </p>
-          {/* mt-auto pushes the buttons to the bottom, so they line up across a row */}
           <Button
             variant="secondary"
             type="button"
             onClick={() => handleAdd(product, variant)}
-            // still checking who is logged in, or this Product is being saved
             disabled={session === undefined || addingId === product.id}
             className="mt-auto w-full px-2 text-sm"
           >
@@ -222,14 +189,12 @@ function Search() {
                 ? t('search.addMore', { count: quantity })
                 : t('search.add')}
           </Button>
-          {/* "Compare this product": the comparison page for just this one */}
           <Link
             to={`/compare?product=${product.id}`}
             className="text-center text-xs font-semibold text-blue hover:underline"
           >
             {t('search.compare')}
           </Link>
-          {/* ticket 16: Admins set a price directly, without the queue */}
           {isAdmin ? (
             <Link
               to={`/admin/price?product=${product.id}`}
@@ -238,7 +203,6 @@ function Search() {
               {t('compare.setPrice')}
             </Link>
           ) : (
-            /* ticket 14: logged-in Users can report a price they saw */
             session && (
               <Link
                 to={`/submit?product=${product.id}`}
@@ -254,18 +218,13 @@ function Search() {
   }
 
   const q = params.get('q') ?? ''
-  // An old link (?category=kafa) is the same as choosing that subcategory.
-  // ?category=ostalo has no subcategory: it shows everything in "Ostalo".
   const oldCategory = params.get('category') ?? ''
   const chosenSub = findSubcategory(params.get('sub') ?? '') ?? subcategoryOfCategory(oldCategory)
   const main =
     (chosenSub && mainCategoryOf(chosenSub.id)) || MAIN_CATEGORIES.find((item) => item.id === params.get('group'))
-  // a main category with one subcategory (Jaja) has nothing to choose
   const sub = chosenSub ?? (main?.subcategories.length === 1 ? main.subcategories[0] : undefined)
   const wholeCategory = sub ? '' : oldCategory
 
-  // The answer remembers which request it belongs to (requestKey), so an old
-  // answer is never shown for a new search.
   const requestKey = q ? `q:${q}` : sub ? `sub:${sub.id}` : wholeCategory ? `category:${wholeCategory}` : ''
   const [result, setResult] = useState<{
     requestKey: string
@@ -275,7 +234,7 @@ function Search() {
 
   useEffect(() => {
     if (!requestKey) return
-    let cancelled = false // ignore the answer if the search changed meanwhile
+    let cancelled = false
 
     const request = q
       ? searchProducts(q)
@@ -296,17 +255,13 @@ function Search() {
     }
   }, [requestKey, q, sub, wholeCategory])
 
-  // A logged-in User: remember this search for the home page ("Your latest search")
   useEffect(() => {
     if (!userId || !requestKey) return
-    // "Your latest search" on the home page knows real categories only, so a
-    // type inside "Ostalo" is remembered as "Ostalo"
     const categoryId = sub ? sub.category : wholeCategory
     saveRecentSearch(userId, q ? { kind: 'text', value: q } : { kind: 'category', value: categoryId })
   }, [userId, requestKey, q, sub, wholeCategory])
 
   const current = result?.requestKey === requestKey ? result : null
-  // The label on a card in a flat list: the name of the comparison group the Product is in
   const titleOf = new Map<number, string>(
     current && sub?.flatList
       ? groupByComparisonGroup(current.products, language).flatMap((group) => group.products.map((product) => [product.id, group.title] as const))
@@ -323,7 +278,6 @@ function Search() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <h1 className="text-2xl sm:text-3xl">{t('search.title')}</h1>
 
-      {/* barcode and scan: logged-in Users can scan the package instead of typing the name */}
       {session && (
         <p className="-mt-3 text-sm text-muted">
           {t('search.inHand')}{' '}
@@ -333,10 +287,6 @@ function Search() {
         </p>
       )}
 
-      {/* Logged-in Users choose where products go, or make a new list, before
-          they search. (No list yet: the first "Add to list" makes one. Guests:
-          one temporary list.) A navy bar, like the "How it works" panel on
-          the home page, so it stands out from the white search parts. */}
       {myLists && myLists.currentId !== null && (
         <div className="flex items-center gap-3 bg-navy p-4 text-white dark:border dark:border-line dark:bg-blue-wash">
           <span className="shrink-0 text-blue-light">
@@ -344,23 +294,19 @@ function Search() {
           </span>
           <label className="flex min-w-0 flex-1 flex-col">
             <span className="text-xs font-medium tracking-wide text-navy-soft uppercase">{t('search.addingTo')}</span>
-            {/* relative: the ▾ arrow below is placed on top of the select */}
             <span className="relative">
               <select
                 value={myLists.currentId}
                 onChange={(event) => handleChooseList(Number(event.target.value))}
-                disabled={addingId !== null} // not while a product is being saved
-                // appearance-none hides the browser's own arrow, so ours fits the navy bar
+                disabled={addingId !== null}
                 className="min-h-10 w-full cursor-pointer appearance-none truncate bg-transparent pr-24 font-heading text-lg font-semibold text-white disabled:cursor-wait disabled:opacity-60"
               >
                 {myLists.lists.map((list) => (
-                  // the open list of options has a white background, so dark text
                   <option key={list.id} value={list.id} className="bg-surface text-navy">
                     {showListName(list.name, language)}
                   </option>
                 ))}
               </select>
-              {/* "Change ▾" shows the bar can be clicked; clicks go through to the select */}
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-1 text-sm font-semibold text-blue-light"
@@ -374,7 +320,6 @@ function Search() {
             onClick={() => setNewListOpen((open) => !open)}
             aria-expanded={newListOpen}
             disabled={addingId !== null}
-            // self-end: level with the list name and "Change" (the small caption above them is skipped)
             className="flex min-h-10 shrink-0 items-center self-end px-2 text-sm font-semibold text-blue-light underline underline-offset-2 hover:text-white disabled:opacity-60"
           >
             {t('search.newList')}
@@ -412,7 +357,6 @@ function Search() {
       )}
 
       <form onSubmit={handleSubmit} role="search" className="flex gap-2">
-        {/* key={q}: refill the box when the address changes (Back button) */}
         <input
           key={q}
           type="search"
@@ -427,15 +371,12 @@ function Search() {
         </Button>
       </form>
 
-      {/* Two levels: the main categories, and under the chosen one its
-          subcategories. The chosen chip of each level is highlighted. */}
       <nav aria-label={t('search.categories')} className="flex flex-col gap-3">
         <ul className="flex flex-wrap gap-2">
           {MAIN_CATEGORIES.map((item) => (
             <li key={item.id}>
               <button
                 type="button"
-                // clicking the chosen main category again goes back to all of them
                 onClick={() => setParams(item.id === main?.id ? {} : { group: item.id })}
                 aria-pressed={item.id === main?.id}
                 className={chipClass}
@@ -475,7 +416,6 @@ function Search() {
         )}
       </nav>
 
-      {/* after an add by a logged-in User: which list it went to */}
       {addMessage && (
         <p role={addMessage.failed ? 'alert' : 'status'} className={addMessage.failed ? 'text-danger' : 'text-muted'}>
           {addMessage.text}
@@ -503,15 +443,12 @@ function Search() {
           </p>
         </div>
       ) : q ? (
-        // A name search shows the products at once, without the group rows
         <ul className="grid animate-fade grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {groupByComparisonGroup(current.products, language).flatMap((group) =>
             group.products.map((product) => renderProduct(product, group.title)),
           )}
         </ul>
       ) : sub?.flatList ? (
-        // No comparison groups: all the Products of the subcategory at once, the ones sold by more
-        // Stores first. The small label on a card is still the name of its comparison group.
         <div className="flex flex-col gap-3">
           <p className="text-sm text-muted">{tCount('home.productCount', current.products.length)}</p>
           <ul className="grid animate-fade grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
@@ -521,8 +458,6 @@ function Search() {
       ) : (
         <div className="flex flex-col gap-2">
           {groupByComparisonGroup(current.products, language).map((group) => (
-            // <details> opens and closes on click by itself, closed at first.
-            // requestKey in the key: a new search starts with closed groups.
             <details
               key={`${requestKey}:${group.key}`}
               className="group animate-rise border border-line bg-surface open:border-navy"
@@ -534,13 +469,10 @@ function Search() {
                     {tCount('home.productCount', group.products.length)}
                   </span>
                 </span>
-                {/* the arrow turns when the group is open */}
                 <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-180">
                   ▾
                 </span>
               </summary>
-              {/* small photo cards: 2 per row on phones, up to 5 on desktop, so about
-                  three rows fit on one screen */}
               <ul className="grid animate-fade grid-cols-2 gap-3 border-t border-line p-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
                 {group.products.map((product) => renderProduct(product, group.title))}
               </ul>
@@ -549,8 +481,6 @@ function Search() {
         </div>
       )}
 
-      {/* ticket 15: logged-in Users can report a Product that is missing.
-          Always shown at the bottom of the page, also before a search. */}
       {session && (
         <p className="text-sm text-muted">
           {t('search.cantFind')}{' '}

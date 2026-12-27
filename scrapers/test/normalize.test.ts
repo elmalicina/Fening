@@ -27,7 +27,7 @@ describe('product name normalization', () => {
   it('uses the list of brands it is given instead of the built-in one', () => {
     const brands = [{ name: 'Pomorze', aliases: ['pomorze', 'pomorzanka'] }];
     assert.equal(detectBrand('Gouda Pomorzanka 200 g', brands)?.name, 'Pomorze');
-    assert.equal(detectBrand('Mlijeko Meggle 1l', brands), null); // Meggle is only in the built-in list
+    assert.equal(detectBrand('Mlijeko Meggle 1l', brands), null);
   });
 
   it('extracts the same words whatever the word order, size or brand position', () => {

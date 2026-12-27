@@ -1,4 +1,3 @@
-// Tests for filling in "New product" from a receipt line. Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { emptyLine } from './receiptForm.ts'
@@ -6,7 +5,6 @@ import { fillNewProduct, readNewProduct } from './receiptNewProduct.ts'
 import { prepareProducts } from './receiptSuggestions.ts'
 import { validateSize, validateUnit } from './validation.ts'
 
-// Short form: [name, brand, size, unit]
 const read = (receiptName: string) => {
   const { name, brand, size, unit } = readNewProduct(receiptName)
   return [name, brand, size, unit]
@@ -56,7 +54,6 @@ describe('readNewProduct', () => {
 })
 
 describe('guessing the brand', () => {
-  // Some Products in Fening. Milka is not in the scraper's list of brands.
   const products = prepareProducts([
     { id: 1, name: 'Mlijeko trajno 1 l Dukat', brand: 'Dukat', size_label: '1 l' },
     { id: 2, name: 'Bombone gumene 2kg', brand: null, size_label: '2 kg' },
@@ -88,7 +85,7 @@ describe('guessing the brand', () => {
   it('does not take an ordinary word for a brand', () => {
     assert.deepEqual(guess('PIVO 0,5L'), ['Pivo', ''])
     assert.deepEqual(guess('KEKSICI 50G'), ['Keksici', ''])
-    assert.deepEqual(guess('URECICA PE MALA'), ['Urecica pe mala', '']) // V read as U
+    assert.deepEqual(guess('URECICA PE MALA'), ['Urecica pe mala', ''])
   })
 
   it('keeps the name when the brand is the only word', () => {

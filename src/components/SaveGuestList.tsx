@@ -1,8 +1,3 @@
-// Ticket 12: after logging in, offers to save the temporary (Guest) list to the
-// account as a named list.
-// - SaveGuestListOffer: the window. It sits in AppLayout, so it can appear on
-//   any page.
-// - SaveGuestListReminder: the note on "My lists" after "Not now".
 import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { useNavigate } from 'react-router'
 import { setCurrentListId } from '../lib/currentList'
@@ -22,11 +17,10 @@ import Button from './Button'
 import TextField from './TextField'
 
 export function SaveGuestListOffer() {
-  const session = useSession() // undefined = still checking, null = Guest
+  const session = useSession()
   const { items } = useGuestList()
   const postponed = useOfferPostponed()
 
-  // "Not now" lasts until logout: at the next login the offer comes back.
   useEffect(() => {
     if (session === null) forgetPostponedOffer()
   }, [session])
@@ -35,12 +29,10 @@ export function SaveGuestListOffer() {
   return <SaveDialog userId={session.user.id} />
 }
 
-// Only on the screen while the offer is open, so its fields start fresh each time.
 function SaveDialog({ userId }: { userId: string }) {
   const navigate = useNavigate()
   const { items, clear } = useGuestList()
   const dialogRef = useRef<HTMLDialogElement>(null)
-  // null = the User has not typed yet, so the suggested name is shown
   const [typedName, setTypedName] = useState<string | null>(null)
   const [suggestedName, setSuggestedName] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -48,13 +40,11 @@ function SaveDialog({ userId }: { userId: string }) {
   const { language, t, tCount } = useT()
   const name = typedName ?? suggestedName
 
-  // showModal() puts the window on top and dims the page behind it
   useEffect(() => {
     const dialog = dialogRef.current
     if (dialog && !dialog.open) dialog.showModal()
   }, [])
 
-  // Suggest the next free "Lista bez imena N"
   useEffect(() => {
     loadLists().then(
       (lists) => setSuggestedName(nextUnnamedName(lists.map((list) => list.name))),
@@ -70,13 +60,13 @@ function SaveDialog({ userId }: { userId: string }) {
       return
     }
 
-    setSaving(true) // disables the buttons, so a double click saves only once
+    setSaving(true)
     setError(null)
     try {
       const list = await createListWithItems(name, items)
-      setCurrentListId(userId, list.id) // search now adds to this list
+      setCurrentListId(userId, list.id)
       navigate(`/lists/${list.id}`)
-      clear() // only after a successful save; this also closes the window
+      clear()
     } catch {
       setError(t('saveList.failed'))
       setSaving(false)
@@ -86,7 +76,6 @@ function SaveDialog({ userId }: { userId: string }) {
   return (
     <dialog
       ref={dialogRef}
-      // Esc does the same as "Not now"
       onCancel={(event) => {
         event.preventDefault()
         if (!saving) postponeOffer()

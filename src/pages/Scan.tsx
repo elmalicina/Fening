@@ -1,10 +1,3 @@
-// Scan a barcode (barcode and scan): /scan
-// A logged-in User takes a photo of the barcode on a package, chooses a
-// picture they already have, or types the number. A barcode reader (in the
-// browser) reads the stripes, and Fening shows the prices of that Product in
-// each Store. Only numbers with a correct check digit are used, so a misread
-// never shows a wrong Product (see validBarcodes.ts). The picture never
-// leaves the device.
 import { useEffect, useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/Button'
@@ -23,14 +16,12 @@ import { useSession } from '../lib/useSession'
 import { validateBarcode } from '../lib/validation'
 import { showListName } from '../lib/listNames'
 
-// What the page shows after a scan
 type Outcome =
   | { kind: 'found'; barcode: string; product: Product; prices: StorePrice[] }
-  | { kind: 'missing'; barcode: string } // a good barcode, but no Product has it
-  | { kind: 'unreadable' } // no good barcode in the photo
+  | { kind: 'missing'; barcode: string }
+  | { kind: 'unreadable' }
   | { kind: 'failed'; text: string }
 
-// What the page is busy with; null = nothing
 type Busy = 'reading' | 'looking'
 
 const BUSY_TEXT: Record<Busy, MessageKey> = {
@@ -38,7 +29,6 @@ const BUSY_TEXT: Record<Busy, MessageKey> = {
   looking: 'scan.looking',
 }
 
-// 3.3 → "3.30 KM"
 const formatKM = (km: number) => `${km.toFixed(2)} KM`
 
 function Scan() {
@@ -47,21 +37,19 @@ function Scan() {
   const cameraInput = useRef<HTMLInputElement>(null)
   const galleryInput = useRef<HTMLInputElement>(null)
   const typedForm = useRef<HTMLFormElement>(null)
-  const latestPicture = useRef(0) // numbers the pictures, so an old answer never replaces a newer one
+  const latestPicture = useRef(0)
   const [busy, setBusy] = useState<Busy | null>(null)
   const [outcome, setOutcome] = useState<Outcome | null>(null)
-  const [typedOpen, setTypedOpen] = useState(false) // the box for typing the number is hidden until asked for
+  const [typedOpen, setTypedOpen] = useState(false)
   const [typed, setTyped] = useState('')
-  const [showProblem, setShowProblem] = useState(false) // after the first key press
+  const [showProblem, setShowProblem] = useState(false)
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState<{ text: string; failed: boolean; listId?: number } | null>(null)
 
-  // Opening the box for the number puts the cursor in it
   useEffect(() => {
     if (typedOpen) typedForm.current?.querySelector('input')?.focus()
   }, [typedOpen])
 
-  // Leaving the page: an answer that arrives later is ignored
   useEffect(
     () => () => {
       latestPicture.current++
@@ -69,7 +57,6 @@ function Scan() {
     [],
   )
 
-  // The first of these barcodes that a Product has is shown.
   async function lookUp(barcodes: string[]) {
     setBusy('looking')
     try {
@@ -90,7 +77,7 @@ function Scan() {
 
   async function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    event.target.value = '' // so the same photo can be chosen again
+    event.target.value = ''
     if (!file) return
     const mine = ++latestPicture.current
     setOutcome(null)
@@ -101,16 +88,14 @@ function Scan() {
       try {
         smaller = await shrinkPhoto(file, language)
       } catch (e) {
-        // the file cannot be used as a picture: shrinkPhoto says why
         if (mine === latestPicture.current) {
           setOutcome({ kind: 'failed', text: (e as Error).message })
           setBusy(null)
         }
         return
       }
-      // the picture as it is first; if no barcode is found, the smaller copy
       const barcodes = await readBarcodesFromPictures([file, smaller])
-      if (mine !== latestPicture.current) return // left the page, or chose another picture
+      if (mine !== latestPicture.current) return
       if (barcodes.length === 0) {
         setOutcome({ kind: 'unreadable' })
         setBusy(null)
@@ -168,7 +153,6 @@ function Scan() {
         <p className="mt-1 text-sm text-muted">{t('scan.intro')}</p>
       </div>
 
-      {/* What a picture the reader can use looks like */}
       <section aria-labelledby="scan-tips" className="border border-line bg-surface p-5">
         <h2 id="scan-tips" className="text-base">
           {t('scan.tipsTitle')}
@@ -182,8 +166,6 @@ function Scan() {
         </ul>
       </section>
 
-      {/* capture: on a phone the first one opens the camera (on a computer, the file chooser);
-          the second always opens the gallery or the file chooser */}
       <input
         ref={cameraInput}
         type="file"
@@ -205,7 +187,6 @@ function Scan() {
         >
           {t('scan.choosePicture')}
         </Button>
-        {/* shows or hides the box below, on this same page */}
         <Button
           type="button"
           variant="secondary"

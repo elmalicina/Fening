@@ -1,7 +1,3 @@
-// One named list (/lists/:id, ticket 11): its Products and quantities, and
-// renaming or deleting the list. No prices, like the Guest list.
-// Someone else's list (or one that does not exist) shows "not found":
-// RLS in the database hides other people's lists completely.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Button from '../components/Button'
@@ -24,7 +20,6 @@ import { validateListName } from '../lib/validation'
 import { useT } from '../lib/language'
 import { showListName } from '../lib/listNames'
 
-// The look of the square − and + buttons (44px, easy to tap), as on the Guest list
 const stepButton =
   'flex size-11 items-center justify-center border border-line-strong bg-surface text-lg font-bold transition hover:border-navy active:scale-95 disabled:cursor-not-allowed disabled:opacity-40'
 
@@ -37,18 +32,15 @@ function NamedList() {
   const { language, t } = useT()
 
   const [loaded, setLoaded] = useState<Loaded | null>(null)
-  // Adding 1 to this loads the list again (after every change).
   const [reloadCount, setReloadCount] = useState(0)
-  const [busy, setBusy] = useState(false) // a change is being saved
+  const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  // Renaming: null = not renaming right now
   const [newName, setNewName] = useState<string | null>(null)
   const [nameError, setNameError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    // a broken address like /lists/abc loads nothing and shows "not found"
     const request = Number.isInteger(listId)
       ? Promise.all([getList(listId), loadListItems(listId, language)])
       : Promise.resolve([null, []] as const)
@@ -67,14 +59,11 @@ function NamedList() {
 
   const current = loaded?.listId === listId ? loaded : null
 
-  // The list opened last is the one search adds products to.
   const openedListId = current?.list?.id
   useEffect(() => {
     if (userId && openedListId) setCurrentListId(userId, openedListId)
   }, [userId, openedListId])
 
-  // Saves one change, then loads the list again so the page shows what is
-  // really in the database. Returns true when it worked.
   async function save(change: () => Promise<void>): Promise<boolean> {
     setBusy(true)
     setActionError(null)
@@ -95,12 +84,10 @@ function NamedList() {
     const problem = validateListName(newName ?? '', language)
     setNameError(problem)
     if (problem) return
-    // close the form only when it worked, so a failed name is not lost
     if (await save(() => renameList(listId, newName ?? ''))) setNewName(null)
   }
 
   async function handleDelete(list: List) {
-    // window.confirm shows the browser's own "OK / Cancel" box
     if (!window.confirm(t('list.confirmDelete', { name: showListName(list.name, language) }))) return
     setBusy(true)
     try {
@@ -152,7 +139,6 @@ function NamedList() {
                 >
                   {t('list.rename')}
                 </Button>
-                {/* red outline: deleting is the one dangerous action on this page */}
                 <button
                   type="button"
                   disabled={busy}
@@ -200,10 +186,8 @@ function NamedList() {
             <>
               <ul className="divide-y divide-line border border-line bg-surface">
                 {items.map((item) => (
-                  // phone: name above the buttons; wider screens: side by side
                   <li
                     key={item.productId}
-                    // animate-rise: a new row slides in
                     className="flex animate-rise flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">

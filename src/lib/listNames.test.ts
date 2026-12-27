@@ -1,4 +1,3 @@
-// Tests for the automatic list names (ticket 11). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { nextUnnamedName, showListName } from './listNames.ts'

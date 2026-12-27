@@ -1,8 +1,3 @@
-// The "Brands" tab of the Admin area (ticket 20, part 3).
-//
-// Lists every brand with its spellings (the ways the brand is written in Store
-// names). An Admin can add a spelling, for example "pomorzanka" for Pomorze.
-// The next `npm run match` uses it to find the brand in more Products.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import Button from './Button'
 import TextField from './TextField'
@@ -19,7 +14,7 @@ function BrandSpellings() {
   const { t } = useT()
 
   useEffect(() => {
-    let cancelled = false // ignore the answer if the tab was closed meanwhile
+    let cancelled = false
     loadBrands().then(
       (list) => {
         if (!cancelled) setBrands(list)

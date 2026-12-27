@@ -1,16 +1,3 @@
-// Match Listings in Supabase into Products (ticket 05). Runs after `npm run ingest`
-// and can be re-run any time without scraping again.
-//
-// Usage (from the repo root):
-//   npm run match                         match and save Products, links and the review list
-//   npm run match -- --dry-run            only read Supabase and say what would change
-//   npm run match -- --import-confirmed   first copy scrapers/mappings/confirmed.json into
-//                                         match_decisions (once; repeating it adds nothing)
-//
-// Needs scrapers/.env.local (see scrapers/.env.example).
-// Listings, prices, products and decisions are never deleted. Only the review list
-// (match_review_items) is refreshed.
-
 import { parseArgs } from 'node:util';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { MAPPINGS_FILE } from './config.ts';
@@ -61,7 +48,6 @@ try {
   fail((e as Error).message);
 }
 
-// ---- Rows as they come from Supabase ----------------------------------------
 interface ListingRow {
   id: number;
   store_id: string;
@@ -71,11 +57,10 @@ interface ListingRow {
   barcode: string | null;
   queries: string[];
   product_id: number | null;
-  origin: string; // 'scraper', 'submission' or 'admin' (ticket 14)
+  origin: string;
 }
 type StoredProduct = ProductData & StoredBrand & { id: number };
 
-/** Throw on a Supabase error, with a short label. */
 function check(label: string, error: { message: string } | null) {
   if (error) throw new Error(`${label}: ${error.message}`);
 }
@@ -83,8 +68,6 @@ function check(label: string, error: { message: string } | null) {
 async function main() {
   console.log(`Matching Listings in Supabase${dryRun ? '  (dry run: nothing is written)' : ''}`);
 
-  // 1. Read Listings and their newest price (the matcher skips Listings without a price).
-  //    Only scraped Listings: those from approved submissions keep their Product.
   const listings = scrapedListingsOnly(
     await readAll<ListingRow>('listings', (from, to) =>
       db.from('listings').select('id, store_id, external_id, name, unit_of_measurement, barcode, queries, product_id, origin').order('id').range(from, to),
@@ -98,7 +81,6 @@ async function main() {
   const keyOf = new Map(listings.map((l) => [l.id, listingKey(l.store_id, l.external_id)]));
   console.log(`  ${listings.length} listings read`);
 
-  // 2. One-time import of confirmed.json (pairs that already exist are skipped).
   if (flags['import-confirmed']) {
     const { rows, missing } = mappingsToDecisions(await readMappings(MAPPINGS_FILE), idOf);
     for (const m of missing) console.warn(`  ! confirmed.json pair not in Supabase, skipped: ${m}`);
@@ -109,15 +91,12 @@ async function main() {
     console.log(`  confirmed.json: ${rows.length} pairs ${dryRun ? 'would be imported' : 'imported (existing ones skipped)'}`);
   }
 
-  // 3. Admin decisions are the matcher's input; decided pairs are never reviewed again.
   const decisions = await readAll<DecisionRow>('match decisions', (from, to) =>
     db.from('match_decisions').select('listing_a, listing_b, decision').order('id').range(from, to),
   );
   const decided = new Set(decisions.map((d) => pairKey(d.listing_a, d.listing_b)));
   console.log(`  ${decisions.length} match decisions read`);
 
-  // 3b. The known brands come from the `brands` table (ticket 20), so Admins can add
-  //     them. An empty list would remove the brand of every product, so stop instead.
   const brands = brandsFromRows(
     await readAll<BrandRow>('brands', (from, to) => db.from('brands').select('name, aliases').order('id').range(from, to)).catch(
       (e: Error) => fail(`${e.message}. Has the migration *_add_brands_table.sql been applied?`),
@@ -126,8 +105,6 @@ async function main() {
   if (brands.length === 0) fail('the brands table is empty; the matcher would remove every brand.');
   console.log(`  ${brands.length} brands read`);
 
-  // 3c. Brands an Admin chose (or "no brand, on purpose") are kept (ticket 20): they are
-  //     given to the matcher below, and never overwritten when the products are updated.
   const storedProducts = await readAll<StoredProduct>('products', (from, to) =>
     db.from('products').select('id, name, brand, brand_source, category, variant_key, attrs, size_label, barcode').order('id').range(from, to),
   );
@@ -139,7 +116,6 @@ async function main() {
   }
   console.log(`  ${Object.keys(brandOverrides).length} listings with a brand chosen by an Admin`);
 
-  // 4. Run the existing matcher (the same code as `npm run scrape:build`).
   const raw: Record<string, RawProduct[]> = {};
   for (const l of listings) {
     const price = priceOf.get(l.id);
@@ -181,10 +157,8 @@ async function main() {
     },
   }));
 
-  // 5. Keep product ids stable: each group keeps the product its Listings already have.
   const currentProductOf = new Map(listings.map((l) => [l.id, l.product_id]));
   const assigned = assignProductIds(groupsFound, currentProductOf);
-  // An Admin's brand and a barcode typed in the app are kept (the matcher finds neither in the stores' data)
   const storedBarcodes = new Map(storedProducts.map((p) => [p.id, p.barcode]));
   const groups = keepStoredBarcodes(keepAdminBrands(groupsFound, assigned, storedById), assigned, storedBarcodes);
 
@@ -194,17 +168,15 @@ async function main() {
     return id != null && (!storedById.has(id) || productDataChanged(storedById.get(id)!, g.data));
   });
 
-  // 6. Write products: create the new ones, update the changed ones.
   const productIdOf = new Map<string, number>();
   for (const [key, id] of assigned) if (id !== null) productIdOf.set(key, id);
   if (dryRun) {
-    let temp = -1; // new products get a temporary id, only to count the changes
+    let temp = -1;
     for (const g of newGroups) productIdOf.set(g.key, temp--);
   } else {
     for (const group of chunk(newGroups, BATCH)) {
       const { data, error } = await db.from('products').insert(group.map((g) => g.data)).select('id, name');
       check('creating products', error);
-      // Postgres returns inserted rows in the order they were sent; check it to be safe.
       if (!data || data.length !== group.length || data.some((row, i) => row.name !== group[i].data.name)) {
         throw new Error('creating products: the database answered in an unexpected order, nothing was linked');
       }
@@ -217,7 +189,6 @@ async function main() {
     }
   }
 
-  // 7. Point each Listing to its product (only the ones that change).
   const changes = listingChanges(groups, productIdOf, currentProductOf);
   if (!dryRun) {
     for (const group of chunk(changes, 1000)) {
@@ -226,7 +197,6 @@ async function main() {
     }
   }
 
-  // 8. Refresh the review list (without pairs that already have a decision).
   const nextReview = reviewRows(reviewQueue, idOf, decided);
   const storedReview = await readAll<ReviewRow & { id: number }>('review items', (from, to) =>
     db.from('match_review_items').select('id, listing_a, listing_b, score, reason').order('id').range(from, to),
@@ -243,7 +213,6 @@ async function main() {
     }
   }
 
-  // 9. Summary
   const storeOf = new Map(listings.map((l) => [l.id, l.store_id]));
   const multiStore = groups.filter((g) => new Set(g.listingIds.map((id) => storeOf.get(id))).size > 1).length;
   const unpriced = listings.length - Object.values(raw).reduce((n, list) => n + list.length, 0);

@@ -1,6 +1,3 @@
-// Ticket 15 follow-up: the Admin card for a new Product lists a few likely
-// Products. If the right one is not among them, the Admin searches for it here
-// (the same search as the Search page) and links to it.
 import { useState, type SubmitEvent } from 'react'
 import { useT } from '../lib/language'
 import type { CandidateProduct } from '../lib/likelyProducts'
@@ -8,7 +5,7 @@ import { moreLinkCandidates } from '../lib/moreLinkCandidates'
 import { searchProducts } from '../lib/products'
 import Button from './Button'
 
-const MAX_SHOWN = 8 // more than this is a long list inside one card: ask for a more exact search
+const MAX_SHOWN = 8
 
 type Found = { text: string; products: CandidateProduct[]; hasMore: boolean; failed: boolean }
 
@@ -18,9 +15,9 @@ function LinkProductSearch({
   busy,
   onLink,
 }: {
-  alreadyShown: CandidateProduct[] // the suggestions above: not listed again
+  alreadyShown: CandidateProduct[]
   submittedBarcode: string | null
-  busy: boolean // the card is saving a decision
+  busy: boolean
   onLink: (product: CandidateProduct) => void
 }) {
   const { t } = useT()

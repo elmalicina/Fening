@@ -1,9 +1,3 @@
-// The "Missing brands" tab of the Admin area (ticket 20).
-//
-// Lists the Products that have no brand. For each one the Admin picks a brand
-// (suggestions come from the name), types a new brand, or says "no brand, on
-// purpose" (for example fruit and vegetables). The choice is kept: the next
-// `npm run match` never changes it, and the Product leaves this list.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import Button from './Button'
 import ZoomableImage from './ZoomableImage'
@@ -26,15 +20,14 @@ type Loaded = { rows: BrandlessProduct[]; total: number; failed: boolean }
 
 function MissingBrands() {
   const [brands, setBrands] = useState<Brand[] | null>(null)
-  const [filter, setFilter] = useState('') // what the list is filtered by
+  const [filter, setFilter] = useState('')
   const [limit, setLimit] = useState(PAGE_SIZE)
   const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [message, setMessage] = useState<string | null>(null) // what the last save did
+  const [message, setMessage] = useState<string | null>(null)
   const { t, tCount } = useT()
 
-  // The brands are loaded once, when the tab opens
   useEffect(() => {
-    let cancelled = false // ignore the answer if the tab was closed meanwhile
+    let cancelled = false
     loadBrands().then(
       (list) => {
         if (!cancelled) setBrands(list)
@@ -48,7 +41,6 @@ function MissingBrands() {
     }
   }, [])
 
-  // The list is read again when the filter or the number of rows shown changes
   useEffect(() => {
     let cancelled = false
     loadBrandlessProducts(filter, limit).then(
@@ -71,7 +63,6 @@ function MissingBrands() {
     setFilter(String(new FormData(event.currentTarget).get('filter')).trim())
   }
 
-  // A saved Product leaves the list straight away (a copy, so React sees the change)
   function handleSaved(product: BrandlessProduct, text: string, newBrand: Brand | null) {
     if (newBrand) setBrands((current) => [...(current ?? []), newBrand].sort((a, b) => a.name.localeCompare(b.name, 'bs')))
     setLoaded((current) =>
@@ -153,7 +144,7 @@ function ProductCard({
 }) {
   const [typed, setTyped] = useState('')
   const { language, t } = useT()
-  const [busy, setBusy] = useState(false) // disables the buttons, so it is saved only once
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const existing = findBrand(typed, brands)
@@ -169,7 +160,6 @@ function ProductCard({
     setBusy(true)
     setError(null)
     try {
-      // a brand that is not in the list yet is added first
       const brand = existing ?? (await addBrand(typed, language))
       await setProductBrand(product.id, brand.name, language)
       onSaved(
@@ -224,7 +214,6 @@ function ProductCard({
         </div>
       )}
 
-      {/* the list shows every brand while typing (the browser filters it) */}
       <TextField
         label={t('field.brand')}
         value={typed}

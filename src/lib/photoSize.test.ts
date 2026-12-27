@@ -1,5 +1,3 @@
-// Tests for the size of a shrunk receipt photo (ticket 17). Run: npm test
-// The shrinking itself (receiptPhoto.ts) needs a browser, so it is tested by hand.
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { fitWithin } from './photoSize.ts'
