@@ -1,7 +1,3 @@
-// The home page. Guests and logged-in Users see different pages:
-// - Guest: what Fening does and how to use it, step by step
-// - User: a welcome, their latest search and the list they used last
-// No prices here: prices are shown only on the Compare page.
 import { displayName } from '../lib/displayName'
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -18,33 +14,25 @@ import { useSession } from '../lib/useSession'
 import { showListName } from '../lib/listNames'
 
 function Home() {
-  const session = useSession() // undefined = still checking, null = Guest
+  const session = useSession()
 
-  // Still checking who is logged in: show nothing, so the wrong page never flashes
   if (session === undefined) return null
   return session ? <UserHome userId={session.user.id} email={displayName(session.user)} /> : <GuestHome />
 }
 
-// ---------------------------------------------------------------- Guest
-
-// How to use Fening, shown to Guests. Icons instead of numbers.
-// The texts are in src/i18n (home.step1.title and so on).
 const STEPS: { icon: NavIconName; title: MessageKey; text: MessageKey }[] = [
   { icon: 'search', title: 'home.step1.title', text: 'home.step1.text' },
   { icon: 'compare', title: 'home.step2.title', text: 'home.step2.text' },
   { icon: 'store', title: 'home.step3.title', text: 'home.step3.text' },
 ]
 
-// The accent colours, used in turn for icons and arrows (see index.css)
 const ACCENTS = ['text-blue', 'text-coral', 'text-best']
 
 function GuestHome() {
   const { t } = useT()
   return (
     <div className="flex flex-col gap-14 lg:gap-20">
-      {/* HERO: a pale panel with the big "FENING" word in the background */}
       <section className="relative overflow-hidden rounded-card border border-line bg-hero backdrop-blur-sm">
-        {/* decoration only, so screen readers skip it */}
         <p
           aria-hidden="true"
           className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 font-heading text-[28vw] leading-none font-extrabold tracking-tighter whitespace-nowrap text-watermark select-none lg:text-[220px]"
@@ -75,13 +63,11 @@ function GuestHome() {
         </div>
       </section>
 
-      {/* HOW IT WORKS: three cards with icons */}
       <section aria-labelledby="how-it-works">
         <div className="flex items-end justify-between gap-4">
           <h2 id="how-it-works" className="pb-6 text-2xl sm:text-3xl">
             {t('home.howItWorks')}
           </h2>
-          {/* stands on the top edge of the cards */}
           <Mascot pose="idea" className="mr-4 h-24 sm:h-32" />
         </div>
         <ul className="grid gap-4 md:grid-cols-3">
@@ -103,9 +89,7 @@ function GuestHome() {
 
       <CategoryTiles />
 
-      {/* BANNER: create an account to keep lists */}
       <div>
-        {/* looks over the top edge of the banner */}
         <Mascot pose="peek" className="-mb-1 ml-8 h-20 sm:h-24" />
         <section className="flex flex-col gap-5 rounded-card bg-banner p-6 text-on-banner sm:p-10 lg:flex-row lg:items-center lg:justify-between">
           <div>
@@ -124,19 +108,15 @@ function GuestHome() {
   )
 }
 
-// ---------------------------------------------------------------- User
-
 type LastList = { userId: string; list: NamedList | null; failed: boolean }
 
 function UserHome({ userId, email }: { userId: string; email: string }) {
   const { t, tCount, language } = useT()
-  // The latest search is kept in this browser; read it when the page opens
   const [recent] = useState(() => getRecentSearch(userId))
 
-  // The list the User used last (the same one Search adds to)
   const [loaded, setLoaded] = useState<LastList | null>(null)
   useEffect(() => {
-    let cancelled = false // ignore the answer if the page changed meanwhile
+    let cancelled = false
     findCurrentList(userId).then(
       (list) => {
         if (!cancelled) setLoaded({ userId, list, failed: false })
@@ -165,7 +145,6 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {/* LATEST SEARCH */}
         <section
           aria-labelledby="latest-search"
           className="flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-5 [animation-delay:80ms]"
@@ -187,7 +166,6 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
           )}
         </section>
 
-        {/* LAST USED LIST */}
         <section
           aria-labelledby="last-list"
           className="flex animate-rise flex-col gap-3 rounded-card border border-line bg-surface p-5 [animation-delay:160ms]"
@@ -231,7 +209,6 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
 
       <CategoryTiles />
 
-      {/* Who is logged in, and the way out */}
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
         <span>
           {t('home.loggedInAs')} <span className="font-medium text-navy">{email}</span>
@@ -248,10 +225,6 @@ function UserHome({ userId, email }: { userId: string; email: string }) {
   )
 }
 
-// ---------------------------------------------------------------- Shared
-
-// The rounded search box. It opens the Search page with the words in the
-// address, the same address the Search page itself uses (/search?q=milk).
 function SearchBar({ className = '' }: { className?: string }) {
   const navigate = useNavigate()
   const { t } = useT()
@@ -266,7 +239,6 @@ function SearchBar({ className = '' }: { className?: string }) {
     <form
       onSubmit={handleSearch}
       role="search"
-      // a pill shape; p-1 leaves a small gap around the button, which is a pill too
       className={`flex rounded-full border-2 border-navy bg-surface p-1 ${className}`}
     >
       <span aria-hidden="true" className="flex items-center pl-4 text-blue">
@@ -286,7 +258,6 @@ function SearchBar({ className = '' }: { className?: string }) {
   )
 }
 
-// Rounded category tiles; each opens Search with that category
 function CategoryTiles() {
   const { t, language } = useT()
   return (
@@ -304,7 +275,6 @@ function CategoryTiles() {
           <li
             key={category.id}
             className="animate-rise"
-            // each tile appears a little after the one before it
             style={{ animationDelay: `${index * 30}ms` }}
           >
             <Link

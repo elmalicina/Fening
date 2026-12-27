@@ -6,19 +6,16 @@
     "types": ["node"],
     "skipLibCheck": true,
 
-    /* Bundler mode */
     "module": "nodenext",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
 
-    /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  /* Files that run in Node.js: the Vite config and the app's tests (npm test) */
   "include": ["vite.config.ts", "src/**/*.test.ts"]
 }

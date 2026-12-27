@@ -32,7 +32,6 @@ function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/search" element={<Search />} />
         <Route path="/list" element={<GuestList />} />
-        {/* open to Guests too: creating a list asks them to log in */}
         <Route path="/lists" element={<MyLists />} />
         <Route
           path="/lists/:id"
@@ -43,7 +42,6 @@ function App() {
           }
         />
         <Route path="/compare" element={<Compare />} />
-        {/* ticket 14: price submissions are for logged-in Users only */}
         <Route
           path="/submit"
           element={
@@ -52,7 +50,6 @@ function App() {
             </RequireLogin>
           }
         />
-        {/* ticket 15: a Product that is not in Fening yet */}
         <Route
           path="/submit/new"
           element={
@@ -61,7 +58,6 @@ function App() {
             </RequireLogin>
           }
         />
-        {/* ticket 17: several prices from one receipt, with a photo */}
         <Route
           path="/submit/receipt"
           element={
@@ -70,7 +66,6 @@ function App() {
             </RequireLogin>
           }
         />
-        {/* barcode and scan: a photo of a barcode shows the prices (logged-in Users only) */}
         <Route
           path="/scan"
           element={
@@ -103,7 +98,6 @@ function App() {
             </RequireAdmin>
           }
         />
-        {/* ticket 16: Admins enter or correct a price directly */}
         <Route
           path="/admin/price"
           element={

@@ -1,6 +1,3 @@
-// Reading Products for search, category browsing and product details.
-// Only the products table is used here, so prices cannot show up, and
-// Listings that are not matched to a Product are never included.
 import { categoryName, findSubcategory, localName, subcategoryOfOstaloType, type Subcategory } from './categories'
 import { groupTitle } from './groupTitle'
 import type { Language } from './translate'
@@ -15,35 +12,28 @@ export type Product = {
   name: string
   brand: string | null
   category: string
-  variant_key: string // the comparison group, e.g. "mlijeko|masnoća=2.8%|bio=obično"
+  variant_key: string
   attrs: Record<string, string>
   size_label: string | null
   barcode: string | null
-  listings: { image_url: string | null; store_id: string }[] // the picture, and which Stores sell it
+  listings: { image_url: string | null; store_id: string }[]
 }
 
 export type ProductGroup = {
   key: string
-  title: string // e.g. "Mlijeko 2.8% · trajno (UHT)"
+  title: string
   products: Product[]
 }
 
-// From the Listings only the picture address is read, never a price.
-// "!inner" leaves out Products that no longer have any Listing (the matcher
-// never deletes a Product when its Listings move to another one).
 const COLUMNS =
   'id, name, brand, category, variant_key, attrs, size_label, barcode, listings!inner(image_url, store_id)'
 
-// The first picture any of the Product's Listings has, if there is one.
 export function productImage(product: Product): string | null {
   return product.listings.find((listing) => listing.image_url)?.image_url ?? null
 }
 
-// Supabase returns at most 1000 rows per request by default.
 const PAGE_SIZE = 1000
 
-// Must treat text the same way as the search_text column in the database
-// (supabase/migrations/20261213192125_add_product_search_text.sql).
 export function foldSearch(text: string): string {
   return text
     .normalize('NFC')
@@ -55,10 +45,9 @@ export function foldSearch(text: string): string {
     .replace(/dj/g, 'd')
 }
 
-// Finds Products whose name, brand or category contains every typed word.
 export async function searchProducts(text: string): Promise<Product[]> {
   const words = foldSearch(text)
-    .replace(/[%_*\\]/g, ' ') // these mean "anything" in a database search
+    .replace(/[%_*\\]/g, ' ')
     .split(/\s+/)
     .filter(Boolean)
   if (words.length === 0) return []
@@ -70,7 +59,6 @@ export async function searchProducts(text: string): Promise<Product[]> {
   })
 }
 
-// Every Product, for the suggestions on the receipt page (ticket 18).
 export async function loadAllProducts(): Promise<Product[]> {
   return readAllPages(async (from, to) => supabase.from('products').select(COLUMNS).order('id').range(from, to))
 }
@@ -87,10 +75,6 @@ export async function productsInCategory(categoryId: string): Promise<Product[]>
   )
 }
 
-// The Products of one subcategory: the ones saved with its category, and the
-// older ones the scraper put into "Ostalo" that the word rules (ostaloTypes.ts)
-// place here. The word rules have no database query, so all of "Ostalo" is
-// read and the types are picked here.
 export async function productsInSubcategory(sub: Subcategory): Promise<Product[]> {
   const own = sub.category === 'ostalo' ? [] : await productsInCategory(sub.category)
   if (sub.legacyTypes.length === 0) return own
@@ -100,7 +84,6 @@ export async function productsInSubcategory(sub: Subcategory): Promise<Product[]
   return [...own, ...leftovers]
 }
 
-// null = there is no Product with this id.
 export async function getProduct(id: number): Promise<Product | null> {
   const { data, error } = await supabase
     .from('products')
@@ -111,8 +94,6 @@ export async function getProduct(id: number): Promise<Product | null> {
   return data as Product | null
 }
 
-// The Product with this barcode (the Scan page). null = no Product has it.
-// A barcode is unique among Products (a database rule), so there is at most one.
 export async function getProductByBarcode(barcode: string): Promise<Product | null> {
   const { data, error } = await supabase
     .from('products')
@@ -123,7 +104,6 @@ export async function getProductByBarcode(barcode: string): Promise<Product | nu
   return data as Product | null
 }
 
-// Asks for one page after another until a page comes back that is not full.
 async function readAllPages(
   readPage: (
     from: number,
@@ -140,25 +120,17 @@ async function readAllPages(
   }
 }
 
-// The key of the "Razno" group (see the key in groupByComparisonGroup)
 const LEFTOVERS_KEY = `ostalo|${OTHER_TYPE}`
 
-// The title of an "Ostalo" group without its own subcategory: "Razno" has
-// an English name; any other type stays as it is.
 function ostaloTitle(type: string, language: Language): string {
   const razno = findSubcategory('razno')
   return type === OTHER_TYPE && razno ? localName(razno, language) : type
 }
 
-// Puts interchangeable Products into one group, groups in A-Z order.
-// "Ostalo" has no comparison groups, so its Products are grouped by type.
 export function groupByComparisonGroup(products: Product[], language: Language = 'bs'): ProductGroup[] {
   const groups = new Map<string, ProductGroup>()
   for (const product of products) {
     const type = product.category === 'ostalo' ? ostaloType(foldSearch(product.name)) : null
-    // An Ostalo product that belongs to a subcategory joins the group a User's
-    // Product in that subcategory has (its variant_key is the category id), so
-    // the subcategory shows one group, not two with the same name.
     const owner = type ? subcategoryOfOstaloType(type) : undefined
     const key = owner ? owner.category : type ? `ostalo|${type}` : product.variant_key
     let group = groups.get(key)
@@ -172,13 +144,9 @@ export function groupByComparisonGroup(products: Product[], language: Language =
     }
     group.products.push(product)
   }
-  // Products sold by more Stores come first inside a group, and groups with more
-  // of them come first, so what can be compared is at the top.
   for (const group of groups.values()) group.products = sortProductsByStores(group.products)
   return [...groups.values()].sort(
     (a, b) =>
-      // the leftovers ("Razno") always come last; found by the key, because
-      // the title is translated ("Miscellaneous")
       Number(a.key === LEFTOVERS_KEY) - Number(b.key === LEFTOVERS_KEY) ||
       multiStoreCount(b.products) - multiStoreCount(a.products) ||
       a.title.localeCompare(b.title, 'bs', { numeric: true }),

@@ -1,17 +1,3 @@
-// Add brands and spellings to the `brands` table from a checked file (bulk brand import, step 2).
-// The file is the one `npm run brands:suggest` writes, after a person has deleted the
-// rows that are not brands. Columns used: `brand` and `spelling`.
-//
-// Usage (from the repo root):
-//   npm run brands:import -- scrapers/data/brand-suggestions.csv --dry-run   only say what would be added
-//   npm run brands:import -- scrapers/data/brand-suggestions.csv             add them
-//
-// It only ADDS: a new brand, or a spelling for a brand that exists. It never deletes or
-// renames. Same rules as the Admin "Brands" tab (no empty spelling, at most 60 characters,
-// a spelling belongs to one brand). Tell the team before the real run: the table is shared.
-// Afterwards run `npm run match` (first with --dry-run) so the products get the brands.
-// Needs scrapers/.env.local and the migration *_scraper_can_write_brands.sql.
-
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';

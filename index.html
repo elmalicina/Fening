@@ -5,7 +5,6 @@
     <link rel="icon" type="image/png" href="/logo-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#021c4b" />
-    <!-- Fonts from Google Fonts (no npm package needed) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -13,11 +12,6 @@
       href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Geist+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&display=swap"
     />
     <title>Fening</title>
-    <!--
-      Light or dark mode, set before the page is drawn so it never flashes
-      white. The saved choice wins (src/lib/theme.ts saves it); without one,
-      the browser's own setting decides.
-    -->
     <script>
       try {
         var saved = localStorage.getItem('fening.theme')
@@ -27,16 +21,10 @@
         document.documentElement.dataset.theme = 'light'
       }
     </script>
-    <!--
-      The language: Bosnian by default, English if it was chosen before
-      (src/lib/language.ts saves it). lang tells screen readers how to read.
-    -->
     <script>
       try {
         if (localStorage.getItem('fening.language') === 'en') document.documentElement.lang = 'en'
-      } catch (error) {
-        // storage blocked: stay Bosnian
-      }
+      } catch (error) {}
     </script>
   </head>
   <body>

@@ -1,9 +1,6 @@
-// Small helpers for reading and writing JSON files.
-
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-/** Read a JSON file. Returns `fallback` if the file does not exist. */
 export async function readJson<T>(file: string, fallback?: T): Promise<T> {
   try {
     return JSON.parse(await fs.readFile(file, 'utf8')) as T;
@@ -14,11 +11,6 @@ export async function readJson<T>(file: string, fallback?: T): Promise<T> {
   }
 }
 
-/**
- * Write JSON "atomically": first to <file>.tmp, then rename.
- * If the program crashes half-way, the old file stays intact instead of
- * being left half-written.
- */
 export async function writeJson(file: string, data: unknown): Promise<void> {
   await fs.mkdir(path.dirname(file), { recursive: true });
   const tmp = `${file}.tmp`;

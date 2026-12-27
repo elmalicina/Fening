@@ -1,4 +1,3 @@
-// Tests for the list-name check (ticket 11). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
@@ -48,7 +47,6 @@ describe('validateListName', () => {
   })
 
   it('counts an emoji as one character, like the database', () => {
-    // '🛒' is 2 in JavaScript's .length but 1 character in Postgres
     assert.equal(validateListName('🛒'.repeat(MAX_LIST_NAME_LENGTH)), null)
   })
 
@@ -57,7 +55,6 @@ describe('validateListName', () => {
   })
 })
 
-// Tests for the price submission checks (ticket 14).
 describe('parsePrice', () => {
   it('reads a comma or a dot as the decimal mark', () => {
     assert.equal(parsePrice('1,89'), 1.89)
@@ -124,7 +121,6 @@ describe('validateSeenOn', () => {
   })
 })
 
-// Tests for the new-Product checks (ticket 15).
 describe('validateProductName and validateBrand', () => {
   it('accept normal text, also with diacritics', () => {
     assert.equal(validateProductName('Čokoladno mlijeko'), null)
@@ -209,7 +205,7 @@ describe('validateBarcode', () => {
 
   it('refuses letters and a wrong length', () => {
     assert.equal(validateBarcode('40063813339A1'), 'A barcode has only digits.')
-    assert.equal(validateBarcode('311407'), 'A barcode has 8, 12, 13 or 14 digits.') // a store article code
+    assert.equal(validateBarcode('311407'), 'A barcode has 8, 12, 13 or 14 digits.')
   })
 
   it('refuses a store’s own code for weighed food', () => {

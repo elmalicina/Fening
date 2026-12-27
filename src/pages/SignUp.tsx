@@ -14,7 +14,6 @@ import {
 import { useT } from '../lib/language'
 
 function SignUp() {
-  // "State" is what the page remembers while you use it
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,12 +21,8 @@ function SignUp() {
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
   const { language, t } = useT()
-  // true after the first press on "Sign up": then empty boxes show their errors too
   const [submitted, setSubmitted] = useState(false)
 
-  // What is wrong with each field. It is worked out again on every key press,
-  // so the messages appear (and disappear) while the person types. An untouched,
-  // empty box stays quiet until they press "Sign up".
   const usernameError = username || submitted ? validateUsername(username, language) : null
   const emailError = email || submitted ? validateEmail(email, language) : null
   const passwordErrors = password || submitted ? validatePassword(password, language) : []
@@ -35,11 +30,10 @@ function SignUp() {
     confirmPassword || submitted ? validateConfirmPassword(password, confirmPassword, language) : null
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault() // stop the browser from reloading the page
+    event.preventDefault()
     setMessage('')
     setSubmitted(true)
 
-    // If anything is wrong, stop here: nothing is sent to Supabase.
     if (
       validateUsername(username) ||
       validateEmail(email) ||
@@ -53,7 +47,6 @@ function SignUp() {
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
-      // the username is kept with the account; it does not have to be unique
       options: { data: { username: username.trim() } },
     })
 
@@ -67,7 +60,6 @@ function SignUp() {
   }
 
   return (
-    // noValidate turns off the browser's own pop-ups, so our messages show
     <form
       noValidate
       onSubmit={handleSubmit}
@@ -76,11 +68,8 @@ function SignUp() {
       <Mascot pose="wave" className="mx-auto h-32" />
       <h1 className="text-2xl sm:text-3xl">{t('common.createAccount')}</h1>
 
-      {/* TextField shows the errors under the input; [] = no errors */}
       <TextField
         label={t('field.username')}
-        // "nickname", not "username": the browser treats "username" as the login
-        // name and fills in the email or a saved login
         autoComplete="nickname"
         value={username}
         onChange={(e) => setUsername(e.target.value)}

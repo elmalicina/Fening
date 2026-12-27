@@ -1,20 +1,11 @@
-// Tropic (eshop.tropic.ba): public WooCommerce Store API.
-// Each basket category is read page by page (100 products per page) until the
-// last page, so we get every product in the category, not only the first few.
-
 import { asList, categoriesForStore } from '../basket.ts';
 import { MAX_PAGES_PER_CATEGORY, USER_AGENT } from '../config.ts';
 import { HttpError, sleep, withRetry } from '../lib/http.ts';
 import { collectPages } from '../lib/paging.ts';
 import type { RawProduct, StoreScraper } from './types.ts';
 
-/**
- * Products per request. The API allows up to 100, but Tropic's server sometimes
- * needs more than 20 s for 100 (our timeout), so we ask for 50 at a time.
- */
 const PER_PAGE_MAX = 50;
 
-// Only the fields we use from the WooCommerce Store API response.
 interface WooProduct {
   id: number;
   name: string;
@@ -39,11 +30,9 @@ export const tropic: StoreScraper = {
     let failed = 0;
     for (const cat of categories) {
       const src = cat.sources.tropic!;
-      // With --limit=5 there is no need to download 100 per page.
       const perPage = Math.min(PER_PAGE_MAX, options.limit ?? PER_PAGE_MAX);
       try {
         const items = await collectPages<WooProduct>(async (pageIndex) => {
-          // Sorted by title (A–Z), so the order does not change while we page through.
           const q = new URLSearchParams({
             per_page: String(perPage), page: String(pageIndex + 1), orderby: 'title', order: 'asc',
           });
@@ -56,7 +45,6 @@ export const tropic: StoreScraper = {
               signal: AbortSignal.timeout(options.http.timeoutMs),
             });
             if (!res.ok) throw new HttpError(res.status, `HTTP ${res.status}`);
-            // WooCommerce tells us how many pages there are in the X-WP-TotalPages header.
             const totalPages = Number(res.headers.get('x-wp-totalpages') ?? 0);
             return { items: (await res.json()) as WooProduct[], isLast: pageIndex + 1 >= totalPages };
           }, options.http);
@@ -75,7 +63,7 @@ export const tropic: StoreScraper = {
             url: p.permalink,
             imageUrl: p.images[0]?.src,
             imageUrls: p.images.map((i) => i.src),
-            sku: p.sku || undefined, // Tropic's own article code, not a barcode
+            sku: p.sku || undefined,
             barcode: null,
             storeCategory: p.categories.map((c) => c.name).filter((n) => !/privremena/i.test(n)).join(' / '),
             query: cat.id,

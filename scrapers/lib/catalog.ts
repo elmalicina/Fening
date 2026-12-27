@@ -1,10 +1,3 @@
-// Turns the raw store files into one catalog: categories, package sizes,
-// price per kg / l / piece, comparison groups (variantKey) and product matching.
-//
-// The catalog is organised like future database tables (stores, products,
-// listings, prices), so it can later be imported into Supabase. Today it is
-// only written to local JSON files.
-
 import path from 'node:path';
 import { CATEGORIES, type Category } from '../basket.ts';
 import { MATCH_THRESHOLDS, validateThresholds, type MatchThresholds } from '../config.ts';
@@ -19,16 +12,14 @@ import { parseSize, sizeKey, type PackageSize } from './size.ts';
 export const CATALOG_SCHEMA_VERSION = 1;
 const UNKNOWN = 'nepoznato';
 
-/** Size as stored in the catalog. */
 export type CatalogSize = Pick<PackageSize, 'label' | 'packCount' | 'each' | 'eachUnit' | 'variableWeight'>;
 
-/** One product in one store. */
 export interface Listing {
-  id: string; // "<store>:<storeProductId>"
+  id: string;
   store: string;
   storeProductId: string;
-  storeSku: string | null; // store article code, NOT a barcode
-  barcode: string | null; // valid EAN/GTIN or null
+  storeSku: string | null;
+  barcode: string | null;
   originalName: string;
   url: string | null;
   imageUrl: string | null;
@@ -44,7 +35,6 @@ export interface Listing {
   matchMethod: MatchMethod;
 }
 
-/** One real product (the same item across stores). */
 export interface Product {
   id: string;
   name: string;
@@ -57,7 +47,6 @@ export interface Product {
   listingIds: string[];
 }
 
-/** One observed price of a listing. */
 export interface Price {
   listingId: string;
   price: number;
@@ -82,17 +71,11 @@ export interface Catalog {
 }
 
 export interface BuildInput {
-  /** Raw products per store id. */
   raw: Record<string, RawProduct[]>;
   stores: Record<string, { name: string; url: string }>;
   mappings?: ConfirmedMappings;
   thresholds?: MatchThresholds;
-  /** Known brands. Default: the built-in list in brands.ts; `npm run match` passes the `brands` table. */
   brands?: Brand[];
-  /**
-   * Brands an Admin chose (ticket 20), by listing id ("store:id"). A name is that brand;
-   * null is "no brand, on purpose". These win over what the name says.
-   */
   brandOverrides?: Record<string, string | null>;
   generatedAt: string;
 }
@@ -103,13 +86,12 @@ export interface BuildOutput {
   warnings: string[];
 }
 
-/** Which basket category a product belongs to (same rules as the original build.js). */
 export function classify(name: string, store: string, query: string): Category | undefined {
   const hits = CATEGORIES.filter((c) => c.match.test(name) && !c.exclude?.test(name));
   const listed = CATEGORIES.find((c) => c.id === query);
-  if (hits.length) return listed && hits.includes(listed) ? listed : hits[0]; // prefer the category the store listed it under
+  if (hits.length) return listed && hits.includes(listed) ? listed : hits[0];
   const src = listed?.sources[store];
-  if (listed && src && !src.search && !listed.exclude?.test(name)) return listed; // trust the store's own category
+  if (listed && src && !src.search && !listed.exclude?.test(name)) return listed;
   return undefined;
 }
 
@@ -123,7 +105,6 @@ export function buildCatalog(input: BuildInput): BuildOutput {
   for (const store of Object.keys(input.stores)) {
     const seen = new Set<string>();
     for (const r of input.raw[store] ?? []) {
-      // Skip unusable records instead of crashing.
       if (!r.id || !r.name?.trim() || !(Number.isFinite(r.price) && r.price > 0)) {
         warnings.push(`${store}: skipped incomplete record id="${r.id ?? ''}" name="${r.name ?? ''}"`);
         continue;
@@ -198,7 +179,6 @@ export function buildCatalog(input: BuildInput): BuildOutput {
         category: cat?.id ?? 'ostalo',
         brand: brand?.name ?? null,
         sizeKey: sizeKey(size),
-        // only the variant attributes; the size is compared separately
         attrsKey: cat ? Object.keys(cat.attrs).map((k) => `${k}=${attrs[k]}`).join('|') : '',
         tokens: nameTokens(r.name, brand?.alias),
         gtin14,
@@ -257,7 +237,6 @@ export function buildCatalog(input: BuildInput): BuildOutput {
   };
 }
 
-/** Read and check mappings/confirmed.json. A missing file means "no mappings yet". */
 export async function readMappings(file: string): Promise<ConfirmedMappings> {
   const m = await readJson<Partial<ConfirmedMappings>>(file, EMPTY_MAPPINGS);
   const sameAs = m.sameAs ?? [];
@@ -272,7 +251,6 @@ export async function readMappings(file: string): Promise<ConfirmedMappings> {
   return { sameAs, notSame };
 }
 
-/** Read <dataDir>/raw/*.json, build, write catalog.json and review-queue.json. */
 export async function buildFromDisk(options: {
   dataDir: string;
   mappingsFile: string;

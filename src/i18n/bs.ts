@@ -1,11 +1,4 @@
-// Every text of the app in Bosnian, the default language. en.ts has the same
-// keys in English; TypeScript reports a key that is missing there.
-// {name} is replaced with a value: t('home.productCount.one', { count: 1 }).
-// Keys ending in .one, .few and .other are plural forms, used with tCount():
-// 1 proizvod, 2 proizvoda, 5 proizvoda (see pluralForm in src/lib/translate.ts).
-// Step 1 of the translation: header, menu and home page. Other pages follow.
 export const bs = {
-  // the menu (header on desktop, bar at the bottom on phones)
   'nav.main': 'Glavni meni',
   'nav.home': 'Početna',
   'nav.search': 'Pretraga',
@@ -23,7 +16,6 @@ export const bs = {
   'language.bs': 'Bosanski',
   'language.en': 'English',
 
-  // home page for Guests
   'home.step1.title': 'Pretraži i dodaj',
   'home.step1.text': 'Pronađi tačno one proizvode koje kupuješ i dodaj ih na listu. Cijene su skrivene dok biraš.',
   'home.step2.title': 'Uporedi radnje',
@@ -41,7 +33,6 @@ export const bs = {
   'home.keepListsText': 'Uz besplatan nalog tvoje liste su sačuvane na svakom uređaju, i možeš ih imati koliko hoćeš.',
   'home.createFreeAccount': 'Napravi besplatan nalog',
 
-  // home page for logged-in Users
   'home.welcome': 'Dobro došli ponovo',
   'home.whatToday': 'Šta danas kupuješ?',
   'home.latestSearch': 'Tvoja zadnja pretraga',
@@ -60,14 +51,12 @@ export const bs = {
   'home.loggedInAs': 'Prijavljeni nalog:',
   'home.logOut': 'Odjavi se',
 
-  // search box and category tiles on the home page
   'home.searchLabel': 'Traži po proizvodu ili brendu',
   'home.searchPlaceholder': 'Traži mlijeko, brašno, kafu…',
   'home.searchButton': 'Traži',
   'home.categories': 'Kategorije',
   'home.searchAll': 'Pretraži sve proizvode →',
 
-  // form checks (src/lib/validation.ts)
   'validation.emailRequired': 'Email je obavezan.',
   'validation.emailInvalid': 'Unesi ispravnu email adresu, na primjer ime@primjer.com.',
   'validation.usernameRequired': 'Korisničko ime je obavezno.',
@@ -108,7 +97,6 @@ export const bs = {
   'validation.barcodeStoreCode': 'Ovo je interni kod radnje (na primjer na vaganoj robi), a ne barkod proizvoda. Ostavi prazno.',
   'validation.barcodeInvalid': 'Ovaj barkod nije ispravan.',
 
-  // login, barcode, brand and receipt messages (src/lib)
   'auth.wrongCredentials': 'Email ili lozinka nisu tačni. Provjeri oboje i pokušaj ponovo.',
   'auth.notConfirmed': 'Tvoj email još nije potvrđen. Otvori link koji smo ti poslali, pa se prijavi.',
   'auth.tooManyAttempts': 'Previše pokušaja. Sačekaj nekoliko minuta i pokušaj ponovo.',
@@ -124,7 +112,6 @@ export const bs = {
   'receiptForm.chooseProduct': 'Izaberi proizvod ili izaberi „Novi proizvod”.',
   'receiptForm.duplicateProduct': 'Ovaj proizvod je već u drugoj stavci. Pošalji ga samo jednom.',
 
-  // shared components
   'common.loading': 'Učitavanje…',
   'common.logIn': 'Prijavi se',
   'common.createAccount': 'Napravi nalog',
@@ -154,7 +141,6 @@ export const bs = {
   'unit.l': 'l (litri)',
   'unit.kom': 'kom (komadi)',
 
-  // login messages (App.tsx)
   'requireLogin.list': 'Prijavi se da vidiš ovu listu.',
   'requireLogin.submitPrice': 'Prijavi se da pošalješ cijenu koju si vidio/la u prodavnici.',
   'requireLogin.newProduct': 'Prijavi se da pošalješ proizvod koji još nije u Feningu.',
@@ -163,7 +149,6 @@ export const bs = {
   'requireLogin.profile': 'Prijavi se da vidiš svoj profil.',
   'requireLogin.submissions': 'Prijavi se da vidiš cijene koje si poslao/la.',
 
-  // auth pages
   'field.email': 'Email',
   'field.password': 'Lozinka',
   'field.username': 'Korisničko ime',
@@ -206,7 +191,6 @@ export const bs = {
   'profile.saved': 'Korisničko ime je spremljeno.',
   'profile.logOut': 'Odjavi se',
 
-  // shopping lists
   'guestList.newListTitle': 'Prijavi se da napraviš više lista',
   'guestList.newListText': 'Kao gost imaš jednu privremenu listu. Prijavi se ili napravi nalog da imaš više lista s imenima.',
   'guestList.renameTitle': 'Prijavi se da daš ime listi',
@@ -244,7 +228,6 @@ export const bs = {
   'saveList.notSaved': 'Tvoja privremena lista ({products}) još nije spremljena.',
   'saveList.saveIt': 'Spremi je…',
 
-  // my submissions
   'mySubmissions.title': 'Moje prijave',
   'mySubmissions.intro': 'Cijene i novi proizvodi koje si poslao/la. Odobrena cijena se pojavljuje u poređenjima.',
   'mySubmissions.fromReceipt': 'Pošalji cijene s računa',
@@ -255,7 +238,6 @@ export const bs = {
   'mySubmissions.seen': 'viđeno {date}',
   'mySubmissions.isNew': 'novi proizvod',
 
-  // one list and compare
   'list.saveFailed': 'Promjena nije spremljena. Pokušaj ponovo.',
   'list.confirmDelete': 'Obrisati „{name}” i sve proizvode na njoj? Ovo se ne može poništiti.',
   'list.deleteFailed': 'Lista nije obrisana. Pokušaj ponovo.',
@@ -304,7 +286,6 @@ export const bs = {
   'compare.outdated.few': 'Možda nije aktuelno (stara {count} dana)',
   'compare.outdated.other': 'Možda nije aktuelno (stara {count} dana)',
 
-  // search
   'search.created': 'Napravljena je lista „{name}”. Proizvodi koje sada dodaš idu tamo.',
   'search.added': '{product} je dodan na „{list}”.',
   'search.addFailed': 'Proizvod nije dodan. Pokušaj ponovo.',
@@ -332,7 +313,6 @@ export const bs = {
   'search.none': 'Nema pronađenih proizvoda.',
   'search.cantFind': 'Ne možeš naći proizvod?',
 
-  // submit a price and a new product
   'submit.chooseStore': 'Izaberi prodavnicu.',
   'submit.priceFailed': 'Cijena nije poslana. Prodavnica možda sada ima online cijenu. Pokušaj ponovo ili izaberi drugu prodavnicu.',
   'submit.back': '← Nazad na pretragu',
@@ -360,13 +340,11 @@ export const bs = {
   'field.barcodePlaceholder': 'Broj ispod crtica na pakovanju',
   'newProduct.send': 'Pošalji proizvod',
 
-  // receipt photo errors
   'photo.notPhoto': 'Ova datoteka se ne može otvoriti kao slika. Izaberi JPEG ili PNG sliku.',
   'photo.noCanvas': 'Ovaj preglednik ne može pripremiti sliku.',
   'photo.tooLarge': 'Ova slika je prevelika. Probaj drugu.',
   'photo.unusable': 'Ova slika se ne može koristiti.',
 
-  // receipt page
   'receipt.confirmStartOver': 'Ukloniti sliku i sve redove i početi ispočetka?',
   'receipt.noneRead': 'Nijedan proizvod nije pročitan. Dodaj redove ručno ispod ili probaj s oštrijom slikom.',
   'receipt.found.one': 'Pronađen je {count} red. Označi one koje želiš poslati i provjeri svaku vrijednost.',
@@ -410,7 +388,6 @@ export const bs = {
   'receipt.sendPrices.other': 'Pošalji {count} cijena',
   'receipt.startOver': 'Počni ispočetka',
 
-  // receipt line and product picker
   'line.hardToRead': 'Naziv je bilo teško pročitati',
   'line.noPrice': 'Nema cijene',
   'line.checkPrice': 'Provjeri cijenu',
@@ -440,7 +417,6 @@ export const bs = {
   'picker.showing': 'Prikazano {shown} od {total}. Dodaj riječ da nađeš pravi.',
   'picker.choose': 'Izaberi proizvod s računa:',
 
-  // scan
   'scan.reading': 'Čitam barkod…',
   'scan.looking': 'Tražim proizvod…',
   'scan.lookFailed': 'Proizvod se ne može potražiti. Pokušaj ponovo.',
@@ -474,7 +450,6 @@ export const bs = {
   'scan.addToMine': 'Dodaj na moju listu',
   'scan.openList': 'Otvori listu',
 
-  // admin barcodes
   'barcodes.intro': 'Nađi proizvod, pa upiši barkod odštampan ispod crtica na pakovanju. Korisnici ga mogu skenirati na stranici Skeniraj.',
   'barcodes.searchLabel': 'Traži proizvod',
   'barcodes.placeholder': 'Naziv proizvoda, na primjer Kafa',
@@ -492,7 +467,6 @@ export const bs = {
   'barcodes.remove': 'Ukloni barkod',
   'barcodes.notSaved': 'Barkod nije spremljen. Da li si prijavljen/a kao admin?',
 
-  // admin area
   'admin.approved': 'Odobreno: {product} u prodavnici {store} sada pokazuje {price}.',
   'admin.rejected': 'Odbijeno: {product} u prodavnici {store}. Ništa javno nije promijenjeno.',
   'admin.linked': 'Povezano s {product}: {store} sada pokazuje {price}.',
@@ -554,7 +528,6 @@ export const bs = {
   'admin.receiptLine': 'Red na računu:',
   'admin.remembers': 'Odobravanje pamti ovaj naziv za {store}.',
 
-  // admin set price and matches
   'adminPrice.saveFailed': 'Cijena nije spremljena. Pokušaj ponovo.',
   'adminPrice.title': 'Postavi cijenu',
   'adminPrice.intro': 'Za prodavnice bez online cijene za ovaj proizvod. Cijena se odmah prikazuje svima. Da ispraviš cijenu, upiši tačnu: prikazuje se najnovija cijena.',
@@ -577,7 +550,6 @@ export const bs = {
   'matches.unknown': 'Brend i veličina nepoznati',
   'matches.openShop': 'Otvori u web shopu prodavnice',
 
-  // admin brands
   'brands.setTo': 'brend postavljen na {brand}.',
   'brands.setToNew': 'brend postavljen na {brand} (dodan novi brend).',
   'brands.markedNone': 'označeno kao „bez brenda, namjerno”.',
@@ -611,7 +583,6 @@ export const bs = {
   'brands.notSaved': 'Brend nije spremljen. Da li si prijavljen/a kao admin?',
   'brands.spellingNotSaved': 'Pisanje nije spremljeno. Da li si prijavljen/a kao admin?',
 
-  // picture zoom and fallbacks
   'zoom.enlarge': 'Uvećaj sliku: {name}',
   'zoom.picture': 'Slika: {name}',
 }

@@ -3,11 +3,9 @@ import { useT } from '../lib/language'
 
 type PasswordFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   label: string
-  errors?: string[] // what is wrong with the value; empty = nothing wrong
+  errors?: string[]
 }
 
-// A password box with a "Show / Hide" button inside it, so people can check
-// what they typed. It looks like TextField and shows errors the same way.
 function PasswordField({ label, errors = [], className = '', ...props }: PasswordFieldProps) {
   const inputId = useId()
   const errorId = useId()
@@ -20,14 +18,12 @@ function PasswordField({ label, errors = [], className = '', ...props }: Passwor
       <label htmlFor={inputId} className="font-medium">
         {label}
       </label>
-      {/* relative: the button is placed on top of the right end of the input */}
       <div className="relative">
         <input
           id={inputId}
           type={visible ? 'text' : 'password'}
           aria-invalid={hasErrors}
           aria-describedby={hasErrors ? errorId : undefined}
-          // pr-20: the typed text stops before the button
           className={`min-h-12 w-full border border-line-strong bg-surface pr-20 pl-4 text-navy transition-colors placeholder:text-muted focus:border-navy aria-invalid:border-danger ${className}`}
           {...props}
         />

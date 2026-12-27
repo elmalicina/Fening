@@ -1,8 +1,3 @@
-// "My lists" (/lists, ticket 11): every named list of the logged-in User,
-// and a "New list" button. New lists get a name by themselves ("Lista bez
-// imena 1", "Lista bez imena 2"...); renaming and deleting happen on the list's
-// own page (/lists/:id).
-// Guests see the same page with no lists; "New list" asks them to log in.
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import Button from '../components/Button'
@@ -18,7 +13,7 @@ type Loaded = { userId: string; lists: NamedList[]; failed: boolean }
 
 function MyLists() {
   const navigate = useNavigate()
-  const session = useSession() // undefined = still checking, null = Guest
+  const session = useSession()
   const userId = session?.user.id
   const [loaded, setLoaded] = useState<Loaded | null>(null)
 
@@ -27,10 +22,9 @@ function MyLists() {
   const [showSignIn, setShowSignIn] = useState(false)
   const { language, t, tCount } = useT()
 
-  // Load the lists once we know who is logged in.
   useEffect(() => {
     if (!userId) return
-    let cancelled = false // ignore the answer if the page changed meanwhile
+    let cancelled = false
     loadLists().then(
       (lists) => {
         if (!cancelled) setLoaded({ userId, lists, failed: false })
@@ -44,22 +38,20 @@ function MyLists() {
     }
   }, [userId])
 
-  // Only show lists loaded for the person logged in now (not someone who just logged out).
   const current = loaded?.userId === userId ? loaded : null
 
   async function handleNewList() {
-    // Guests cannot save lists: ask them to log in instead
     if (session === null) {
       setShowSignIn(true)
       return
     }
-    if (!current || current.failed) return // the names must be known to pick the next number
+    if (!current || current.failed) return
 
-    setCreating(true) // disables the button, so a double click makes only one list
+    setCreating(true)
     setCreateError(null)
     try {
       const list = await createList(nextUnnamedName(current.lists.map((list) => list.name)))
-      navigate(`/lists/${list.id}`) // open the new list straight away
+      navigate(`/lists/${list.id}`)
     } catch {
       setCreateError(t('myLists.createFailed'))
       setCreating(false)
@@ -76,7 +68,6 @@ function MyLists() {
         <Button
           type="button"
           onClick={handleNewList}
-          // for a User: wait until the lists are loaded
           disabled={creating || (session !== null && (!current || current.failed))}
         >
           {creating ? t('signup.creating') : t('list.newList')}

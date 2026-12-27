@@ -1,17 +1,3 @@
-// Suggest brands for the products that have none (ticket: bulk brand import, step 1).
-// Only READS Supabase; it writes one file, which a person then checks and gives to
-// `npm run brands:import`.
-//
-// Usage (from the repo root):
-//   npm run brands:suggest                  write scrapers/data/brand-suggestions.csv
-//   npm run brands:suggest -- --min=5       only brands found in at least 5 product names (default 3)
-//   npm run brands:suggest -- --out=x.csv   another file name, inside scrapers/data
-//   npm run brands:suggest -- --sep=";"      cells separated by ";" (Excel with Bosnian settings), default ","
-//
-// Open the file in Excel, delete the rows that are not brands (for example "mix"),
-// fix names if needed, save as "CSV UTF-8". scrapers/data is not in Git.
-// Needs scrapers/.env.local (see scrapers/.env.example).
-
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';

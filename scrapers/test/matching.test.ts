@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 import { MATCH_THRESHOLDS, type MatchThresholds } from '../config.ts';
 import { EMPTY_MAPPINGS, matchListings, type ConfirmedMappings, type MatchListing, type MatchResult } from '../lib/matching.ts';
 
-// A listing of "Meggle milk 2.8% 1 l"; each test changes only what matters.
 const mk = (listingId: string, over: Partial<MatchListing> = {}): MatchListing => ({
   listingId,
   store: listingId.split(':')[0],
@@ -71,7 +70,7 @@ describe('preventing wrong matches', () => {
   it('keeps different flavours apart', () => {
     const r = run([mk('tropic:1', { tokens: ['jagoda', 'jogurt'] }), mk('amko:1', { tokens: ['jogurt', 'vanilija'] })]);
     assert.ok(!same(r, 'tropic:1', 'amko:1'));
-    assert.equal(r.review.length, 0); // score 0.5 is below the review threshold
+    assert.equal(r.review.length, 0);
   });
 
   it('sends conflicting attributes to review instead of linking', () => {
@@ -103,13 +102,13 @@ describe('preventing wrong matches', () => {
 
 describe('fuzzy matching', () => {
   it('links nearly identical names automatically (score >= autoMatch)', () => {
-    const r = run([mk('tropic:1', { tokens: TEN }), mk('amko:1', { tokens: [...TEN, 'k'] })]); // score 0.95
+    const r = run([mk('tropic:1', { tokens: TEN }), mk('amko:1', { tokens: [...TEN, 'k'] })]);
     assert.ok(same(r, 'tropic:1', 'amko:1'));
     assert.equal(r.methodOf.get('amko:1'), 'name-fuzzy');
   });
 
   it('sends uncertain pairs to review (review <= score < autoMatch)', () => {
-    const r = run([mk('tropic:1', { tokens: ['gold', 'kafa', 'mljevena'] }), mk('amko:1', { tokens: ['gold', 'kafa'] })]); // 0.8
+    const r = run([mk('tropic:1', { tokens: ['gold', 'kafa', 'mljevena'] }), mk('amko:1', { tokens: ['gold', 'kafa'] })]);
     assert.ok(!same(r, 'tropic:1', 'amko:1'));
     assert.deepEqual([r.review[0].score, r.review[0].reason], [0.8, 'similar name, not sure']);
   });

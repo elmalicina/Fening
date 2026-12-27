@@ -17,8 +17,6 @@ function Login() {
   const [loading, setLoading] = useState(false)
   const { language, t } = useT()
 
-  // Only the email is checked while typing. The password rules are not shown on
-  // login: an older password may not follow them, and it is checked by Supabase.
   const emailError = email ? validateEmail(email, language) : null
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -28,17 +26,15 @@ function Login() {
 
     const { error } = await supabase.auth.signInWithPassword({ email, password })
 
-    // Supabase saves the session in the browser by itself
     if (error) {
       setMessage(loginErrorMessage(error, language))
       setLoading(false)
     } else {
-      navigate('/') // go to the home page, which shows who is logged in
+      navigate('/')
     }
   }
 
   return (
-    // max-w-sm keeps the form narrow and centred, also on a wide screen
     <form onSubmit={handleSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-4">
       <Mascot pose="wave" className="mx-auto h-32" />
       <h1 className="text-2xl sm:text-3xl">{t('common.logIn')}</h1>

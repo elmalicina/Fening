@@ -1,7 +1,3 @@
-// Submit a price (ticket 14): /submit?product=123 (optionally &store=amko).
-// A logged-in User reports the price they saw for one Product at one Store.
-// It is checked by an Admin before anyone else sees it.
-// Stores that already have a scraped (online) price cannot be chosen.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
@@ -16,9 +12,9 @@ import { useT } from '../lib/language'
 
 type Loaded = {
   productId: number
-  product: Product | null // null = no Product with this id
+  product: Product | null
   stores: Store[]
-  scraped: Set<string> // Store ids that already have an online price
+  scraped: Set<string>
   failed: boolean
 }
 
@@ -40,7 +36,7 @@ function SubmitPrice() {
 
   useEffect(() => {
     if (!validId) return
-    let cancelled = false // ignore the answer if the page changed meanwhile
+    let cancelled = false
 
     Promise.all([getProduct(productId), loadStores(), storesWithScrapedPrice(productId)]).then(
       ([product, stores, scraped]) => {
@@ -61,7 +57,6 @@ function SubmitPrice() {
     event.preventDefault()
     if (!current?.product) return
 
-    // Check everything first, and show every problem at once
     const found = {
       store: !storeId || current.scraped.has(storeId) ? t('submit.chooseStore') : undefined,
       price: validateSubmittedPrice(price, language) ?? undefined,
@@ -70,16 +65,14 @@ function SubmitPrice() {
     setErrors(found)
     if (found.store || found.price || found.seenOn) return
 
-    setSending(true) // disables the button, so a double click sends only one
+    setSending(true)
     setSendError(null)
     try {
       await submitPrice({ productId, storeId, price: parsePrice(price)!, seenOn })
       setSent(true)
-      setPrice('') // ready for another Store
+      setPrice('')
       setStoreId('')
     } catch {
-      // The database refuses when a rule is broken (for example the Store got
-      // an online price in the meantime), so explain the likely reasons.
       setSendError(t('submit.priceFailed'))
     } finally {
       setSending(false)
@@ -159,7 +152,6 @@ function SubmitPrice() {
                       onChange={() => setStoreId(store.id)}
                     />
                     <span className="font-medium">{store.name}</span>
-                    {/* a scraped price wins, so there is nothing to submit here */}
                     {hasOnlinePrice && <span className="ml-auto text-xs">{t('submit.hasOnline')}</span>}
                   </label>
                 )
@@ -173,7 +165,7 @@ function SubmitPrice() {
 
             <TextField
               label={t('submit.price')}
-              inputMode="decimal" // phones show a number keyboard with a decimal mark
+              inputMode="decimal"
               placeholder="1,89"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
@@ -183,7 +175,7 @@ function SubmitPrice() {
             <TextField
               label={t('submit.seenOn')}
               type="date"
-              max={today} // the date picker offers no days in the future
+              max={today}
               value={seenOn}
               onChange={(e) => setSeenOn(e.target.value)}
               errors={errors.seenOn ? [errors.seenOn] : []}

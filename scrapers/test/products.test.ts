@@ -38,7 +38,6 @@ describe('product ids stay the same between runs', () => {
   });
 
   it('a new Listing joining a group takes the group\'s product', () => {
-    // Bingo (3) joins Amko (1) and Tropic (2), which already share product 7.
     const ids = assignProductIds([group('g', [1, 2, 3])], current([[1, 7], [2, 7], [3, null]]));
     assert.equal(ids.get('g'), 7);
     const changes = listingChanges([group('g', [1, 2, 3])], new Map([['g', 7]]), current([[1, 7], [2, 7], [3, null]]));
@@ -51,7 +50,6 @@ describe('product ids stay the same between runs', () => {
   });
 
   it('a split group: the bigger part keeps the old product, the other part gets a new one', () => {
-    // 1, 2 and 3 were all product 12; an Admin said 3 is different.
     const ids = assignProductIds([group('a', [1, 2]), group('b', [3])], current([[1, 12], [2, 12], [3, 12]]));
     assert.equal(ids.get('a'), 12);
     assert.equal(ids.get('b'), null);
@@ -83,7 +81,6 @@ describe('product details', () => {
   });
 });
 
-// The real matcher with listings that only a person can decide on (the brand is unknown in one name).
 const raw = (store: string, id: string, name: string): RawProduct => ({ store, id, name, price: 2, query: 'secer', queries: ['secer'], scrapedAt: '' });
 const sugar = {
   amko: [raw('amko', '1', 'Šećer sitni Agragold 5kg')],
@@ -223,7 +220,7 @@ describe('brands chosen by an Admin', () => {
     };
     const products = (brandOverrides: Record<string, string>) =>
       buildCatalog({ raw: raw2, stores, brands: [], brandOverrides, generatedAt: '' }).catalog.products.length;
-    assert.equal(products({}), 2); // the second name has no brand: not matched automatically
+    assert.equal(products({}), 2);
     assert.equal(products({ 'amko:1': 'Pomorze', 'tropic:2': 'Pomorze' }), 1);
   });
 });
@@ -258,7 +255,7 @@ describe('a brand chosen by an Admin survives the next match run', () => {
 
 describe('a barcode an Admin typed survives the next match run', () => {
   const groups = [group('g1', [1]), group('g2', [2]), group('g3', [3])];
-  groups[2].data.barcode = '96385074'; // found by the matcher in the Listings
+  groups[2].data.barcode = '96385074';
   const assigned = new Map<string, number | null>([['g1', 10], ['g2', null], ['g3', 11]]);
 
   it('keeps the stored barcode when the matcher found none', () => {

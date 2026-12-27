@@ -1,8 +1,3 @@
-// Submit a new Product (ticket 15): /submit/new
-// A logged-in User reports a Product that is not in Fening yet, with the
-// price they saw. An Admin checks it: they create the Product or link it to
-// one that already exists, so there are no duplicates. Nothing is shown to
-// anyone else before that.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
@@ -26,7 +21,6 @@ import {
 } from '../lib/validation'
 import { useT } from '../lib/language'
 
-// One message per field; undefined = nothing wrong
 type Errors = Partial<
   Record<'store' | 'category' | 'brand' | 'name' | 'size' | 'unit' | 'price' | 'seenOn' | 'barcode', string>
 >
@@ -34,11 +28,9 @@ type Errors = Partial<
 function SubmitNewProduct() {
   const today = localDate(new Date())
 
-  const [stores, setStores] = useState<Store[] | null>(null) // null = still loading
+  const [stores, setStores] = useState<Store[] | null>(null)
   const [loadFailed, setLoadFailed] = useState(false)
 
-  // One state per field. Text fields keep exactly what was typed; it is
-  // checked and turned into numbers only when the form is sent.
   const [storeId, setStoreId] = useState('')
   const [category, setCategory] = useState('')
   const [brand, setBrand] = useState('')
@@ -47,7 +39,6 @@ function SubmitNewProduct() {
   const [unit, setUnit] = useState('')
   const [price, setPrice] = useState('')
   const [seenOn, setSeenOn] = useState(today)
-  // The Scan page links here with the barcode it could not find (?barcode=...)
   const [params] = useSearchParams()
   const [barcode, setBarcode] = useState(() => params.get('barcode') ?? '')
 
@@ -58,7 +49,7 @@ function SubmitNewProduct() {
   const { language, t } = useT()
 
   useEffect(() => {
-    let cancelled = false // ignore the answer if we left the page meanwhile
+    let cancelled = false
     loadStores().then(
       (loaded) => {
         if (!cancelled) setStores(loaded)
@@ -75,7 +66,6 @@ function SubmitNewProduct() {
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    // Check everything first, and show every problem at once
     const found: Errors = {
       store: storeId ? undefined : t('submit.chooseStore'),
       category: validateCategory(category, language) ?? undefined,
@@ -90,7 +80,7 @@ function SubmitNewProduct() {
     setErrors(found)
     if (Object.values(found).some(Boolean)) return
 
-    setSending(true) // disables the button, so a double click sends only one
+    setSending(true)
     setSendError(null)
     setSent(false)
     try {
@@ -99,16 +89,13 @@ function SubmitNewProduct() {
         category,
         brand,
         name,
-        size: parseSize(size)!, // the checks above made sure these are numbers
+        size: parseSize(size)!,
         unit,
-        // the barcode is optional; spaces and dashes are removed before saving
         barcode: barcode.trim() ? barcode.replace(/[\s-]/g, '') : null,
         price: parsePrice(price)!,
         seenOn,
       })
       setSent(true)
-      // Empty the form for the next Product. Store and date stay: people
-      // often send several Products from the same shopping trip.
       setCategory('')
       setBrand('')
       setName('')
@@ -204,11 +191,10 @@ function SubmitNewProduct() {
             errors={errors.name ? [errors.name] : []}
           />
 
-          {/* size and unit side by side: "0,5" + "l" */}
           <div className="grid grid-cols-2 gap-3">
             <TextField
               label={t('field.packageSize')}
-              inputMode="decimal" // phones show a number keyboard with a decimal mark
+              inputMode="decimal"
               placeholder="0,5"
               value={size}
               onChange={(e) => setSize(e.target.value)}
@@ -229,7 +215,7 @@ function SubmitNewProduct() {
           <TextField
             label={t('submit.seenOn')}
             type="date"
-            max={today} // the date picker offers no days in the future
+            max={today}
             value={seenOn}
             onChange={(e) => setSeenOn(e.target.value)}
             errors={errors.seenOn ? [errors.seenOn] : []}
@@ -237,7 +223,7 @@ function SubmitNewProduct() {
 
           <TextField
             label={t('field.barcodeOptional')}
-            inputMode="numeric" // phones show a digits-only keyboard
+            inputMode="numeric"
             placeholder={t('field.barcodePlaceholder')}
             value={barcode}
             onChange={(e) => setBarcode(e.target.value)}

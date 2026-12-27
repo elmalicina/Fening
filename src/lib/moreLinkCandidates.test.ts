@@ -1,4 +1,3 @@
-// Tests for the Admin's "search another Product" results (link a new Product). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { moreLinkCandidates } from './moreLinkCandidates.ts'

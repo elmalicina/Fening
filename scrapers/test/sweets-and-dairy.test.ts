@@ -1,7 +1,3 @@
-// Sweets and snacks (cokolada, bombone, keksi, grickalice) and the dairy
-// subcategories sir, vrhnje, kajmak and kefir. The names are real Tropic and
-// Amko names. `query` is the category the store listed the product under ('' =
-// no category, like Bingo). Run: npm run test:scrapers
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { asList } from '../basket.ts';
@@ -192,8 +188,6 @@ describe('cream, kajmak and kefir', () => {
   });
 });
 
-// Names the first rules put in the wrong category when they were tried on every
-// product of the new Tropic categories.
 describe('corrections found with the real product lists', () => {
   it('keeps candy with chocolate in it, and toy eggs, with the candy', () => {
     assert.equal(idOf('BOMBONA PUNJENA MLIJEKOM MEDOM I ČOKOLADOM  I LOV', 'bombone'), 'bombone');

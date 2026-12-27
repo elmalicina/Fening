@@ -1,9 +1,3 @@
-// The Guest list page (/list): the Products chosen in search, with
-// quantities. No prices are shown here on purpose: Products are chosen
-// first, and prices are compared later for the whole list.
-//
-// Guests see "New list" and "Rename" like a User would, but only Users can
-// have named lists, so both buttons ask the Guest to log in (ticket 11).
 import { useState } from 'react'
 import { Link } from 'react-router'
 import Button from '../components/Button'
@@ -16,21 +10,18 @@ import { useGuestList } from '../lib/useGuestList'
 import { useSession } from '../lib/useSession'
 import { useT } from '../lib/language'
 
-// What the sign-in window says, for each button
 const PROMPTS: Record<'newList' | 'rename', { title: MessageKey; message: MessageKey }> = {
   newList: { title: 'guestList.newListTitle', message: 'guestList.newListText' },
   rename: { title: 'guestList.renameTitle', message: 'guestList.renameText' },
 }
 
-// The look of the square − and + buttons (44px, easy to tap)
 const stepButton =
   'flex size-11 items-center justify-center border border-line-strong bg-surface text-lg font-bold transition hover:border-navy active:scale-95 disabled:cursor-not-allowed disabled:opacity-40'
 
 function GuestList() {
   const { items, changeQuantity, remove } = useGuestList()
-  const session = useSession() // null = Guest
+  const session = useSession()
   const { t } = useT()
-  // which sign-in window is open (null = none)
   const [prompt, setPrompt] = useState<keyof typeof PROMPTS | null>(null)
 
   return (
@@ -40,7 +31,6 @@ function GuestList() {
           <h1 className="text-2xl sm:text-3xl">{t('guestList.title')}</h1>
           <p className="mt-1 text-sm text-muted">{t('guestList.temporary')}</p>
         </div>
-        {/* only for Guests: a logged-in User has the real buttons on their own lists */}
         {session === null && (
           <div className="flex gap-2">
             <Button variant="secondary" type="button" onClick={() => setPrompt('rename')}>
@@ -60,7 +50,6 @@ function GuestList() {
         message={prompt ? t(PROMPTS[prompt].message) : ''}
       />
 
-      {/* The Guest list is deleted when the tab closes (sessionStorage) */}
       {items.length > 0 && (
         <div
           role="note"
@@ -94,10 +83,8 @@ function GuestList() {
         <>
           <ul className="divide-y divide-line border border-line bg-surface">
             {items.map((item) => (
-              // phone: name above the buttons; wider screens: side by side
               <li
                 key={item.productId}
-                // animate-rise: a new row slides in
                 className="flex animate-rise flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">

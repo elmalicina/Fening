@@ -1,7 +1,3 @@
-// Ticket 17: one line of the receipt. Closed it shows what OCR read; ticking
-// it opens the fields: the price, and which Product it is. For a line OCR read,
-// the most likely Products are suggested (ticket 18), and a Product approved for
-// the same name at this Store comes first (ticket 19).
 import { useMemo } from 'react'
 import { useT } from '../lib/language'
 import type { Product } from '../lib/products'
@@ -26,11 +22,11 @@ function ReceiptLineCard({
 }: {
   line: LineDraft
   title: string
-  products: PreparedProduct<Product>[] | 'loading' | 'failed' // for the suggestions
-  storeId: string // the receipt's Store ('' = not chosen yet)
-  aliases: ReceiptAlias[] // names approved before at this Store (ticket 19)
+  products: PreparedProduct<Product>[] | 'loading' | 'failed'
+  storeId: string
+  aliases: ReceiptAlias[]
   onRetryProducts: () => void
-  coveredBy: string | null // the Store's name if it already has an online price
+  coveredBy: string | null
   errors?: LineErrors
   onChange: (changes: Partial<LineDraft>) => void
   onRemove: () => void
@@ -38,18 +34,15 @@ function ReceiptLineCard({
   const { t } = useT()
   const changeNew = (changes: Partial<NewProductDraft>) =>
     onChange({ newProduct: { ...line.newProduct, ...changes } })
-  // Only for an open line, and remembered, so typing a price does not rank again
   const { ticked, receiptName } = line
   const ranked = useMemo(() => {
-    if (!ticked || !receiptName) return null // a line added by hand has no name to compare
+    if (!ticked || !receiptName) return null
     return typeof products === 'string' ? products : suggestWithAlias(receiptName, storeId, products, aliases)
   }, [ticked, receiptName, products, storeId, aliases])
   const suggestions = ranked === null || typeof ranked === 'string' ? ranked : ranked.products
   const fromAlias = ranked !== null && typeof ranked !== 'string' && ranked.fromAlias
-  // "New product" starts with what the receipt says; a line added by hand has no name
   function changeKind(kind: LineDraft['kind']) {
     if (kind !== 'new' || !receiptName) return onChange({ kind })
-    // not loaded: the brand is then filled in only when it is a known one
     const loaded = typeof products === 'string' ? [] : products
     const newProduct = fillNewProduct(line.newProduct, receiptName, loaded)
     onChange({ kind, newProduct, brandUnsure: line.brandUnsure || newProduct.brand !== line.newProduct.brand })
@@ -82,10 +75,9 @@ function ReceiptLineCard({
           <div>
             <TextField
               label={t('line.price')}
-              inputMode="decimal" // phones show a number keyboard with a decimal mark
+              inputMode="decimal"
               placeholder="1,89"
               value={line.price}
-              // once the User typed the price themselves, it is no longer unsure
               onChange={(e) => onChange({ price: e.target.value, priceUnsure: false })}
               errors={asList(errors.price)}
             />
@@ -135,7 +127,6 @@ function ReceiptLineCard({
                   label={t('field.brand')}
                   placeholder="Meggle"
                   value={line.newProduct.brand}
-                  // once the User typed the brand themselves, it is no longer unsure
                   onChange={(e) =>
                     onChange({ newProduct: { ...line.newProduct, brand: e.target.value }, brandUnsure: false })
                   }

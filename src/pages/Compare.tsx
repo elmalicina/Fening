@@ -1,15 +1,9 @@
-// The comparison page (ticket 09). Three ways to open it:
-//   /compare              the Guest list (the temporary list in this tab)
-//   /compare?list=45      a User's saved named list (ticket 11)
-//   /compare?product=123  one Product ("Compare this product")
-// The page only loads the data and shows it; the rules (missing items,
-// sales, ranking, "may be outdated") live in src/lib/compare.ts.
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Mascot from '../components/Mascot'
 import { buttonClass } from '../lib/buttonClass'
 import { useT } from '../lib/language'
-import { dateLocale, type Language } from '../lib/translate'
+import { formatDate } from '../lib/translate'
 import {
   compareStores,
   OUTDATED_AFTER_DAYS,
@@ -33,8 +27,8 @@ type Loaded = {
   requestKey: string
   stores: Store[]
   prices: ListingPrice[]
-  product: CompareItem | null // only for ?product=: the one item to compare
-  savedList: { name: string; items: CompareItem[] } | null // only for ?list=: null = not found
+  product: CompareItem | null
+  savedList: { name: string; items: CompareItem[] } | null
   failed: boolean
 }
 
@@ -45,13 +39,11 @@ function Compare() {
   const listParam = params.get('list')
   const savedListId = productId === null && listParam !== null ? Number(listParam) : null
   const { items: listItems } = useGuestList()
-  const session = useSession() // a saved list needs a logged-in User
+  const session = useSession()
   const userId = session?.user.id
-  const isAdmin = useRole() === 'admin' // ticket 16: Admins set missing prices directly
+  const isAdmin = useRole() === 'admin'
   const { language, t, tCount } = useT()
 
-  // Which Products to load prices for. As text, so the effect below only runs
-  // again when the Products change (not on every render).
   const requestKey =
     productId !== null
       ? `product:${productId}`
@@ -61,12 +53,10 @@ function Compare() {
   const [loaded, setLoaded] = useState<Loaded | null>(null)
 
   useEffect(() => {
-    // Guests cannot read saved lists (RLS); the page asks them to log in instead.
     if (savedListId !== null && !userId) return
-    let cancelled = false // ignore the answer if the page changed meanwhile
+    let cancelled = false
 
     async function load(): Promise<Loaded> {
-      // A broken address like ?product=abc or ?list=abc loads nothing and shows "not found"
       if (savedListId !== null) {
         const [list, items] = Number.isInteger(savedListId)
           ? await Promise.all([getList(savedListId), loadListItems(savedListId, language)])
@@ -131,7 +121,6 @@ function Compare() {
       ? (current?.savedList?.items ?? [])
       : listItems.map(({ productId, name, quantity }) => ({ productId, name, quantity }))
 
-  // Where "← Back" goes, and what the title says
   const back = single
     ? { to: '/search', label: t('compare.backSearch') }
     : saved
@@ -147,10 +136,7 @@ function Compare() {
     ? { items, prices: current.prices, stores: current.stores, today: localDate(new Date()) }
     : null
   const results = input ? compareStores(input) : []
-  // The split suggestion (ticket 10) is for a whole list; one product cannot be split.
   const split = input && !single ? splitAcrossStores(input) : null
-  // The highest total among complete Stores: the longest price bar.
-  // Incomplete Stores get no bar, because their total leaves items out.
   const maxTotal = Math.max(0, ...results.filter((r) => r.complete && r.lines.length > 0).map((r) => r.total))
 
   return (
@@ -189,7 +175,6 @@ function Compare() {
           {t('compare.productNotFound')}
         </p>
       ) : saved && !current.savedList ? (
-        // also someone else's list: RLS hides it completely
         <p role="alert" className="text-danger">
           {t('list.notFound')}
         </p>
@@ -199,7 +184,6 @@ function Compare() {
         <>
           <ol className="flex flex-col gap-3">
             {results.map((breakdown, index) => (
-              // each Store slides in a little after the one above it
               <li key={breakdown.store.id} className="animate-rise" style={{ animationDelay: `${index * 80}ms` }}>
                 <StoreCard breakdown={breakdown} openAtStart={index === 0} maxTotal={maxTotal} canSubmit={!!session} isAdmin={isAdmin} />
               </li>
@@ -230,7 +214,6 @@ function EmptyList() {
   )
 }
 
-// One Store: name, total and status at the top; the items open on a click.
 function StoreCard({
   breakdown,
   openAtStart,
@@ -241,18 +224,15 @@ function StoreCard({
   breakdown: StoreBreakdown
   openAtStart: boolean
   maxTotal: number
-  canSubmit: boolean // logged in: missing items get a "Submit a price" link (ticket 14)
-  isAdmin: boolean // Admins get a "Set price" link instead (ticket 16)
+  canSubmit: boolean
+  isAdmin: boolean
 }) {
   const { store, lines, missing, total, complete, cheapest, verifiedAt } = breakdown
   const { language, t, tCount } = useT()
   const hasPrices = lines.length > 0
-  // bar length: this total compared to the most expensive complete Store
   const barWidth = complete && hasPrices && maxTotal > 0 ? `${(total / maxTotal) * 100}%` : null
 
   return (
-    // the cheapest Store: a border in the "best price" colour and its own background;
-    // other complete Stores: grey border; incomplete Stores: dashed
     <details
       open={openAtStart}
       className={`group ${
@@ -289,7 +269,6 @@ function StoreCard({
             </span>
           </span>
         </span>
-        {/* the price bar: a picture of the total, the number above says the same */}
         {barWidth && (
           <span aria-hidden="true" className={`block h-2 overflow-hidden rounded-full ${cheapest ? 'bg-best/15' : 'bg-line'}`}>
             <span
@@ -345,15 +324,12 @@ function StoreCard({
           </div>
         )}
 
-        {/* the oldest date of this Store's prices: no price here is older */}
         {verifiedAt && <p className="mt-3 text-xs text-muted">{t('compare.verified', { date: formatDate(verifiedAt, language) })}</p>}
       </div>
     </details>
   )
 }
 
-// The split suggestion: how much buying each item at its cheapest Store saves,
-// and what to buy where. Only shown when splitting really saves something.
 function SplitCard({ split }: { split: SplitSuggestion }) {
   const { t } = useT()
   return (
@@ -439,20 +415,8 @@ function LineRow({ line }: { line: BreakdownLine }) {
   )
 }
 
-// 3.3 → "3.30 KM"
 function formatKM(km: number): string {
   return `${km.toFixed(2)} KM`
-}
-
-// '2026-12-11' → "11 Dec 2026". timeZone UTC: the date string is read as UTC
-// midnight, so showing it in UTC never moves it to the day before.
-function formatDate(date: string, language: Language): string {
-  return new Date(date).toLocaleDateString(dateLocale(language), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
 }
 
 export default Compare

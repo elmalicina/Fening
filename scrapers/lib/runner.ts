@@ -1,6 +1,3 @@
-// Runs the chosen store scrapers one after another.
-// Each store runs inside its own try/catch, so one broken website never stops the others.
-
 import type { RawProduct, ScrapeContext, StoreScraper } from '../stores/types.ts';
 
 export interface StoreResult {
@@ -11,11 +8,6 @@ export interface StoreResult {
   error?: string;
 }
 
-/**
- * Remove unusable and duplicate records from one store's results.
- * - no id, no name or no valid price: skipped (with a warning)
- * - same store id twice (found under two categories): kept once, all categories kept in `queries`
- */
 export function cleanRecords(products: RawProduct[]): { products: RawProduct[]; skipped: string[] } {
   const byId = new Map<string, RawProduct>();
   const skipped: string[] = [];
@@ -50,8 +42,6 @@ export async function runScrapers(
     try {
       const { products, skipped } = cleanRecords(await scraper.scrape(ctx));
       for (const s of skipped) console.warn(`  ! skipped ${s}`);
-      // An empty result usually means the site changed or blocked us:
-      // keep the previous file instead of overwriting it with nothing.
       if (!products.length) throw new Error('no products found');
       await save(scraper.id, products);
       results.push({ store: scraper.id, ok: true, count: products.length, skipped: skipped.length });

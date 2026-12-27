@@ -1,7 +1,3 @@
-// Ticket 17: finds one existing Product for one receipt line, by search or from
-// the suggestions above the search (ticket 18).
-// Besides the Product it also loads which Stores have an online price for it,
-// because those cannot get a submitted price.
 import { useId, useState } from 'react'
 import { useT } from '../lib/language'
 import { searchProducts, type Product } from '../lib/products'
@@ -9,7 +5,7 @@ import type { PickedProduct } from '../lib/receiptForm'
 import { storesWithScrapedPrice } from '../lib/submissions'
 import Button from './Button'
 
-const SHOWN = 8 // more than this is too long inside one receipt line
+const SHOWN = 8
 
 function ProductPicker({
   picked,
@@ -20,8 +16,8 @@ function ProductPicker({
   error,
 }: {
   picked: PickedProduct | null
-  suggestions: Product[] | 'loading' | 'failed' | null // most likely first; null = only the search
-  fromAlias?: boolean // the first suggestion was approved for this name before (ticket 19)
+  suggestions: Product[] | 'loading' | 'failed' | null
+  fromAlias?: boolean
   onRetrySuggestions: () => void
   onPick: (product: PickedProduct | null) => void
   error?: string
@@ -29,7 +25,7 @@ function ProductPicker({
   const errorId = useId()
   const { t } = useT()
   const [text, setText] = useState('')
-  const [results, setResults] = useState<Product[] | null>(null) // null = not searched yet
+  const [results, setResults] = useState<Product[] | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -88,7 +84,6 @@ function ProductPicker({
 
   return (
     <div className="flex flex-col gap-1.5">
-      {/* search results take the place of the suggestions */}
       {suggestions && !results && (
         <div className="mb-3 flex flex-col gap-1.5">
           {suggestions === 'loading' ? (
@@ -127,7 +122,7 @@ function ProductPicker({
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key !== 'Enter') return
-              e.preventDefault() // Enter searches; it must not send the whole receipt
+              e.preventDefault()
               search()
             }}
             aria-invalid={Boolean(error)}
@@ -165,7 +160,6 @@ function ProductPicker({
   )
 }
 
-// A list of Products; clicking one picks it
 function ProductChoices({
   products,
   disabled,

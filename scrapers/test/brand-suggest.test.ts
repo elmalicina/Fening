@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 import { suggestBrands, suggestionsToCsv } from '../lib/brandSuggest.ts';
 import { parseBrandCsv } from '../lib/brandImport.ts';
 
-// Names are real ones from Tropic and Amko.
 describe('suggesting brands from names that have none', () => {
   it('takes the words after the size as a brand', () => {
     const out = suggestBrands(['Cips original 40 gr Pringles', 'Cips paprika 165 gr Pringles'], []);

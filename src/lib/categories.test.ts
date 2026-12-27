@@ -1,4 +1,3 @@
-// Tests for the two-level category tree (search page, forms). Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import {
@@ -49,7 +48,7 @@ describe('category tree', () => {
   it('has the standard supermarket subcategories, also those without products yet', () => {
     assert.equal(mainCategoryOf('sir')?.id, 'mlijecni')
     assert.equal(mainCategoryOf('kajmak')?.id, 'mlijecni')
-    assert.equal(mainCategoryOf('jaja')?.id, 'jaja') // eggs are a main category of their own
+    assert.equal(mainCategoryOf('jaja')?.id, 'jaja')
     assert.equal(findSubcategory('jaja')?.name, 'Jaja')
     assert.equal(mainCategoryOf('povrce')?.id, 'vocepovrce')
   })

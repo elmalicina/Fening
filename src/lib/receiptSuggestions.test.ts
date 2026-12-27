@@ -1,4 +1,3 @@
-// Tests for the Product suggestions on receipt lines (ticket 18). Run: npm test
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { describe, it } from 'node:test'
@@ -20,11 +19,9 @@ const product = (id: number, name: string, brand: string | null, size_label: str
   size_label,
 })
 
-// The ids of the suggestions, best first
 const suggest = (receiptName: string, products: SuggestionProduct[], limit?: number) =>
   suggestProducts(receiptName, prepareProducts(products), limit).map((p) => p.id)
 
-// Names the way the Stores write them
 const shop = [
   product(1, 'Mlijeko trajno 2.8%m.m 1 l Dukat', 'Dukat', '1 l'),
   product(2, 'Mlijeko 2.8%m.m. 1 l Meggle', 'Meggle', '1 l'),
@@ -46,7 +43,7 @@ describe('suggestProducts', () => {
   it('puts the same package size before another size', () => {
     const ids = suggest('MLIJEKO TRAJNO DUKAT 2,8% 0,5L', shop)
     assert.equal(ids[0], 3)
-    assert.ok(ids.includes(1)) // the other size is still offered, lower
+    assert.ok(ids.includes(1))
   })
 
   it('sees "0.5 l" and "500 ml" as the same size', () => {
@@ -84,7 +81,6 @@ describe('suggestProducts', () => {
   })
 })
 
-// The real receipts from the OCR spike (ticket 06), read by receiptReader.ts
 describe('suggestProducts with the real samples', () => {
   const firstSuggestions = (file: string) => {
     const text = readFileSync(new URL(`../../docs/ocr-samples/${file}`, import.meta.url), 'utf8')
@@ -109,11 +105,10 @@ describe('suggestProducts with the real samples', () => {
     const found = firstSuggestions('konzum-01-paddle.txt')
     assert.deepEqual(found[0], ['BARNI COKOLADA 150G', 9])
     assert.deepEqual(found[2], ['PATOS ROLL 100G', 10])
-    assert.deepEqual(found[3], ['URECICA PE MALA', undefined]) // a bag, not a Product
+    assert.deepEqual(found[3], ['URECICA PE MALA', undefined])
   })
 })
 
-// Ticket 19: names an Admin approved earlier
 const alias = (storeId: string, receiptLine: string, productId: number, updatedAt = '2026-12-20T10:00:00Z'): ReceiptAlias => ({
   storeId,
   receiptLine,
@@ -153,11 +148,10 @@ describe('suggestWithAlias', () => {
   const prepared = prepareProducts(shop)
 
   it('puts the remembered Product first, even when its name looks different', () => {
-    // the name fits Dukat (1) best, but an Admin linked it to Meggle (2)
     const result = suggestWithAlias('MLIJ.DUK.2,8%1L', 'bingo', prepared, [alias('bingo', 'MLIJ.DUK.2,8%1L', 2)])
     assert.equal(result.fromAlias, true)
     assert.equal(result.products[0].id, 2)
-    assert.equal(result.products.filter((p) => p.id === 2).length, 1) // not shown twice
+    assert.equal(result.products.filter((p) => p.id === 2).length, 1)
   })
 
   it('shows a remembered Product that the name alone would not suggest', () => {

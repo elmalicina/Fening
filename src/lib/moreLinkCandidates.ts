@@ -1,8 +1,3 @@
-// The Admin can search for any existing Product to link a new Product to (not
-// only the few suggestions). This leaves out the Products the card already
-// shows as suggestions and keeps the list short. It never asks Supabase, so
-// it is easy to test (moreLinkCandidates.test.ts).
-
 export function moreLinkCandidates<P extends { id: number }>(
   found: P[],
   alreadyShown: { id: number }[],

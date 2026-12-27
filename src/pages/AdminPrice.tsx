@@ -1,8 +1,3 @@
-// Admin price entry (ticket 16): /admin/price?product=123 (optionally &store=amko).
-// An Admin enters or corrects the price of one Product at one Store directly,
-// without the submission queue. It is shown in comparisons right away.
-// Stores that have a scraped (online) price cannot be chosen: that price wins.
-// A correction is simply a newer price; the newest one is shown.
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
@@ -11,16 +6,16 @@ import { priceToday, type ListingPrice, type Store } from '../lib/compare'
 import { loadPrices, loadStores, localDate } from '../lib/prices'
 import { useT } from '../lib/language'
 import { getProduct, type Product } from '../lib/products'
-import { dateLocale, type Language } from '../lib/translate'
+import { formatDate } from '../lib/translate'
 import { setAdminPrice, storesWithScrapedPrice } from '../lib/submissions'
 import { parsePrice, validateSubmittedPrice } from '../lib/validation'
 
 type Loaded = {
   productId: number
-  product: Product | null // null = no Product with this id
+  product: Product | null
   stores: Store[]
-  scraped: Set<string> // Store ids that have an online price
-  prices: ListingPrice[] // the newest price of each Listing of this Product
+  scraped: Set<string>
+  prices: ListingPrice[]
   failed: boolean
 }
 
@@ -31,18 +26,18 @@ function AdminPrice() {
   const today = localDate(new Date())
 
   const [loaded, setLoaded] = useState<Loaded | null>(null)
-  const [reloadCount, setReloadCount] = useState(0) // +1 after saving, to show the new price
+  const [reloadCount, setReloadCount] = useState(0)
   const [storeId, setStoreId] = useState(params.get('store') ?? '')
   const [price, setPrice] = useState('')
   const [errors, setErrors] = useState<{ store?: string; price?: string }>({})
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-  const [savedAt, setSavedAt] = useState<string | null>(null) // name of the Store just saved
+  const [savedAt, setSavedAt] = useState<string | null>(null)
   const { language, t } = useT()
 
   useEffect(() => {
     if (!validId) return
-    let cancelled = false // ignore the answer if the page changed meanwhile
+    let cancelled = false
 
     Promise.all([getProduct(productId), loadStores(), storesWithScrapedPrice(productId), loadPrices([productId])]).then(
       ([product, stores, scraped, prices]) => {
@@ -59,8 +54,6 @@ function AdminPrice() {
 
   const current = loaded?.productId === productId ? loaded : null
 
-  // The price a Store shows today: like the compare screen, the cheapest of
-  // its Listings. null = no price at this Store yet.
   function storePrice(id: string): { price: number; checkedAt: string } | null {
     let best: { price: number; checkedAt: string } | null = null
     for (const listing of current?.prices ?? []) {
@@ -75,7 +68,6 @@ function AdminPrice() {
     event.preventDefault()
     if (!current?.product) return
 
-    // Check everything first, and show every problem at once
     const found = {
       store: !storeId || current.scraped.has(storeId) ? t('submit.chooseStore') : undefined,
       price: validateSubmittedPrice(price, language) ?? undefined,
@@ -83,17 +75,16 @@ function AdminPrice() {
     setErrors(found)
     if (found.store || found.price) return
 
-    setSaving(true) // disables the button, so a double click saves only one
+    setSaving(true)
     setSaveError(null)
     setSavedAt(null)
     try {
       await setAdminPrice({ productId, storeId, price: parsePrice(price)! })
       setSavedAt(current.stores.find((store) => store.id === storeId)?.name ?? storeId)
-      setPrice('') // ready for another Store
+      setPrice('')
       setStoreId('')
-      setReloadCount((count) => count + 1) // show the new price next to the Store
+      setReloadCount((count) => count + 1)
     } catch (error) {
-      // The database explains what went wrong (e.g. the Store got an online price)
       setSaveError(error instanceof Error ? error.message : t('adminPrice.saveFailed'))
     } finally {
       setSaving(false)
@@ -168,7 +159,6 @@ function AdminPrice() {
                       onChange={() => setStoreId(store.id)}
                     />
                     <span className="font-medium">{store.name}</span>
-                    {/* a scraped price wins, so it cannot be set by hand */}
                     <span className="ml-auto text-right text-xs">
                       {hasOnlinePrice ? t('submit.hasOnline') : now ? t('adminPrice.now') : t('compare.noPrices')}
                       {!hasOnlinePrice && now && (
@@ -190,7 +180,7 @@ function AdminPrice() {
 
             <TextField
               label={t('submit.price')}
-              inputMode="decimal" // phones show a number keyboard with a decimal mark
+              inputMode="decimal"
               placeholder="1,89"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
@@ -211,16 +201,6 @@ function AdminPrice() {
       )}
     </div>
   )
-}
-
-// '2026-12-16' → "16 Dec 2026" (shown in UTC, so the day never moves)
-function formatDate(date: string, language: Language): string {
-  return new Date(date).toLocaleDateString(dateLocale(language), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
 }
 
 export default AdminPrice

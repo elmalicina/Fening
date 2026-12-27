@@ -1,11 +1,3 @@
-// Product types inside the "Ostalo" category, recognised by words in the name.
-// Used only for showing groups in the app; nothing is saved in the database.
-//
-// The patterns are matched against the folded name (see foldSearch): lowercase,
-// no č ć š ž, and "đ"/"dj" written as "d".
-//
-// The FIRST matching rule wins, so the order matters: for example "keks" comes
-// before "cokolada", so a chocolate biscuit is a biscuit.
 const RULES: [type: string, pattern: RegExp][] = [
   ['Hrana za ljubimce', /hrana za (pse|mack)/],
   ['Dječija hrana', /^ka.ica|kasa djecij|djecij[ai] (desert|kasa)/],
@@ -13,7 +5,6 @@ const RULES: [type: string, pattern: RegExp][] = [
   ['Bombone i žvake', /bombon|pastile|zvake/],
   ['Pahuljice i musli', /pahuljice|corn ?flakes|musli/],
   ['Keksi, kolači i peciva', /\bkeks\b|kolac|kroasan|pecivo|dvopek|hurmasica|brownie/],
-  // before "Čokolada", so "cokolada vruca" (hot chocolate) is a drink, not a bar
   ['Kakao i topla čokolada', /topla cokolada|cokolada vruca|napitak kakao|kakao napitak|instant napitak|boni quick|quick milk|nesqu|^kakao/],
   ['Čokolada', /^(mlijecna )?cokolada/],
   ['Biljni napici', /biljni napitak|bio napitak|napitak (badem|od kokos|sojin|zobeni)|(bademovo|kokosovo|zobeno) mlijeko|mlijeko (zob|biljno)|prahu biljno/],
@@ -34,9 +25,8 @@ const RULES: [type: string, pattern: RegExp][] = [
   ['Voće, povrće i sjemenke', /^banane|krompir|sjemenke bundeve/],
 ]
 
-export const OTHER_TYPE = 'Razno' // no rule matched
+export const OTHER_TYPE = 'Razno'
 
-// Every type a product in "Ostalo" can get (used to check the category tree).
 export const OSTALO_TYPES = [...RULES.map(([type]) => type), OTHER_TYPE]
 
 export function ostaloType(foldedName: string): string {

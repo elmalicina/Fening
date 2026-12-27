@@ -1,24 +1,15 @@
-// Suggest brands for the products that have none (the Admin "Missing brands" list).
-// Stores often write the brand last, after the size: "Cips original 40 gr Pringles".
-// The words after the last size are the candidate. The result is a list for a person
-// to check: the program cannot tell a brand from an ordinary word every time.
-// Only plain functions here, no database (brand-suggest.test.ts); the command is
-// scrapers/brands-suggest.ts.
-
 import type { Brand } from './brands.ts';
 import { normalizeText } from './normalize.ts';
 
 export interface Suggestion {
-  brand: string; // the name to add, written like it is in the store names
-  spelling: string; // the spelling to look for, written the way names are compared
-  products: number; // names that have the spelling as whole words: what `npm run match` will change
+  brand: string;
+  spelling: string;
+  products: number;
   examples: string[];
 }
 
-// A number with a unit: "40 gr", "0,33l", "5 kg", "14,4g".
 const SIZE = /(\d+(?:[.,]\d+)?)\s*(kg|gr|g|ml|cl|dl|l|lit|kom|kmd|pak)(?![a-zčćšžđ])/gi;
 
-// Words that follow a size but say nothing about the brand.
 const NOT_BRANDS = new Set([
   'mix',
   'gratis',
@@ -53,7 +44,6 @@ function isBrandLike(spelling: string): boolean {
   return !(words.length === 1 && NOT_BRANDS.has(words[0]));
 }
 
-/** "ŠTARK" -> "Štark"; a name that already has small letters stays as it is. */
 function tidy(raw: string): string {
   const text = raw.replace(/^[\s.,;:\-–/&]+|[\s.,;:\-–/&]+$/g, '').replace(/\s+/g, ' ');
   if (text !== text.toLocaleUpperCase('bs')) return text;
@@ -67,8 +57,7 @@ export function suggestBrands(names: string[], known: Brand[], options: { min?: 
   const min = options.min ?? 2;
   const knownSpellings = new Set(known.flatMap((brand) => [normalizeText(brand.name), ...brand.aliases.map(normalizeText)]));
 
-  // 1. What is written after the last size, and how it is written.
-  const tails = new Map<string, Map<string, number>>(); // spelling -> written form -> times
+  const tails = new Map<string, Map<string, number>>();
   for (const name of names) {
     const text = name.replace(/,/g, ' ');
     let last: RegExpExecArray | null = null;
@@ -82,12 +71,11 @@ export function suggestBrands(names: string[], known: Brand[], options: { min?: 
     tails.set(spelling, forms);
   }
 
-  // 2. Count the names that have it anywhere, as the matcher compares them.
   const texts = names.map((name) => ` ${normalizeText(name)} `);
   const suggestions: Suggestion[] = [];
   for (const [spelling, forms] of tails) {
     const seen = [...forms.values()].reduce((sum, n) => sum + n, 0);
-    if (seen < 2) continue; // seen once: could be anything
+    if (seen < 2) continue;
     const hits: string[] = [];
     texts.forEach((text, index) => {
       if (text.includes(` ${spelling} `)) hits.push(names[index]);
@@ -104,11 +92,6 @@ function cell(value: string | number): string {
   return /[;",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/**
- * The file for Excel: a UTF-8 mark (so č, ć, š, ž, đ stay), Windows line ends, and the separator
- * Excel uses on this computer: "," (English settings) or ";" (Bosnian settings).
- * A first line "sep=;" is not used: with it Excel ignores the UTF-8 mark and breaks the letters.
- */
 export function suggestionsToCsv(suggestions: Suggestion[], separator: ',' | ';' = ','): string {
   const lines = [['brand', 'spelling', 'products', 'examples']];
   for (const s of suggestions) lines.push([s.brand, s.spelling, String(s.products), s.examples.join(' | ')]);

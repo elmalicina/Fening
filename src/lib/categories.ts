@@ -1,33 +1,17 @@
 import type { Language } from './translate.ts'
 
-// The product categories shown in the app, in two levels:
-// a main category (e.g. "Mliječni proizvodi") holds subcategories (e.g. "Sir").
-// Every category has a Bosnian name and an English one (nameEn).
-//
-// A subcategory is a real category: its id is saved on the Product in the
-// database (products.category) and is checked by the database for submitted
-// products (see the migration that lists the allowed ids). Adding a
-// subcategory therefore means: add it here, add its id to a migration, and,
-// when the scraper should collect it, add the same id to scrapers/basket.ts
-// (the test scrapers/test/categories.test.ts keeps both lists in step).
-//
-// "legacyTypes": products the scraper filed under "ostalo" before the
-// subcategory existed are still found by the word rules in ostaloTypes.ts.
-// When the scraper learns the category, the rule can be deleted.
-
 export type Subcategory = {
-  id: string // for the URL; for real categories it is also the category id
-  name: string // Bosnian, the default
-  nameEn: string // English, shown when the app is in English
-  category: string // the category id saved on a Product ('ostalo' for "Razno")
-  legacyTypes: string[] // types inside "ostalo" that belong here
-  scraped: boolean // true = the scraper collects it (it is in scrapers/basket.ts)
-  flatList: boolean // true = Search shows all its Products as one list, not in comparison groups (all but "Razno")
+  id: string
+  name: string
+  nameEn: string
+  category: string
+  legacyTypes: string[]
+  scraped: boolean
+  flatList: boolean
 }
 
 export type MainCategory = { id: string; name: string; nameEn: string; subcategories: Subcategory[] }
 
-// The ids of scrapers/basket.ts. Every other subcategory is not scraped yet.
 const SCRAPED = new Set([
   'mlijeko', 'jogurt', 'jaja', 'hljeb', 'brasno', 'secer', 'so', 'ulje',
   'riza', 'tjestenina', 'kafa', 'maslac', 'voda',
@@ -41,7 +25,7 @@ const sub = (id: string, name: string, nameEn: string, legacyTypes: string[] = [
   category: id,
   legacyTypes,
   scraped: SCRAPED.has(id),
-  flatList: true, // Search shows every subcategory as one list, the Products sold by more Stores first
+  flatList: true,
 })
 
 export const MAIN_CATEGORIES: MainCategory[] = [
@@ -155,7 +139,6 @@ export const MAIN_CATEGORIES: MainCategory[] = [
     nameEn: 'Other',
     subcategories: [
       sub('djecija', 'Dječija hrana', 'Baby food', ['Dječija hrana']),
-      // everything the word rules cannot place; saved as the category "ostalo"
       { id: 'razno', name: 'Razno', nameEn: 'Miscellaneous', category: 'ostalo', legacyTypes: ['Razno'], scraped: false, flatList: false },
     ],
   },
@@ -163,7 +146,6 @@ export const MAIN_CATEGORIES: MainCategory[] = [
 
 const ALL_SUBCATEGORIES = MAIN_CATEGORIES.flatMap((main) => main.subcategories)
 
-// Every category id a Product can have (the saved ids), with its name.
 export const CATEGORIES: { id: string; name: string; nameEn: string }[] = [
   ...new Set(ALL_SUBCATEGORIES.map((item) => item.category)),
 ].map((id) => {
@@ -171,8 +153,6 @@ export const CATEGORIES: { id: string; name: string; nameEn: string }[] = [
   return { id, name: item?.name ?? id, nameEn: item?.nameEn ?? id }
 })
 
-// The name of a category in the app's language. Product names from the
-// Stores are never translated; only these category names are.
 export function localName(item: { name: string; nameEn: string }, language: Language): string {
   return language === 'en' ? item.nameEn : item.name
 }
@@ -186,15 +166,10 @@ export function findSubcategory(id: string): Subcategory | undefined {
   return ALL_SUBCATEGORIES.find((item) => item.id === id)
 }
 
-// The subcategory of a real category (for old links like /search?category=kafa).
-// "ostalo" has none: it holds products of many subcategories.
 export function subcategoryOfCategory(categoryId: string): Subcategory | undefined {
   return ALL_SUBCATEGORIES.find((item) => item.id === categoryId && item.category === categoryId)
 }
 
-// The subcategory that an "Ostalo" type (see ostaloTypes.ts) belongs to, or
-// undefined for "Razno", which stays in Ostalo. Search uses it to put such
-// a product in the same group as the Products Users submit to that subcategory.
 export function subcategoryOfOstaloType(type: string): Subcategory | undefined {
   return ALL_SUBCATEGORIES.find((item) => item.category !== 'ostalo' && item.legacyTypes.includes(type))
 }

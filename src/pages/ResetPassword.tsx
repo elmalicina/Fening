@@ -7,10 +7,8 @@ import { useSession } from '../lib/useSession'
 import { validateConfirmPassword, validatePassword } from '../lib/validation'
 import { useT } from '../lib/language'
 
-// The page the link in the reset email opens. Supabase reads the link and logs
-// the person in for this one purpose, so a session means the link was good.
 function ResetPassword() {
-  const session = useSession() // undefined = still checking, null = no valid link
+  const session = useSession()
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [submitted, setSubmitted] = useState(false)
@@ -19,7 +17,6 @@ function ResetPassword() {
   const [done, setDone] = useState(false)
   const { language, t } = useT()
 
-  // shown while typing, with the same rules as sign-up
   const passwordErrors = password || submitted ? validatePassword(password, language) : []
   const confirmError = confirmPassword || submitted ? validateConfirmPassword(password, confirmPassword, language) : null
 

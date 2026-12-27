@@ -1,4 +1,3 @@
-// Tests for the name rules that sort "Ostalo" products into types. Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { ostaloType } from './ostaloTypes.ts'

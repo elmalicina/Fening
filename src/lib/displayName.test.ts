@@ -1,4 +1,3 @@
-// Tests for the name shown for a logged-in account. Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import { displayName } from './displayName.ts'

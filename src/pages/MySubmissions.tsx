@@ -1,13 +1,10 @@
-// My submissions (ticket 14): /submissions. The prices this User sent in,
-// newest first, with their status: waiting, approved or rejected.
-// New Products (ticket 15) are marked "new product".
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import Mascot from '../components/Mascot'
 import StatusBadge from '../components/StatusBadge'
 import { buttonClass } from '../lib/buttonClass'
 import { useT } from '../lib/language'
-import { dateLocale, type Language } from '../lib/translate'
+import { formatDate } from '../lib/translate'
 import { loadMySubmissions, type Submission } from '../lib/submissions'
 import { useSession } from '../lib/useSession'
 
@@ -19,7 +16,7 @@ function MySubmissions() {
 
   useEffect(() => {
     if (!userId) return
-    let cancelled = false // ignore the answer if we left the page meanwhile
+    let cancelled = false
 
     loadMySubmissions(userId).then(
       (submissions) => {
@@ -34,7 +31,6 @@ function MySubmissions() {
     }
   }, [userId])
 
-  // Only show what was loaded for the person logged in now
   const current = loaded?.userId === userId ? loaded : null
 
   return (
@@ -95,16 +91,6 @@ function MySubmissions() {
       )}
     </div>
   )
-}
-
-// '2026-12-16' → "16 Dec 2026" (shown in UTC, so the day never moves)
-function formatDate(date: string, language: Language): string {
-  return new Date(date).toLocaleDateString(dateLocale(language), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
 }
 
 export default MySubmissions

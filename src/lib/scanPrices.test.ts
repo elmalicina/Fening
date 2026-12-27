@@ -1,4 +1,3 @@
-// Tests for the price list on the Scan page: one price per store, cheapest first. Run: npm test
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 import type { ListingPrice, Store } from './compare.ts'

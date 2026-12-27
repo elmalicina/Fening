@@ -1,5 +1,3 @@
-// The status of a price submission as a small label (ticket 14).
-// Used on "My submissions" and in the Admin history, so both look the same.
 import type { MessageKey } from '../i18n/bs'
 import { useT } from '../lib/language'
 import type { SubmissionStatus } from '../lib/submissions'

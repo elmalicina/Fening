@@ -1,7 +1,3 @@
-// Ticket 17: the photo of a receipt in the Admin area. It is small at first;
-// a click opens it large, so the Admin can compare every line with it.
-// The photo is private, so it has no address to put in <img src>. It is
-// downloaded with the Admin's login and shown from the browser's memory.
 import { useEffect, useRef, useState } from 'react'
 import { useT } from '../lib/language'
 import { loadReceiptPhoto } from '../lib/submissions'
@@ -9,12 +5,11 @@ import { loadReceiptPhoto } from '../lib/submissions'
 function ReceiptPhoto({ path }: { path: string | null }) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const { t } = useT()
-  // url null = loading it failed
   const [loaded, setLoaded] = useState<{ path: string; url: string | null } | null>(null)
 
   useEffect(() => {
     if (!path) return
-    let cancelled = false // ignore the answer if the receipt is gone meanwhile
+    let cancelled = false
     let url: string | null = null
     loadReceiptPhoto(path).then(
       (photo) => {
@@ -28,7 +23,7 @@ function ReceiptPhoto({ path }: { path: string | null }) {
     )
     return () => {
       cancelled = true
-      if (url) URL.revokeObjectURL(url) // frees the memory
+      if (url) URL.revokeObjectURL(url)
     }
   }, [path])
 
@@ -56,13 +51,11 @@ function ReceiptPhoto({ path }: { path: string | null }) {
         <img src={loaded.url} alt="" className="h-32 border border-line object-contain" />
         <span className="text-sm font-semibold text-blue">{t('receiptPhoto.open')}</span>
       </button>
-      {/* the browser's own window: Esc closes it, like in ZoomableImage */}
       <dialog
         ref={dialogRef}
         aria-label={t('receiptPhoto.label')}
         className="m-auto w-[calc(100%-2rem)] max-w-3xl border-2 border-navy bg-surface p-5 text-navy backdrop:bg-navy/50 dark:backdrop:bg-black/60"
       >
-        {/* full width and scrollable, so the small print stays readable */}
         <div className="max-h-[75vh] overflow-auto">
           <img src={loaded.url} alt={t('receiptPhoto.alt')} className="w-full" />
         </div>
