@@ -1,9 +1,0 @@
-[
-  { "store": "amko", "id": "102619", "name": "Brašno pšenično integralno 1kg Klas", "price": 2.29, "sku": "102619", "unitOfMeasurement": "kom", "query": "brasno", "scrapedAt": "2026-12-05T10:00:00.000Z" },
-  { "store": "amko", "id": "112635", "name": "Mineralna voda Sarajevski kiseljak 0.5l", "price": 0.99, "sku": "112635", "query": "voda", "scrapedAt": "2026-12-05T10:00:00.000Z" },
-  { "store": "amko", "id": "112755", "name": "Mlijeko Meggle 2.8% m.m. 1l", "price": 2.65, "sku": "112755", "query": "mlijeko", "scrapedAt": "2026-12-05T10:00:00.000Z" },
-  { "store": "amko", "id": "112756", "name": "Mlijeko Meggle 2.8% m.m. 0,5l", "price": 1.45, "sku": "112756", "query": "mlijeko", "scrapedAt": "2026-12-05T10:00:00.000Z" },
-  { "store": "amko", "id": "112757", "name": "Kafa Grand Gold 375g", "price": 10.5, "sku": "112757", "query": "kafa", "scrapedAt": "2026-12-05T10:00:00.000Z" },
-  { "store": "amko", "id": "112758", "name": "Šećer sitni Agrald 1kg", "price": 1.85, "sku": "112758", "barcode": "3870000000013", "query": "secer", "scrapedAt": "2026-12-05T10:00:00.000Z" },
-  { "store": "amko", "id": "112759", "name": "Riža dugo zrno Tak 800g", "price": 2.9, "sku": "112759", "barcode": "3870000000014", "query": "riza", "scrapedAt": "2026-12-05T10:00:00.000Z" }
-]

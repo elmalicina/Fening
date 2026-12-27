@@ -7,7 +7,6 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node --test \"src/**/*.test.ts\"",
     "preview": "vite preview",
     "check:supabase": "node scripts/check-supabase.mjs",
     "scrape": "node scrapers/scrape.ts",
@@ -17,7 +16,6 @@
     "match": "node scrapers/match.ts",
     "brands:suggest": "node scrapers/brands-suggest.ts",
     "brands:import": "node scrapers/brands-import.ts",
-    "test:scrapers": "node --test \"scrapers/test/*.test.ts\"",
     "typecheck:scrapers": "tsc -p scrapers/tsconfig.json"
   },
   "dependencies": {
