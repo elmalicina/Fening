@@ -1,21 +1,3 @@
--- Ticket 17: a User can send several prices from one receipt, with a photo of
--- the receipt as evidence. Each line becomes its own price submission.
--- Apply with the Supabase CLI (see bundle/decisions/supabase-cli-migrations.md).
--- Existing rows are not changed: every existing submission simply has no receipt.
---
--- Rules (from the ticket and bundle/decisions/receipt-images-privacy.md):
--- - Photos are private: only the submitter and Admins can read them.
--- - Each line is approved or rejected on its own, with the functions from
---   tickets 14 and 15. They do not change.
--- - The photo is deleted once every line is decided; the data stays.
---
--- Supabase does not allow deleting a photo with SQL (the file would stay
--- behind), so the Admin's browser deletes it through the Storage API. The
--- rules below decide WHEN that is allowed.
-
--- 1. Receipt submissions: one row per receipt.
---    image_path is the photo's place in the bucket, "<user id>/<name>.jpg".
---    It becomes empty once the photo is deleted.
 create table public.receipt_submissions (
   id bigint generated always as identity primary key,
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -28,21 +10,14 @@ create table public.receipt_submissions (
 create index receipt_submissions_user_id_idx on public.receipt_submissions (user_id);
 create index receipt_submissions_store_id_idx on public.receipt_submissions (store_id);
 
--- 2. A price submission can belong to a receipt (empty = sent without one).
---    Deleting an account deletes its receipts and submissions together.
 alter table public.price_submissions
   add column receipt_id bigint references public.receipt_submissions (id) on delete cascade;
 
 create index price_submissions_receipt_id_idx on public.price_submissions (receipt_id);
 
--- 3. The private bucket: only JPEG photos of at most 2 MB (the app shrinks
---    them before uploading).
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('receipts', 'receipts', false, 2097152, array['image/jpeg']);
 
--- 4. Who may do what with the photos. Storage refuses everything that no
---    policy allows, so Guests can do nothing.
---    (storage.foldername(name))[1] is the first folder of the path: the user id.
 create policy "Users upload receipt photos to their own folder"
   on storage.objects for insert
   to authenticated
@@ -62,7 +37,6 @@ create policy "Users read their own receipt photos, Admins read all"
     )
   );
 
--- The photo of a saved receipt: only Admins, and only when no line is waiting.
 create policy "Admins delete photos of finished receipts"
   on storage.objects for delete
   to authenticated
@@ -80,9 +54,6 @@ create policy "Admins delete photos of finished receipts"
     )
   );
 
--- A photo without a receipt: saving failed after the upload, or the account
--- was deleted. The User may delete their own right away. An Admin waits one
--- day, so a photo that is being sent right now is never deleted.
 create policy "Photos without a receipt can be deleted"
   on storage.objects for delete
   to authenticated
@@ -97,12 +68,10 @@ create policy "Photos without a receipt can be deleted"
     )
   );
 
--- 5. Security (RLS) for receipt_submissions.
 alter table public.receipt_submissions enable row level security;
 revoke all on table public.receipt_submissions from anon, authenticated, service_role;
 
 grant select on table public.receipt_submissions to authenticated;
--- user_id is never sent by the app: it always comes from the login.
 grant insert (store_id, receipt_date, image_path) on table public.receipt_submissions to authenticated;
 grant update (image_path) on table public.receipt_submissions to authenticated;
 
@@ -116,8 +85,7 @@ create policy "Users add receipts for themselves"
   to authenticated
   with check (
     (select auth.uid()) = user_id
-    and receipt_date <= current_date + 1 -- not in the future (+1: UTC, see ticket 14)
-    -- the photo is in the User's own folder and really was uploaded
+    and receipt_date <= current_date + 1
     and (storage.foldername(image_path))[1] = (select auth.uid())::text
     and exists (
       select 1 from storage.objects o
@@ -125,8 +93,6 @@ create policy "Users add receipts for themselves"
     )
   );
 
--- The only possible change: an Admin empties image_path, after the photo is
--- really gone. So a photo can never be forgotten in the bucket.
 create policy "Admins clear the path of a deleted photo"
   on public.receipt_submissions for update
   to authenticated
@@ -139,9 +105,6 @@ create policy "Admins clear the path of a deleted photo"
   )
   with check ((select private.is_admin()) and image_path is null);
 
--- 6. Users may now send receipt_id too. The insert rule from ticket 14 stays
---    the same, plus the part marked "ticket 17": the receipt must be the
---    User's own, with the same Store and date, and still have its photo.
 grant insert (receipt_id) on table public.price_submissions to authenticated;
 
 alter policy "Users submit prices for themselves"
@@ -158,7 +121,6 @@ alter policy "Users submit prices for themselves"
         and l.product_id = price_submissions.product_id
         and p.source = 'scraper'
     )
-    -- ticket 17
     and (
       receipt_id is null
       or exists (
@@ -173,16 +135,6 @@ alter policy "Users submit prices for themselves"
     )
   );
 
--- 7. Save a receipt and all its lines in one step: if one line is refused,
---    nothing is saved (a function runs as one transaction). The photo must be
---    uploaded first.
---    items is a list, one entry per line. An existing Product:
---      {"product_id": 7, "price": 1.89}
---    or a new one (new_barcode is optional):
---      {"new_name": "...", "new_brand": "...", "new_category": "...",
---       "new_size": 0.5, "new_unit": "l", "price": 1.89}
---    security invoker: it runs with the User's own rights, so every rule
---    above and in tickets 14 and 15 still applies. Returns the receipt's id.
 create function public.submit_receipt(
   target_store text,
   bought_on date,
@@ -197,7 +149,6 @@ as $$
 declare
   v_receipt_id bigint;
 begin
-  -- "is distinct from" also catches an empty (null) value
   if jsonb_typeof(items) is distinct from 'array' then
     raise exception 'The receipt lines must be a list.';
   end if;
@@ -205,7 +156,6 @@ begin
     raise exception 'A receipt needs between 1 and 100 lines.';
   end if;
 
-  -- Only one submitted price per Store, Product and day can be approved.
   if exists (
     select 1
     from jsonb_array_elements(items) as x
@@ -236,13 +186,6 @@ begin
 end;
 $$;
 
--- 8. The photos an Admin's browser may delete now: those of finished
---    receipts, and those without a receipt for more than a day. The app asks
---    for this list whenever an Admin opens the review page, so a photo whose
---    deletion failed earlier is found again.
---    receipt_id is empty for a photo without a receipt.
---    A receipt whose photo is already gone is listed too, so its path can
---    still be emptied.
 create function public.receipt_photos_to_delete()
 returns table (receipt_id bigint, photo_path text)
 language plpgsql
@@ -274,7 +217,6 @@ begin
 end;
 $$;
 
--- Functions are callable by everyone by default: allow logged-in users only.
 revoke execute on function public.submit_receipt(text, date, text, jsonb) from public, anon;
 grant execute on function public.submit_receipt(text, date, text, jsonb) to authenticated;
 revoke execute on function public.receipt_photos_to_delete() from public, anon;
